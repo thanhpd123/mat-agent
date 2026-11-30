@@ -17,7 +17,7 @@ const { dbg, clip, rel, flatten, toolEvent, cheEvent, che } = nk;
 let sea = null; try { sea = require('node:sea'); } catch {}
 const IS_SEA = !!(sea && sea.isSea());   // bản 1 file (Node SEA): giao diện nằm trong file chạy
 
-const VERSION = '0.2.1';
+const VERSION = '0.4.0-rc1';
 const args = process.argv.slice(2);
 const CMD = args[0] && !args[0].startsWith('-') ? args[0] : '';
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
