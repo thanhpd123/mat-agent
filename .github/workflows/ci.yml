@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      # Chạy mã nguồn trên máy sạch (HOME giả); Windows thêm cai-dat/go-cai-dat.
+      - name: Thử khói (mã nguồn)
+        run: node thu/khoi.js
 
   build:
     name: Build
@@ -74,18 +77,25 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            thu/khoi.js
+            package.json
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with:
           name: dist
-      - name: Linux --help
+          path: dist
+      - name: SHA256 + giải nén (Linux)
         if: runner.os == 'Linux'
+        working-directory: dist
         run: |
           sha256sum -c SHA256SUMS.txt
           tar -xzf mat-agent-*-linux-x64.tar.gz
-          ./mat-agent/mat-agent --help | tee out.txt
-          grep -q "Mắt Agent" out.txt
-      - name: Windows --help
+      - name: SHA256 + giải nén (Windows)
         if: runner.os == 'Windows'
+        working-directory: dist
         shell: pwsh
         run: |
           $zip = Get-ChildItem mat-agent-*-windows-x64.zip | Select-Object -First 1
@@ -93,10 +103,10 @@ jobs:
           $got = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           if ($got -ne $want) { throw "Sai SHA256 $($zip.Name)" }
           Expand-Archive $zip -DestinationPath .
-          $out = & .\mat-agent\mat-agent.exe --help | Out-String
-          Write-Output $out
-          if ($LASTEXITCODE -ne 0) { throw "mat-agent.exe --help thoát mã $LASTEXITCODE" }
-          if ($out -notmatch 'Agent') { throw 'Không thấy chữ help' }
+      # --help, trạm + /api/info; Windows thêm cai-dat (chép file, khoá Run, trạm nền) + go-cai-dat.
+      - name: Thử khói file build
+        shell: bash
+        run: node thu/khoi.js dist/mat-agent/mat-agent${{ runner.os == 'Windows' && '.exe' || '' }}
 
   release:
     name: Release nháp

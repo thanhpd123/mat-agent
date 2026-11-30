@@ -134,7 +134,15 @@ function uninstall({ confDir }) {
   let st; try { st = fs.lstatSync(dest); } catch {}
   if (st && st.isFile() && !st.isSymbolicLink()) {
     if (WIN && samePath(process.execPath, dest)) console.log(`  Xoá tay file đang chạy: ${dest}`);
-    else { try { fs.unlinkSync(dest); console.log(`  Đã xoá ${dest}`); } catch (e) { console.log(`  Chưa xoá được ${dest}: ${e.message}`); } }
+    else {
+      // Windows: tiến trình vừa bị tắt có thể còn giữ file vài trăm ms → thử lại tới ~5 giây.
+      let err;
+      for (let i = 0; i < (WIN ? 25 : 1); i++) {
+        try { fs.unlinkSync(dest); err = null; break; }
+        catch (e) { err = e; if (e.code !== 'EBUSY' && e.code !== 'EPERM') break; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200); }
+      }
+      console.log(err ? `  Chưa xoá được ${dest}: ${err.message}` : `  Đã xoá ${dest}`);
+    }
   }
   console.log(`  Đã tắt tự chạy. Cấu hình và mã truy cập vẫn ở ${confDir} (xoá thư mục đó nếu muốn sạch hẳn).\n`);
   return 0;
