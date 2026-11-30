@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mắt Agent — chat web</title>
+<style>
+  body{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#161616;color:#ddd;max-width:620px;margin:24px auto;padding:0 16px}
+  h1{font-size:18px;color:#fff}
+  label{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2a2a}
+  label.hop{grid-template-columns:24px 1fr}
+  input[type=number]{background:#222;color:#fff;border:1px solid #444;border-radius:4px;padding:4px 6px;font:inherit}
+  small{color:#888;display:block}
+  button{background:#2d5a8c;color:#fff;border:0;border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer;margin-right:8px}
+  button.phu{background:#333}
+  #tt{color:#7c7;margin-left:8px}
+  p{color:#999}
+</style>
+</head>
+<body>
+<h1>👁 Mắt Agent — chat web</h1>
+<p>Đọc chữ trên trang Claude, ChatGPT, Gemini <b>ngay trong máy</b> để ước lượng độ dài hội thoại. Không gửi dữ liệu đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi).</p>
+<form id="f">
+  <label class="hop"><input type="checkbox" name="bao"><span>Thông báo màn hình<small>Mỗi loại cảnh báo 1 lần/hội thoại. Hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu nút, không thông báo.</small></span></label>
+  <label class="hop"><input type="checkbox" name="huyHieu"><span>Nút nhỏ góc phải trang chat</span></label>
+  <label><span>Hội thoại dài (vàng), token<small>Nên mở chat mới khi đổi chủ đề</small></span><input type="number" name="daiVang" min="1000" step="1000"></label>
+  <label><span>Hội thoại rất dài (đỏ), token<small>Tóm tắt rồi sang chat mới</small></span><input type="number" name="daiDo" min="1000" step="1000"></label>
+  <label><span>Số lượt hỏi trong 1 chat</span><input type="number" name="tin" min="1"></label>
+  <label><span>Số tệp/ảnh đính kèm</span><input type="number" name="tep" min="1"></label>
+  <label><span>Ô nhập dán quá dài, token<small>Chỉ hiện trên trang, không thông báo</small></span><input type="number" name="dan" min="100" step="500"></label>
+  <p><button type="submit">Lưu</button><button type="button" class="phu" id="mac">Về mặc định</button><button type="button" class="phu" id="xoa">Quên các cảnh báo đã báo</button><span id="tt"></span></p>
+</form>
+<script src="luat.js"></script>
+<script src="tuy-chon.js"></script>
+</body>
+</html>

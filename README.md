@@ -38,6 +38,16 @@ Mỗi cảnh báo kèm lệnh nên làm (`/clear`, `/compact`, `/context`, `/mcp
 - Trên giao diện: dòng sức khoẻ dưới thanh chọn phiên (context, lượt, token, số cảnh báo; bấm để xem chi tiết).
 - Thử thông báo: `mat-agent --thu-thong-bao`. Chạy mà không cảnh báo: `mat-agent --khong-canh-bao`.
 
+## Tiện ích Chrome cho chat web (thử nghiệm)
+Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt.com, gemini.google.com**. Không cần trạm chạy.
+- Cài: mở `chrome://extensions` → bật **Chế độ nhà phát triển** → **Tải tiện ích đã giải nén** → chọn thư mục `chrome/`.
+- Góc phải trang chat có nút nhỏ `👁 ≈45k · 23 hỏi`; số cũng hiện trên biểu tượng tiện ích. Bấm nút xem chi tiết + lời khuyên.
+- Cảnh báo: hội thoại dài (>40k token vàng, >100k đỏ, ước lượng), >30 lượt hỏi, ≥5 tệp/ảnh, ô nhập dán quá dài (chỉ hiện trên trang).
+  Thông báo màn hình mỗi loại 1 lần/hội thoại; hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu, không thông báo.
+- Ngưỡng / tắt: bấm biểu tượng tiện ích.
+- Chỉ đọc chữ đang hiện trên trang, **trong máy**, không gửi đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số thật.
+- Trang đổi giao diện thì nút hiện `?`: sửa selector trong `chrome/sites.js` (mọi selector nằm ở đó).
+
 ## Bảo mật
 - Mặc định chỉ máy này xem được. `--lan` mới mở cho mạng nội bộ.
 - Mọi dữ liệu đều cần mã truy cập (lưu ở `~/.config/mat-agent/token`, Windows: `%APPDATA%\mat-agent\token`). Xoá file đó để tạo mã mới.
