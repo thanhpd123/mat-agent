@@ -1,9 +1,9 @@
 # Mắt Agent
 
-Xem agent (Claude Code) đang nghĩ gì, chạy lệnh gì, sửa file nào, trực tiếp trên máy tính và điện thoại,
+Xem agent (Claude Code, Antigravity CLI `agy`) đang nghĩ gì, chạy lệnh gì, sửa file nào, trực tiếp trên máy tính và điện thoại,
 và **cảnh báo khi dùng AI sai cách** (context quá dài, lặp lỗi, dùng trình duyệt quá nhiều…). Chỉ đọc nhật ký, không điều khiển agent.
 
-*English: a tiny local dashboard that streams what your Claude Code agent is doing (commands, edits, replies) to a web/PWA view
+*English: a tiny local dashboard that streams what your Claude Code or Antigravity CLI (agy) agent is doing (commands, edits, replies) to a web/PWA view
 on desktop and phone, and pops desktop notifications when a session wastes tokens. Read-only, no dependencies.*
 
 ## Tải về và cài (không cần cài Node)
@@ -28,7 +28,7 @@ Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat
 - Mọi lệnh: `mat-agent --help`.
 
 ## Cảnh báo dùng AI sai cách
-Trạm theo dõi mọi phiên Claude ghi trong 30 phút gần đây và bắn thông báo màn hình (Linux: `notify-send`, Windows: thông báo hệ thống) khi:
+Trạm theo dõi mọi phiên Claude/agy ghi trong 30 phút gần đây và bắn thông báo màn hình (Linux: `notify-send`, Windows: thông báo hệ thống) khi:
 context quá lớn (>150k vàng, >250k đỏ), quá nhiều lượt gọi model, lượt đầu nạp thừa (MCP/skill), cùng một lệnh/file lỗi lặp lại,
 dùng trình duyệt hoặc chụp màn hình nhiều, mở quá nhiều sub-agent (sub-agent được khuyên dùng để giữ context gọn, nên chỉ báo khi ≥8), kết quả công cụ quá dài, tổng token phiên quá cao.
 Mỗi loại chỉ báo 1 lần mỗi phiên. Bấm **Xem phiên** trên thông báo để mở đúng phiên đó.
@@ -49,6 +49,7 @@ Cần Node.js 18+ (đóng gói cần Node 25.5+).
   Script tự tải Node chính thức cùng phiên bản từ nodejs.org và so SHA256.
 
 ## Giới hạn
-- Hiện chỉ đọc Claude Code. Phần lớn suy nghĩ của Claude không được lưu vào nhật ký nên không xem được; chế độ gọn bỏ qua phần đó.
+- Đọc Claude Code (`~/.claude/projects`) và Antigravity CLI `agy` (`~/.gemini/antigravity-cli/conversations`, file SQLite; cần Node ≥ 22.5, bản 1 file đã có sẵn). Phần lớn suy nghĩ của Claude không được lưu vào nhật ký nên không xem được; chế độ gọn bỏ qua phần đó. agy lưu tóm tắt suy nghĩ nên xem được.
+- agy không công bố định dạng nhật ký (protobuf trong SQLite); số trường được dò từ nhật ký thật (agy 1.5.20), agy đổi định dạng thì `agy.js` phải sửa theo. Phiên sub-agent của agy và Gemini CLI (`gemini`) chưa đọc.
 - Thông báo Windows chưa được thử nhiều; báo lỗi ở Issues giúp mình.
 - Qua WiFi (http) điện thoại chỉ "Thêm vào màn hình chính" được, chưa cài được như PWA đầy đủ (cần https, ví dụ Tailscale).

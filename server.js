@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Mắt Agent — trạm nhỏ đọc nhật ký Claude Code và phát trực tiếp lên giao diện web.
+// Mắt Agent — trạm nhỏ đọc nhật ký Claude Code / agy và phát trực tiếp lên giao diện web.
 // Không dùng thư viện ngoài. Chạy: mat-agent [--lan] [--port 4321] | mat-agent cai-dat | mat-agent go-cai-dat
 'use strict';
 const http = require('http');
@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const { Tracker, startWatcher, notify } = require('./canh-bao');
 const caiDat = require('./cai-dat');
+const agy = require('./agy');
 let sea = null; try { sea = require('node:sea'); } catch {}
 const IS_SEA = !!(sea && sea.isSea());   // bản 1 file (Node SEA): giao diện nằm trong file chạy
 
@@ -102,12 +103,16 @@ async function listSessions() {
       try { const st = await fsp.stat(file); if (st.size > 0) found.push({ id: f.slice(0, -6), file, mtime: st.mtimeMs, size: st.size }); } catch {}
     }
   }
+  for (const s of await agy.listAgySessions().catch(() => [])) found.push(s);
   found.sort((a, b) => b.mtime - a.mtime);
   const top = found.slice(0, 40);
   const now = Date.now();
+  const proj = (cwd) => (!cwd ? '?' : cwd === HOME ? '~' : path.basename(cwd));
   return Promise.all(top.map(async (s) => {
+    const active = now - s.mtime < ACTIVE_MS;
+    if (s.agent) return { id: s.id, file: s.file, agent: s.agent, cwd: rel(s.cwdAbs), project: proj(s.cwdAbs), title: s.title, mtime: s.mtime, active };
     const m = await sessionMeta(s.id, s.file, s.size);
-    return { id: s.id, file: s.file, agent: 'claude', cwd: rel(m.cwd), project: !m.cwd ? '?' : m.cwd === HOME ? '~' : path.basename(m.cwd), title: m.title, mtime: s.mtime, active: now - s.mtime < ACTIVE_MS };
+    return { id: s.id, file: s.file, agent: 'claude', cwd: rel(m.cwd), project: proj(m.cwd), title: m.title, mtime: s.mtime, active };
   }));
 }
 
@@ -170,9 +175,43 @@ function normalize(o) {
 }
 
 // ---------- Phát trực tiếp (SSE) ----------
-async function stream(req, res, session) {
+function sseStart(res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-  const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
+  return (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
+}
+// agy/Antigravity: file SQLite, đọc theo số bước thay vì theo byte.
+async function streamAgy(req, res, session) {
+  const send = sseStart(res);
+  let after = -1, busy = false, closed = false, lastVer = -1, lastM = -1;
+  async function pump(first) {
+    if (busy || closed) return; busy = true;
+    try {
+      const m = await agy.mtimeOf(session.file);
+      if (m !== lastM) {
+        lastM = m;
+        const stale = Date.now() - m > ACTIVE_MS;
+        const { steps, next } = agy.readSteps(session.file, after, { stale, limit: first ? 3000 : 0 });
+        after = next;
+        const events = [];
+        for (const st of steps) events.push(...agy.toEvents(st, { toolEvent, clip }));
+        if (events.length) send({ events });
+        if (!stale && steps.length === 0 && !first) lastM = -1; // bước đang chạy dở: lần sau đọc lại
+      }
+      if (first) send({ ready: true });
+      await tracker.update(session.id, session.file);
+      const h = tracker.view(session.id);
+      if (h && h.ver !== lastVer) { lastVer = h.ver; send({ health: h }); }
+    } catch (e) { send({ error: 'Không đọc được phiên agy: ' + e.message }); }
+    busy = false;
+  }
+  await pump(true);
+  const tick = setInterval(() => pump(false), 700);
+  const ping = setInterval(() => res.write(': ping\n\n'), 15000);
+  req.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
+}
+async function stream(req, res, session) {
+  if (session.agent !== 'claude') return streamAgy(req, res, session);
+  const send = sseStart(res);
   let pos = 0, carry = '', busy = false, closed = false, lastVer = -1;
   try { const st = await fsp.stat(session.file); pos = Math.max(0, st.size - TAIL_BYTES); } catch {}
   const skipFirst = pos > 0;
@@ -254,7 +293,7 @@ function lanAddresses() {
   return out;
 }
 const HELP = `
-  Mắt Agent ${VERSION} — xem agent (Claude Code) nghĩ gì, làm gì; cảnh báo dùng AI sai cách
+  Mắt Agent ${VERSION} — xem agent (Claude Code, agy) nghĩ gì, làm gì; cảnh báo dùng AI sai cách
 
   mat-agent                 chạy trạm, mở http://localhost:${PORT}
   mat-agent mo              mở cửa sổ Mắt Agent (chưa chạy thì chạy luôn)
@@ -315,7 +354,7 @@ function startServer(openAfter) {
     process.exit(1);
   }
   server.listen(PORT, HOST, () => {
-    console.log(`\n  Mắt Agent ${VERSION}  ·  đọc nhật ký: ${rel(CLAUDE_PROJECTS)}\n`);
+    console.log(`\n  Mắt Agent ${VERSION}  ·  đọc nhật ký: ${rel(CLAUDE_PROJECTS)}${agy.available ? " + agy (~/.gemini/antigravity-cli)" : ""}\n`);
     console.log(`  Trên máy này:  http://localhost:${PORT}/?t=${TOKEN}`);
     try { fs.writeFileSync(path.join(CONF_DIR, 'pid'), String(process.pid)); } catch {}
     if (openAfter) openApp(`http://localhost:${PORT}/?t=${TOKEN}`);

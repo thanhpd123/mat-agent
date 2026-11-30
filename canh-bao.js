@@ -1,10 +1,11 @@
-// Mắt Agent — "sức khoẻ phiên": đếm token/lượt từ nhật ký Claude và cảnh báo khi dùng AI sai cách.
+// Mắt Agent — "sức khoẻ phiên": đếm token/lượt từ nhật ký Claude/agy và cảnh báo khi dùng AI sai cách.
 // Dùng chung cho giao diện (thanh sức khoẻ) và trạm chạy nền (thông báo màn hình qua notify-send).
 'use strict';
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+const agy = require('./agy');
 
 // Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
 const DEFAULTS = {
@@ -45,13 +46,13 @@ const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playw
 const RULES = [
   { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && `Context ${k(s.ctx)} token, mỗi lượt đọc lại hết. Ghi "bước tiếp theo" ra file rồi /clear (miễn phí). /compact lúc này cũng là 1 lượt rất lớn.` },
   { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && `Context ${k(s.ctx)} token. Đổi việc thì /clear; còn việc cũ thì /compact <trọng tâm cần giữ>. /context xem cái gì chiếm chỗ.` },
-  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). /context xem phần nạp sẵn, /mcp tắt server không dùng, CLAUDE.md dưới 200 dòng (quy trình dài chuyển sang skill).` },
-  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên. Nhiều việc khác nhau thì /rename rồi /clear giữa các việc, cần quay lại thì /resume.` },
-  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token. /usage xem mức dùng; việc thường dùng Sonnet, hạ /effort; tách việc ra phiên mới.` },
+  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). /context xem phần nạp sẵn, /mcp tắt server không dùng, ${s.agy ? 'GEMINI.md' : 'CLAUDE.md'} dưới 200 dòng (quy trình dài chuyển sang skill).` },
+  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên. Nhiều việc khác nhau thì ${s.agy ? '' : '/rename rồi '}/clear giữa các việc, cần quay lại thì /resume.` },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token. /usage xem mức dùng; việc thường ${s.agy ? 'chọn model nhẹ hơn (/model)' : 'dùng Sonnet'}, hạ /effort; tách việc ra phiên mới.` },
   { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && `${s.worstErr.n} lần lỗi lặp lại: ${s.worstErr.key}. Agent đang loay hoay: Esc để dừng; sửa 2 lần không được thì /clear và viết yêu cầu rõ hơn.` },
   { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && `${s.browser} lần dùng trình duyệt, mỗi bước thêm ảnh/trang vào context. Ưu tiên đọc code, curl, công cụ dòng lệnh.` },
   { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && `${s.imgs} ảnh chụp màn hình nằm lại trong context. Xong phần giao diện thì /compact hoặc /clear.` },
-  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Dùng để tra cứu là đúng (giữ context chính gọn), nhưng mỗi cái tốn token riêng: việc đơn giản đặt model: haiku, xin tóm tắt ngắn, xem /usage.` },
+  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Dùng để tra cứu là đúng (giữ context chính gọn), nhưng mỗi cái tốn token riêng: việc đơn giản ${s.agy ? 'giao cho model nhẹ' : 'đặt model: haiku'}, xin tóm tắt ngắn, xem /usage.` },
   { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && `1 kết quả công cụ dài ${k(s.maxRes)} ký tự (~${k(Math.round(s.maxRes / 4))} token). Lọc trước (grep, tail) hoặc giao sub-agent đọc rồi tóm tắt.` },
 ];
 
@@ -110,6 +111,33 @@ function eat(s, o) {
   }
 }
 
+// agy/Antigravity: mỗi bước SQLite đã giải mã (xem agy.js), tên công cụ đổi sang kiểu Claude.
+function eatAgy(s, st) {
+  if (st.type === 14) { if (st.user.trim()) s.prompts++; return; }
+  if (st.type === 15) {
+    const u = st.usage, ctx = u.input + u.cached;
+    if (ctx > 0) { if (!s.calls) s.first = ctx; s.calls++; s.ctx = ctx; s.peak = Math.max(s.peak, ctx); s.total += ctx + u.output; }
+    for (const call of st.calls) {
+      const c = agy.asClaude(call);
+      if (c.name === 'Agent') s.sub++;
+      if (BROWSER_RE.test(c.name) || /browser/i.test(call.name)) s.browser++;
+      s.toolKey.set(c.id, toolKeyOf(c));
+    }
+    return;
+  }
+  if (st.type === 132) {
+    s.maxRes = Math.max(s.maxRes, st.result.length);
+    const key = s.toolKey.get(st.call.id);
+    s.toolKey.delete(st.call.id);
+    if (st.error && key && st.result !== '(đã huỷ)') {
+      s.errors++;
+      const n = (s.errCount.get(key) || 0) + 1;
+      s.errCount.set(key, n);
+      if (n > s.worstErr.n) s.worstErr = { n, key };
+    }
+  }
+}
+
 class Tracker {
   constructor(confDir) {
     this.confDir = confDir;
@@ -133,6 +161,22 @@ class Tracker {
   async _update(id, file) {
     let s = this.map.get(id);
     if (!s) { s = newStats(); for (const kd of this.firedDisk[id]?.kinds || []) s.fired.add(kd); this.map.set(id, s); }
+    if (file.endsWith('.db')) {
+      s.agy = true;
+      const m = await agy.mtimeOf(file);
+      if (m !== s.mtime) {
+        const stale = Date.now() - m > 90 * 1000;
+        let { steps, next } = agy.readSteps(file, s.pos > 0 ? s.pos - 1 : -1, { stale });
+        // agy ghi số token sau khi đánh dấu bước xong → bước model cuối chưa có token thì để lần sau.
+        const last = steps[steps.length - 1];
+        let held = !stale && !last;  // chưa có bước xong mới (đang chạy dở): lần sau đọc lại
+        if (!stale && last && last.type === 15 && !(last.usage.input + last.usage.cached)) { steps.pop(); next = last.idx - 1; held = true; }
+        for (const x of steps) eatAgy(s, x);
+        if (steps.length) { s.pos = next + 1; s.ver++; }
+        if (!held) s.mtime = m;
+      }
+      return this._check(s);
+    }
     const st = await fsp.stat(file);
     if (st.size < s.pos) { const fired = s.fired; s = newStats(); s.fired = fired; this.map.set(id, s); }
     if (st.size > s.pos) {
@@ -151,6 +195,9 @@ class Tracker {
       } finally { await fh.close(); }
       s.ver++;
     }
+    return this._check(s);
+  }
+  _check(s) {
     const fresh = [];
     for (const r of RULES) {
       if (s.alerts.some((a) => a.kind === r.kind)) continue;

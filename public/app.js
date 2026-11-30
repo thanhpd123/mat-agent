@@ -255,7 +255,7 @@ function fillSelect() {
   const sel = $('#session');
   sel.replaceChildren(...sessions.map((s) => {
     const o = document.createElement('option'); o.value = s.id;
-    o.textContent = `${s.active ? '●' : '○'} ${s.warn ? `⚠${s.warn} ` : ''}${s.project} · ${s.title || s.id.slice(0, 8)} · ${ago(s.mtime)}`;
+    o.textContent = `${s.active ? "●" : "○"} ${s.warn ? `⚠${s.warn} ` : ""}${s.agent && s.agent !== "claude" ? s.agent + " · " : ""}${s.project} · ${s.title || s.id.slice(0, 8)} · ${ago(s.mtime)}`;
     o.title = s.cwd; return o;
   }));
   if (current) sel.value = current;
