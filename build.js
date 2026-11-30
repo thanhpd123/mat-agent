@@ -89,6 +89,10 @@ function bundle() {
     else sh('tar', ['-czf', out, '-C', path.dirname(dir), 'mat-agent']);
     console.log(`  ✓ ${path.relative(ROOT, out)}  (${(fs.statSync(out).size / 1e6).toFixed(0)} MB)`);
   }
+  // Tiện ích Chrome (cài tay: giải nén → chrome://extensions → Load unpacked). Bỏ thư mục bài thử.
+  const ext = path.join(DIST, `mat-agent-${APP_VER}-chrome.zip`);
+  sh('zip', ['-q', '-r', '-9', ext, '.', '-x', 'thu/*'], { cwd: path.join(ROOT, 'chrome') });
+  console.log(`  ✓ ${path.relative(ROOT, ext)}`);
   const sums = fs.readdirSync(DIST).filter((f) => !f.startsWith('.')).map((f) => `${sha256(path.join(DIST, f))}  ${f}`).join('\n') + '\n';
   fs.writeFileSync(path.join(DIST, 'SHA256SUMS.txt'), sums);
   process.stdout.write(sums);

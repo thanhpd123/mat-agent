@@ -34,7 +34,7 @@ test.after(() => { if (srv) srv.close(); if (profile) fs.rmSync(profile, { recur
 
 function moTrang(ten) {
   return new Promise((ok, fail) => {
-    execFile(CHROME, ['--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`,
+    execFile(CHROME, ['--headless', '--disable-gpu', ...(process.env.CI ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`,
       '--virtual-time-budget=25000', '--dump-dom', `http://127.0.0.1:${port}/app/${ten}`], { timeout: 60000, maxBuffer: 64 << 20 }, (err, out) => {
       if (err) return fail(err);
       const m = out.match(/<pre id="kq">([\s\S]*?)<\/pre>/);

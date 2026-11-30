@@ -60,7 +60,7 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 Cần Node.js 18+ (đóng gói cần Node 25.5+).
 - Chạy: `node server.js` (Linux có thể symlink `~/.local/bin/mat-agent` → `server.js`; Windows: `mat-agent.cmd`). Cài nền: `node server.js cai-dat`.
 - Bài thử: `npm test` (không cần cài gì; bài thử tiện ích Chrome cần Chromium/Chrome, không có thì bỏ qua). Mẫu nhật ký trong `thu/mau/` là tự viết tay, không phải nhật ký thật.
-- Đóng gói 1 file: `node build.js` (chạy trên Linux, cần `tar`, `zip`) → `dist/` có bản Linux + Windows và `SHA256SUMS.txt`.
+- Đóng gói 1 file: `node build.js` (chạy trên Linux, cần `tar`, `zip`) → `dist/` có bản Linux + Windows, tiện ích Chrome (.zip) và `SHA256SUMS.txt`. Đẩy tag `vX.Y.Z` (khớp `package.json` và `VERSION` trong `server.js`) thì GitHub Actions tự build và tạo Release nháp.
   Script tự tải Node chính thức cùng phiên bản từ nodejs.org và so SHA256.
 
 ## Giới hạn

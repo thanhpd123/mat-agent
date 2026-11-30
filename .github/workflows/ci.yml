@@ -1,0 +1,119 @@
+# Bài thử trên Linux, Windows, macOS mỗi lần push/PR.
+# Đẩy tag v* (vd. v0.4.0-rc1): thử → build Linux + Windows + tiện ích Chrome → chạy thử file build → tạo Release NHÁP (bấm Publish tay).
+# Chạy tay (Actions → CI → Run workflow): build + chạy thử, file để ở Artifacts, không tạo Release.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  test:
+    name: Thử (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['24']
+        include:
+          - os: ubuntu-latest
+            node: '22'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  build:
+    name: Build
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'   # build.js cần --build-sea (Node >= 25.5)
+      - name: Kiểm số phiên bản (tag = package.json = server.js)
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          SRV=$(node -p "require('fs').readFileSync('server.js','utf8').match(/const VERSION = '([^']+)'/)[1]")
+          echo "package.json=$PKG server.js=$SRV ref=$GITHUB_REF_NAME"
+          [ "$PKG" = "$SRV" ] || { echo "::error::package.json ($PKG) khác server.js ($SRV)"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$PKG" ]; then
+            echo "::error::tag $GITHUB_REF_NAME khác v$PKG"; exit 1
+          fi
+      - run: node build.js
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  smoke:
+    name: Chạy thử file build (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+      - name: Linux --help
+        if: runner.os == 'Linux'
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          tar -xzf mat-agent-*-linux-x64.tar.gz
+          ./mat-agent/mat-agent --help | tee out.txt
+          grep -q "Mắt Agent" out.txt
+      - name: Windows --help
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem mat-agent-*-windows-x64.zip | Select-Object -First 1
+          $want = (Select-String -Path SHA256SUMS.txt -Pattern ([regex]::Escape($zip.Name))).Line.Split(' ')[0]
+          $got = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $want) { throw "Sai SHA256 $($zip.Name)" }
+          Expand-Archive $zip -DestinationPath .
+          $out = & .\mat-agent\mat-agent.exe --help | Out-String
+          Write-Output $out
+          if ($LASTEXITCODE -ne 0) { throw "mat-agent.exe --help thoát mã $LASTEXITCODE" }
+          if ($out -notmatch 'Agent') { throw 'Không thấy chữ help' }
+
+  release:
+    name: Release nháp
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Tạo Release nháp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          PRE=""; case "$TAG" in *-*) PRE="--prerelease";; esac
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft $PRE --title "$TAG" --generate-notes
