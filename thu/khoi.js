@@ -67,6 +67,23 @@ async function waitDown(port, ms = 10000) {
 }
 const regHas = () => spawnSync('reg', ['query', RUN_KEY, '/v', 'MatAgent'], { encoding: 'utf8', windowsHide: true });
 
+// Trạm nền không lên: chạy lại lệnh trong khoá Run (thấy lỗi PowerShell), rồi chạy trạm trực tiếp (thấy lỗi trạm).
+async function diagnose(regOut) {
+  console.log('--- chẩn đoán ---\n' + regOut);
+  try { console.log('pid: ' + fs.readFileSync(path.join(CONF, 'pid'), 'utf8')); } catch { console.log('chưa có file pid (trạm chưa từng lắng nghe)'); }
+  const m = /REG_SZ\s+powershell\.exe .*?-Command (.*)$/m.exec(regOut);
+  if (m) {
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', m[1].trim()], { env: ENV, encoding: 'utf8', timeout: 30000 });
+    console.log(`powershell → mã ${r.status}\n${r.stdout}${r.stderr}`);
+    try { await waitInfo(4321, 10000); console.log('chạy lại lệnh khoá Run (không ẩn): trạm LÊN'); } catch (e) { console.log('chạy lại lệnh khoá Run: ' + e.message); }
+  }
+  const p = spawn(CMD[0], [...CMD.slice(1), '--nen', '--port', '4329'], { env: ENV, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
+  p.on('exit', (c) => { out += `\n(trạm thoát mã ${c})`; });
+  await sleep(5000); p.kill();
+  console.log('chạy trạm trực tiếp:\n' + out + '\n--- hết chẩn đoán ---');
+}
+
 const steps = [];
 const step = (name, fn) => steps.push({ name, fn });
 
@@ -78,7 +95,7 @@ step('--help', () => {
 
 step('trạm + /api/info', async () => {
   const port = await freePort();
-  const p = spawn(CMD[0], [...CMD.slice(1), '--port', String(port), '--nen', '--khong-canh-bao'], { env: ENV, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  const p = spawn(CMD[0], [...CMD.slice(1), '--port', String(port), '--nen'], { env: ENV, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
   try {
     const info = await waitInfo(port);
@@ -103,7 +120,9 @@ if (WIN) {
     const q = regHas();
     assert.equal(q.status, 0, 'chưa có khoá Run MatAgent');
     assert.match(q.stdout, /--nen/);
-    const info = await waitInfo(4321);   // trạm nền bật bằng đúng lệnh trong khoá Run
+    let info;
+    try { info = await waitInfo(4321); }   // trạm nền bật bằng đúng lệnh trong khoá Run
+    catch (e) { await diagnose(q.stdout); throw e; }
     assert.equal(info.version, VERSION);
   });
   step('go-cai-dat (Windows)', async () => {
