@@ -1,0 +1,53 @@
+# Mắt Agent
+
+Xem agent (Claude Code) đang nghĩ gì, chạy lệnh gì, sửa file nào, trực tiếp trên máy tính và điện thoại,
+và **cảnh báo khi dùng AI sai cách** (context quá dài, lặp lỗi, dùng trình duyệt quá nhiều…). Chỉ đọc nhật ký, không điều khiển agent.
+
+*English: a tiny local dashboard that streams what your Claude Code agent is doing (commands, edits, replies) to a web/PWA view
+on desktop and phone, and pops desktop notifications when a session wastes tokens. Read-only, no dependencies.*
+
+## Tải về và cài (không cần cài Node)
+Tải file ở trang [Releases](https://github.com/thanhpd123/mat-agent/releases/latest):
+
+**Windows 10/11**: tải `mat-agent-…-windows-x64.zip`, giải nén, bấm đúp `mat-agent.exe`, trả lời `C` để cài chạy nền.
+Trình duyệt tự mở trang Mắt Agent. Lần sau mở máy là tự chạy. Windows có thể hiện "Windows protected your PC"
+vì file chưa ký số: bấm *More info → Run anyway*.
+
+**Linux x64**:
+```
+tar -xzf mat-agent-*-linux-x64.tar.gz
+./mat-agent/mat-agent cai-dat      # chép vào ~/.local/bin, bật systemd user, in link
+```
+
+Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat-agent`, gõ `mat-agent go-cai-dat`).
+
+## Dùng
+- Mở link in ra (có mã truy cập `?t=…`). Trên Chrome/Edge bấm "Cài đặt" ở thanh địa chỉ để có cửa sổ riêng như app.
+- Mặc định chế độ **gọn**: chỉ hiện bạn hỏi gì, agent làm các bước gì (bằng chữ), trả lời gì. Bỏ tick "gọn" ở nút *lọc* để xem đầy đủ lệnh, kết quả.
+- Xem trên điện thoại cùng WiFi: `mat-agent --lan` rồi quét mã QR (dừng bản chạy nền trước). Đổi cổng: `--port 4322`.
+- Mọi lệnh: `mat-agent --help`.
+
+## Cảnh báo dùng AI sai cách
+Trạm theo dõi mọi phiên Claude ghi trong 30 phút gần đây và bắn thông báo màn hình (Linux: `notify-send`, Windows: thông báo hệ thống) khi:
+context quá lớn (>150k vàng, >250k đỏ), quá nhiều lượt gọi model, lượt đầu nạp thừa (MCP/skill), cùng một lệnh/file lỗi lặp lại,
+dùng trình duyệt hoặc chụp màn hình nhiều, mở nhiều sub-agent, kết quả công cụ quá dài, tổng token phiên quá cao.
+Mỗi loại chỉ báo 1 lần mỗi phiên. Bấm **Xem phiên** trên thông báo để mở đúng phiên đó.
+
+- Ngưỡng: `~/.config/mat-agent/canh-bao.json` (tự tạo lần đầu, sửa xong trạm tự đọc lại). `"bat": false` để tắt thông báo.
+- Trên giao diện: dòng sức khoẻ dưới thanh chọn phiên (context, lượt, token, số cảnh báo; bấm để xem chi tiết).
+- Thử thông báo: `mat-agent --thu-thong-bao`. Chạy mà không cảnh báo: `mat-agent --khong-canh-bao`.
+
+## Bảo mật
+- Mặc định chỉ máy này xem được. `--lan` mới mở cho mạng nội bộ.
+- Mọi dữ liệu đều cần mã truy cập (lưu ở `~/.config/mat-agent/token`, Windows: `%APPDATA%\mat-agent\token`). Xoá file đó để tạo mã mới.
+
+## Chạy từ mã nguồn
+Cần Node.js 18+ (đóng gói cần Node 25.5+).
+- Chạy: `node server.js` (Linux có thể symlink `~/.local/bin/mat-agent` → `server.js`; Windows: `mat-agent.cmd`). Cài nền: `node server.js cai-dat`.
+- Đóng gói 1 file: `node build.js` (chạy trên Linux, cần `tar`, `zip`) → `dist/` có bản Linux + Windows và `SHA256SUMS.txt`.
+  Script tự tải Node chính thức cùng phiên bản từ nodejs.org và so SHA256.
+
+## Giới hạn
+- Hiện chỉ đọc Claude Code. Phần lớn suy nghĩ của Claude không được lưu vào nhật ký nên không xem được; chế độ gọn bỏ qua phần đó.
+- Thông báo Windows chưa được thử nhiều; báo lỗi ở Issues giúp mình.
+- Qua WiFi (http) điện thoại chỉ "Thêm vào màn hình chính" được, chưa cài được như PWA đầy đủ (cần https, ví dụ Tailscale).

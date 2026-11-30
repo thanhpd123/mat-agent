@@ -1,0 +1,247 @@
+// Mắt Agent — "sức khoẻ phiên": đếm token/lượt từ nhật ký Claude và cảnh báo khi dùng AI sai cách.
+// Dùng chung cho giao diện (thanh sức khoẻ) và trạm chạy nền (thông báo màn hình qua notify-send).
+'use strict';
+const fs = require('fs');
+const fsp = fs.promises;
+const path = require('path');
+const { spawn, spawnSync } = require('child_process');
+
+// Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
+const DEFAULTS = {
+  bat: true,               // false = tắt hẳn thông báo màn hình (thanh sức khoẻ vẫn chạy)
+  ctxVang: 150000,         // context vượt mức này: nên /compact hoặc mở phiên mới
+  ctxDo: 250000,           // context vượt mức này: rất tốn, mỗi lượt đọc lại cả đống
+  luotGoi: 120,            // số lần gọi model trong 1 phiên
+  luotDau: 75000,          // context ngay lượt đầu (MCP/skill/CLAUDE.md nạp thừa). Bình thường ~60k
+  tongToken: 20000000,     // tổng token đã xử lý trong phiên (ước tính)
+  loiLap: 3,               // cùng 1 lệnh/file lỗi lặp lại bấy nhiêu lần
+  trinhDuyet: 15,          // số lần gọi công cụ trình duyệt (Chrome MCP, computer use…)
+  anh: 8,                  // số ảnh chụp màn hình trả về
+  subagent: 5,             // số sub-agent đã mở
+  ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
+};
+const NOTES = {
+  _ghi_chu: 'Ngưỡng cảnh báo của Mắt Agent. Sửa số rồi lưu, trạm tự đọc lại trong vài giây. "bat": false để tắt thông báo màn hình.',
+};
+
+function loadConfig(confDir) {
+  const f = path.join(confDir, 'canh-bao.json');
+  let user = {};
+  try { user = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  catch (e) {
+    if (e.code === 'ENOENT') { try { fs.mkdirSync(confDir, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ ...NOTES, ...DEFAULTS }, null, 2) + '\n'); } catch {} }
+    else console.error(`  canh-bao.json lỗi (${e.message}), dùng ngưỡng mặc định`);
+  }
+  const cfg = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) if (typeof user[k] === typeof DEFAULTS[k]) cfg[k] = user[k];
+  return { cfg, file: f };
+}
+
+const k = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
+const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playwright|puppeteer/i;
+
+// Luật cảnh báo: mỗi luật 1 lần/phiên. test(s, cfg) trả về chữ cảnh báo hoặc rỗng.
+const RULES = [
+  { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && `Context ${k(s.ctx)} token. Mỗi lượt đọc lại cả đống này: mở phiên mới (ghi "bước tiếp theo" trước) hoặc /compact.` },
+  { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && `Context ${k(s.ctx)} token. Nên /compact hoặc chuẩn bị mở phiên mới.` },
+  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). MCP/skill/CLAUDE.md đang nạp thừa.` },
+  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên này. Phiên dài: tách việc, mở phiên mới.` },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token.` },
+  { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && `${s.worstErr.n} lần lỗi lặp lại: ${s.worstErr.key}. Agent có thể đang loay hoay, nên vào xem.` },
+  { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && `${s.browser} lần dùng trình duyệt. Rất tốn token, ưu tiên đọc code/curl.` },
+  { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && `${s.imgs} ảnh chụp màn hình đã nạp vào context.` },
+  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Mỗi cái bắt đầu lại từ đầu, tốn gấp nhiều lần.` },
+  { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && `1 kết quả công cụ dài ${k(s.maxRes)} ký tự (~${k(Math.round(s.maxRes / 4))} token). Nên lọc (grep/head) hoặc đọc theo đoạn.` },
+];
+
+function newStats() {
+  return { pos: 0, carry: '', seen: new Set(), toolKey: new Map(), errCount: new Map(),
+    calls: 0, prompts: 0, first: 0, ctx: 0, peak: 0, total: 0, sub: 0, browser: 0, imgs: 0, maxRes: 0, errors: 0,
+    worstErr: { n: 0, key: '' }, alerts: [], fired: new Set(), ver: 0 };
+}
+function toolKeyOf(c) {
+  const i = c.input || {};
+  const what = i.command || i.file_path || i.url || i.pattern || i.query || '';
+  const w = String(what).replace(/\s+/g, ' ').trim().slice(0, 80);
+  return w ? `${c.name}: ${w}` : c.name;
+}
+function textLen(content) {
+  if (typeof content === 'string') return content.length;
+  if (Array.isArray(content)) return content.reduce((n, x) => n + (x.type === 'text' ? (x.text || '').length : 0), 0);
+  return 0;
+}
+function eat(s, o) {
+  if (!o || o.isSidechain) return;
+  const content = o.message?.content;
+  if (o.type === 'assistant') {
+    const u = o.message?.usage, mid = o.message?.id;
+    if (u && mid && !s.seen.has(mid)) {
+      s.seen.add(mid);
+      const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+      if (ctx > 0) {
+        if (!s.calls) s.first = ctx;
+        s.calls++; s.ctx = ctx; s.peak = Math.max(s.peak, ctx); s.total += ctx + (u.output_tokens || 0);
+      }
+    }
+    if (Array.isArray(content)) for (const c of content) {
+      if (c.type !== 'tool_use') continue;
+      if (c.name === 'Agent' || c.name === 'Task') s.sub++;
+      if (BROWSER_RE.test(c.name)) s.browser++;
+      s.toolKey.set(c.id, toolKeyOf(c));
+    }
+  } else if (o.type === 'user') {
+    if (typeof content === 'string') { if (!o.isMeta && !content.startsWith('<')) s.prompts++; return; }
+    if (!Array.isArray(content)) return;
+    if (!o.isMeta && content.some((x) => x.type === 'text' && !String(x.text).startsWith('<'))) s.prompts++;
+    for (const c of content) {
+      if (c.type !== 'tool_result') continue;
+      s.maxRes = Math.max(s.maxRes, textLen(c.content));
+      if (Array.isArray(c.content)) s.imgs += c.content.filter((x) => x.type === 'image').length;
+      const key = s.toolKey.get(c.tool_use_id);
+      s.toolKey.delete(c.tool_use_id);
+      if (c.is_error && key) {
+        s.errors++;
+        const n = (s.errCount.get(key) || 0) + 1;
+        s.errCount.set(key, n);
+        if (n > s.worstErr.n) s.worstErr = { n, key };
+      }
+    }
+  }
+}
+
+class Tracker {
+  constructor(confDir) {
+    this.confDir = confDir;
+    this.map = new Map();          // id -> stats
+    this.locks = new Map();
+    this.firedFile = path.join(confDir, 'da-canh-bao.json');
+    this.firedDisk = {};           // id -> { kinds: [...], at }
+    try { this.firedDisk = JSON.parse(fs.readFileSync(this.firedFile, 'utf8')); } catch {}
+    this.reload();
+  }
+  reload() { const { cfg, file } = loadConfig(this.confDir); this.cfg = cfg; this.cfgFile = file; try { this.cfgMtime = fs.statSync(file).mtimeMs; } catch { this.cfgMtime = 0; } }
+  checkConfig() { try { if (fs.statSync(this.cfgFile).mtimeMs !== this.cfgMtime) this.reload(); } catch {} }
+
+  // Đọc phần mới của file nhật ký, cập nhật số liệu, trả về các cảnh báo MỚI.
+  update(id, file) {
+    const prev = this.locks.get(id) || Promise.resolve();
+    const run = prev.then(() => this._update(id, file)).catch(() => []);
+    this.locks.set(id, run);
+    return run;
+  }
+  async _update(id, file) {
+    let s = this.map.get(id);
+    if (!s) { s = newStats(); for (const kd of this.firedDisk[id]?.kinds || []) s.fired.add(kd); this.map.set(id, s); }
+    const st = await fsp.stat(file);
+    if (st.size < s.pos) { const fired = s.fired; s = newStats(); s.fired = fired; this.map.set(id, s); }
+    if (st.size > s.pos) {
+      const fh = await fsp.open(file, 'r');
+      try {
+        const CH = 4 * 1024 * 1024;
+        while (s.pos < st.size) {
+          const len = Math.min(CH, st.size - s.pos), buf = Buffer.alloc(len);
+          const { bytesRead } = await fh.read(buf, 0, len, s.pos);
+          if (!bytesRead) break;
+          s.pos += bytesRead;
+          const lines = (s.carry + buf.subarray(0, bytesRead).toString('utf8')).split('\n');
+          s.carry = lines.pop();
+          for (const l of lines) { if (l.trim()) { try { eat(s, JSON.parse(l)); } catch {} } }
+        }
+      } finally { await fh.close(); }
+      s.ver++;
+    }
+    const fresh = [];
+    for (const r of RULES) {
+      if (s.alerts.some((a) => a.kind === r.kind)) continue;
+      const text = r.test(s, this.cfg);
+      if (!text) continue;
+      const a = { kind: r.kind, level: r.level, text, ts: Date.now() };
+      s.alerts.push(a); s.ver++;
+      if (!s.fired.has(r.kind)) fresh.push(a);
+    }
+    return fresh;
+  }
+  markFired(id, kinds) {
+    const s = this.map.get(id); if (!s) return;
+    for (const kd of kinds) s.fired.add(kd);
+    this.firedDisk[id] = { kinds: [...s.fired], at: Date.now() };
+    const old = Date.now() - 14 * 864e5;
+    for (const [x, v] of Object.entries(this.firedDisk)) if (!v.at || v.at < old) delete this.firedDisk[x];
+    try { fs.writeFileSync(this.firedFile, JSON.stringify(this.firedDisk)); } catch {}
+  }
+  view(id) {
+    const s = this.map.get(id); if (!s) return null;
+    const c = this.cfg;
+    return { ver: s.ver, ctx: s.ctx, peak: s.peak, first: s.first, calls: s.calls, prompts: s.prompts, total: s.total,
+      sub: s.sub, browser: s.browser, imgs: s.imgs, errors: s.errors, ctxVang: c.ctxVang, ctxDo: c.ctxDo,
+      alerts: s.alerts.map(({ kind, level, text, ts }) => ({ kind, level, text, ts })) };
+  }
+  count(id) { return this.map.get(id)?.alerts.length || 0; }
+}
+
+// ---------- Thông báo màn hình ----------
+const HAS_NOTIFY = process.platform === 'linux' && spawnSync('sh', ['-c', 'command -v notify-send'], { stdio: 'ignore' }).status === 0;
+const escMarkup = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Windows: toast qua PowerShell 5.1 (có sẵn trên Windows 10/11), bấm thì mở link (protocol activation).
+const escXml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function notifyWindows({ title, body, critical, openUrl }) {
+  const url = escXml(openUrl || '');
+  const xml = `<toast activationType="protocol" launch="${url}"${critical ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">` +
+    `<text>${escXml(title)}</text><text>${escXml(body)}</text></binding></visual>` +
+    (url ? `<actions><action content="Xem phiên" activationType="protocol" arguments="${url}"/></actions>` : '') + '</toast>';
+  const ps = [
+    '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
+    '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
+    '$x = New-Object Windows.Data.Xml.Dom.XmlDocument',
+    "$x.LoadXml(@'\n" + xml + "\n'@)",
+    '$t = New-Object Windows.UI.Notifications.ToastNotification $x',
+    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show($t)",
+  ].join('\n');
+  const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { stdio: 'ignore', windowsHide: true });
+  p.on('error', () => console.log(`  [cảnh báo] ${title}: ${body}`));
+}
+function notify({ title, body, critical, icon, openUrl }) {
+  if (process.platform === 'win32') return notifyWindows({ title, body, critical, openUrl });
+  if (!HAS_NOTIFY) { console.log(`  [cảnh báo] ${title}: ${body}`); return; }
+  const a = ['-a', 'Mắt Agent', '-u', critical ? 'critical' : 'normal', '--action=mo=Xem phiên'];
+  if (icon) a.push('-i', icon);
+  a.push(title, escMarkup(body));
+  const p = spawn('notify-send', a, { stdio: ['ignore', 'pipe', 'ignore'] });
+  let out = '';
+  p.stdout.on('data', (d) => { out += d; });
+  p.on('close', () => { if (out.trim() === 'mo' && openUrl) spawn('xdg-open', [openUrl], { stdio: 'ignore', detached: true }).unref(); });
+  p.on('error', () => {});
+}
+
+// Vòng theo dõi nền: mọi phiên ghi trong 30 phút gần đây.
+function startWatcher({ tracker, listSessions, urlFor, icon }) {
+  const ACTIVE_MS = 90 * 1000, WATCH_MS = 30 * 60 * 1000;
+  let first = true, busy = false;
+  async function tick() {
+    if (busy) return; busy = true;
+    try {
+      tracker.checkConfig();
+      const now = Date.now();
+      for (const s of await listSessions()) {
+        if (now - s.mtime > WATCH_MS) continue;
+        const fresh = await tracker.update(s.id, s.file);
+        if (!fresh.length) continue;
+        const kinds = fresh.map((a) => a.kind);
+        // Lần quét đầu: phiên đã dừng thì chỉ ghi nhận, không bắn thông báo cũ.
+        if ((first && now - s.mtime > ACTIVE_MS) || !tracker.cfg.bat) { tracker.markFired(s.id, kinds); continue; }
+        tracker.markFired(s.id, kinds);
+        notify({
+          title: `⚠ ${s.project} · ${(s.title || s.id.slice(0, 8)).slice(0, 50)}`,
+          body: fresh.map((a) => '• ' + a.text).join('\n'),
+          critical: fresh.some((a) => a.level === 'do'),
+          icon, openUrl: urlFor(s.id),
+        });
+      }
+    } catch (e) { console.error('  theo dõi lỗi:', e.message); }
+    first = false; busy = false;
+  }
+  tick();
+  return setInterval(tick, 5000);
+}
+
+module.exports = { Tracker, startWatcher, notify, DEFAULTS };

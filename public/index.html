@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mắt Agent</title>
+<meta name="description" content="Xem agent đang nghĩ gì, làm gì">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="bar">
+    <span class="brand" title="Mắt Agent"><span class="eye">◉</span> mắt</span>
+    <select id="session" aria-label="Chọn phiên"></select>
+    <span id="status" class="status" title="Trạng thái kết nối">·</span>
+    <button id="btnFilter" class="btn" aria-expanded="false" title="Lọc">lọc</button>
+  </div>
+  <div id="health" class="health" hidden>
+    <button id="hBtn" class="hline" aria-expanded="false" title="Sức khoẻ phiên: bấm để xem cảnh báo"></button>
+    <ul id="hList" class="hlist" hidden></ul>
+  </div>
+  <div id="filters" class="filters" hidden>
+    <label class="chip"><input type="checkbox" data-k="user" checked> bạn</label>
+    <label class="chip"><input type="checkbox" data-k="think" checked> nghĩ</label>
+    <label class="chip"><input type="checkbox" data-k="tool" checked> lệnh</label>
+    <label class="chip"><input type="checkbox" data-k="edit" checked> sửa</label>
+    <label class="chip"><input type="checkbox" data-k="result" checked> kết quả</label>
+    <label class="chip"><input type="checkbox" data-k="text" checked> đáp</label>
+    <label class="chip"><input type="checkbox" data-k="sys"> hệ thống</label>
+    <label class="chip opt"><input type="checkbox" id="gon" checked> gọn</label>
+    <label class="chip"><input type="checkbox" id="follow" checked> tự sang phiên mới</label>
+  </div>
+</header>
+
+<main id="log" aria-live="polite"></main>
+
+<section id="login" class="center" hidden>
+  <p class="eye big">◉</p>
+  <p>Nhập mã truy cập (in ra ở terminal khi chạy <code>mat-agent</code>)</p>
+  <form id="loginForm"><input id="tokenInput" autocomplete="off" spellcheck="false" placeholder="mã truy cập"> <button class="btn">vào</button></form>
+</section>
+<section id="empty" class="center" hidden>
+  <p class="eye big">◉</p>
+  <p>Chưa thấy phiên agent nào.<br>Mở <code>claude</code> ở một terminal, phiên sẽ tự hiện ở đây.</p>
+</section>
+
+<button id="newBtn" class="newbtn" hidden>↓ <span id="newCount">0</span> dòng mới</button>
+<script src="/app.js"></script>
+</body>
+</html>
