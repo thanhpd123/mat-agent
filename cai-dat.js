@@ -9,6 +9,8 @@ const { spawn, spawnSync } = require('child_process');
 const WIN = process.platform === 'win32';
 const HOME = os.homedir();
 const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+const APPS = path.join(process.env.XDG_DATA_HOME || path.join(HOME, '.local', 'share'), 'applications');
+const DESKTOP = path.join(APPS, 'mat-agent.desktop');
 const UNIT = path.join(process.env.XDG_CONFIG_HOME || path.join(HOME, '.config'), 'systemd', 'user', 'mat-agent.service');
 
 function installDir() {
@@ -71,6 +73,22 @@ WantedBy=${target}
   return true;
 }
 
+// Lối tắt trong menu ứng dụng: bấm là mở cửa sổ (lệnh "mo").
+function desktopEntry(cmd, icon) {
+  const q = (s) => `"${String(s).replace(/(["\\$`])/g, '\\$1')}"`;
+  const entry = `[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Mắt Agent
+Comment=Xem agent nghĩ gì, làm gì; cảnh báo dùng AI sai cách
+Exec=${[cmd.exe, ...cmd.args, 'mo'].map(q).join(' ')}
+${icon ? `Icon=${icon}\n` : ''}Terminal=false
+Categories=Development;Utility;
+StartupNotify=true
+`;
+  try { fs.mkdirSync(APPS, { recursive: true }); fs.writeFileSync(DESKTOP, entry); console.log(`  Đã thêm "Mắt Agent" vào menu ứng dụng`); } catch {}
+}
+
 function psQuote(s) { return `'${String(s).replace(/'/g, "''")}'`; }
 function winLaunch(cmd) {
   // Chạy ẩn cửa sổ qua PowerShell; giá trị không chứa dấu " để reg.exe khỏi lỗi trích dẫn.
@@ -86,7 +104,7 @@ function installWindows(cmd) {
   return true;
 }
 
-function install({ isSea, scriptPath, confDir, port, token }) {
+function install({ isSea, scriptPath, confDir, port, token, icon }) {
   console.log('\n  Cài Mắt Agent chạy nền…');
   if (WIN) stopRunning(confDir);
   let cmd;
@@ -94,6 +112,7 @@ function install({ isSea, scriptPath, confDir, port, token }) {
   catch (e) { console.log(`  Không chép được file: ${e.message}\n  Nếu Mắt Agent đang chạy, tắt nó rồi thử lại.`); return 1; }
   const ok = WIN ? installWindows(cmd) : installLinux(cmd);
   if (!ok) return 1;
+  if (!WIN) desktopEntry(cmd, icon);
   const url = `http://localhost:${port}/?t=${token}`;
   console.log(`\n  Mở trên máy này: ${url}`);
   if (WIN) spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
@@ -109,6 +128,7 @@ function uninstall({ confDir }) {
   } else {
     run('systemctl', ['--user', 'disable', '--now', 'mat-agent']);
     try { fs.unlinkSync(UNIT); run('systemctl', ['--user', 'daemon-reload']); } catch {}
+    try { fs.unlinkSync(DESKTOP); } catch {}
   }
   const dest = installedExe();
   let st; try { st = fs.lstatSync(dest); } catch {}

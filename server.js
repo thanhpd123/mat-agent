@@ -257,6 +257,7 @@ const HELP = `
   Mắt Agent ${VERSION} — xem agent (Claude Code) nghĩ gì, làm gì; cảnh báo dùng AI sai cách
 
   mat-agent                 chạy trạm, mở http://localhost:${PORT}
+  mat-agent mo              mở cửa sổ Mắt Agent (chưa chạy thì chạy luôn)
   mat-agent --lan           cho điện thoại cùng WiFi xem (in mã QR)
   mat-agent cai-dat         cài chạy nền, tự bật khi đăng nhập (install)
   mat-agent go-cai-dat      gỡ chạy nền (uninstall)
@@ -264,13 +265,15 @@ const HELP = `
   Tuỳ chọn: --port 4322, --khong-canh-bao
   Ngưỡng cảnh báo: ${rel(path.join(CONF_DIR, 'canh-bao.json'))}
 `;
-const CTX = { isSea: IS_SEA, scriptPath: __filename, confDir: CONF_DIR, port: PORT, token: TOKEN };
+const CTX = { isSea: IS_SEA, scriptPath: __filename, confDir: CONF_DIR, port: PORT, token: TOKEN, get icon() { return IS_SEA ? iconPath() : path.join(PUBLIC, 'icon-512.png'); } };
 if (args.includes('--help') || args.includes('-h') || CMD === 'help') {
   console.log(HELP);
 } else if (CMD === 'cai-dat' || CMD === 'install') {
   process.exitCode = caiDat.install(CTX);
 } else if (CMD === 'go-cai-dat' || CMD === 'uninstall') {
   process.exitCode = caiDat.uninstall(CTX);
+} else if (CMD === 'mo' || CMD === 'open') {
+  startServer(true);   // đang chạy nền thì mở cửa sổ; chưa chạy thì chạy rồi mở
 } else if (CMD) {
   console.log(`  Không hiểu lệnh "${CMD}".` + HELP); process.exitCode = 1;
 } else if (args.includes('--thu-thong-bao')) {
@@ -286,18 +289,36 @@ if (args.includes('--help') || args.includes('-h') || CMD === 'help') {
   });
 } else startServer();
 
+// Mở giao diện: Omarchy thì mở như app (cửa sổ riêng), còn lại mở trình duyệt mặc định.
+function openApp(url) {
+  const o = { detached: true, stdio: 'ignore', windowsHide: true };
+  if (process.platform === 'win32') return spawn('cmd', ['/c', 'start', '', url], o).unref();
+  const webapp = spawnSync('sh', ['-c', 'command -v omarchy-launch-webapp'], { encoding: 'utf8' }).stdout.trim();
+  spawn(webapp || 'xdg-open', [url], o).unref();
+}
 function samePathWin(a, b) { return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase(); }
-function startServer() {
+function startServer(openAfter) {
   server.on('error', (e) => {
     if (e.code !== 'EADDRINUSE') { console.error(e.message); process.exit(1); }
+    // Mắt Agent đã chạy (thường là chạy nền): mở luôn giao diện thay vì báo lỗi.
+    if (!LAN) return http.get({ host: '127.0.0.1', port: PORT, path: '/api/info', headers: { 'x-token': TOKEN }, timeout: 1500 }, (r) => {
+      r.resume();
+      if (r.statusCode !== 200) return busy();
+      openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
+      console.log(`  Mắt Agent đang chạy, đã mở cửa sổ. (Link: http://localhost:${PORT})`);
+    }).on('error', busy);
+    busy();
+  });
+  function busy() {
     console.error(`\n  Cổng ${PORT} đang bận. Có thể Mắt Agent đang chạy nền rồi, mở thử:\n  http://localhost:${PORT}/?t=${TOKEN}\n`);
     console.error(`  Muốn chạy kiểu khác (vd --lan): ${process.platform === 'win32' ? 'mat-agent go-cai-dat' : 'systemctl --user stop mat-agent'}, hoặc thêm --port 4322\n`);
     process.exit(1);
-  });
+  }
   server.listen(PORT, HOST, () => {
     console.log(`\n  Mắt Agent ${VERSION}  ·  đọc nhật ký: ${rel(CLAUDE_PROJECTS)}\n`);
     console.log(`  Trên máy này:  http://localhost:${PORT}/?t=${TOKEN}`);
     try { fs.writeFileSync(path.join(CONF_DIR, 'pid'), String(process.pid)); } catch {}
+    if (openAfter) openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
     if (process.platform === 'win32' && !BG) spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/?t=${TOKEN}`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     if (!NO_WATCH) {
       startWatcher({ tracker, listSessions, icon: iconPath(), urlFor: (id) => `http://localhost:${PORT}/?t=${TOKEN}#s=${id}` });

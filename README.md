@@ -22,7 +22,7 @@ tar -xzf mat-agent-*-linux-x64.tar.gz
 Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat-agent`, gõ `mat-agent go-cai-dat`).
 
 ## Dùng
-- Mở link in ra (có mã truy cập `?t=…`). Trên Chrome/Edge bấm "Cài đặt" ở thanh địa chỉ để có cửa sổ riêng như app.
+- Mở: Linux tìm **Mắt Agent** trong menu ứng dụng (hoặc gõ `mat-agent mo`); Windows bấm đúp `mat-agent.exe`. Đang chạy nền thì chỉ mở cửa sổ, chưa chạy thì chạy luôn.
 - Mặc định chế độ **gọn**: chỉ hiện bạn hỏi gì, agent làm các bước gì (bằng chữ), trả lời gì. Bỏ tick "gọn" ở nút *lọc* để xem đầy đủ lệnh, kết quả.
 - Xem trên điện thoại cùng WiFi: `mat-agent --lan` rồi quét mã QR (dừng bản chạy nền trước). Đổi cổng: `--port 4322`.
 - Mọi lệnh: `mat-agent --help`.
