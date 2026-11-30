@@ -1,0 +1,62 @@
+// Bài thử content script tiện ích trên trang chat giả, chạy bằng Chromium/Chrome ẩn (--dump-dom, không chụp ảnh).
+// Không có Chromium thì bỏ qua. Đặt CHROME=/đường/dẫn để chọn trình duyệt.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const { execFile, spawnSync } = require('child_process');
+
+const DIR = path.join(__dirname, '..');
+const CHROME = process.env.CHROME || ['chromium', 'chromium-browser', 'google-chrome-stable', 'google-chrome']
+  .find((c) => spawnSync('sh', ['-c', `command -v ${c}`], { stdio: 'ignore' }).status === 0);
+const skip = (process.platform === 'win32' || !CHROME) && 'không có Chromium/Chrome';
+
+let srv, port, profile;
+test.before(async () => {
+  if (skip) return;
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-agent-thu-chrome-'));
+  // /app/<tên> → chrome/thu/<tên>.html (đường dẫn giống trang hội thoại Gemini), /thu/gia.js, /<file>.js → chrome/
+  srv = http.createServer((req, res) => {
+    const p = new URL(req.url, 'http://x').pathname;
+    const m = p.match(/^\/app\/([a-z-]+)$/);
+    const file = m ? path.join(__dirname, m[1] + '.html') : p === '/thu/gia.js' ? path.join(__dirname, 'gia.js') : /^\/[a-z-]+\.js$/.test(p) ? path.join(DIR, p) : null;
+    if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': file.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  port = srv.address().port;
+});
+test.after(() => { if (srv) srv.close(); if (profile) fs.rmSync(profile, { recursive: true, force: true }); });
+
+function moTrang(ten) {
+  return new Promise((ok, fail) => {
+    execFile(CHROME, ['--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`,
+      '--virtual-time-budget=25000', '--dump-dom', `http://127.0.0.1:${port}/app/${ten}`], { timeout: 60000, maxBuffer: 64 << 20 }, (err, out) => {
+      if (err) return fail(err);
+      const m = out.match(/<pre id="kq">([\s\S]*?)<\/pre>/);
+      if (!m) return fail(new Error('trang không ghi kết quả'));
+      ok(JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')));
+    });
+  });
+}
+
+test('hội thoại dài có sẵn: không thông báo cũ; thêm tin vượt 30 lượt hỏi thì thông báo', { skip, timeout: 90000 }, async () => {
+  const kq = await moTrang('nhieu-tin');
+  const bao = kq.gui.filter((g) => g.loai === 'bao');
+  assert.deepEqual(bao.map((b) => b.khoa.split(':').pop()), ['tin'], JSON.stringify(bao));
+  assert.match(bao[0].tieuDe, /^⚠ Gemini · Thử nhiều tin$/);
+  assert.match(kq.nut, /35 hỏi/);
+  assert.match(kq.nut, /⚠2/, 'nút trên trang vẫn hiện cả cảnh báo "dài" có sẵn');
+  assert.ok(kq.gui.some((g) => g.loai === 'badge' && g.text), 'đặt số trên biểu tượng tiện ích');
+});
+
+test('trang đổi giao diện (không khớp selector): nút hiện "?"', { skip, timeout: 90000 }, async () => {
+  const kq = await moTrang('trong');
+  assert.match(kq.nut, /\? không đọc được trang/);
+  assert.ok(!kq.gui.some((g) => g.loai === 'bao'));
+  assert.ok(kq.gui.some((g) => g.loai === 'badge' && g.text === '?'));
+});

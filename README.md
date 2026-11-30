@@ -49,17 +49,22 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 - Trang đổi giao diện thì nút hiện `?`: sửa selector trong `chrome/sites.js` (mọi selector nằm ở đó).
 
 ## Bảo mật
-- Mặc định chỉ máy này xem được. `--lan` mới mở cho mạng nội bộ.
-- Mọi dữ liệu đều cần mã truy cập (lưu ở `~/.config/mat-agent/token`, Windows: `%APPDATA%\mat-agent\token`). Xoá file đó để tạo mã mới.
+- Mặc định chỉ máy này xem được. `--lan` mới mở cho mạng nội bộ. `--lan` là **http (không mã hoá)**: mã truy cập và nhật ký đi qua WiFi dạng chữ thường, chỉ dùng ở WiFi nhà / mạng tin cậy.
+- Mọi dữ liệu đều cần mã truy cập (lưu ở `~/.config/mat-agent/token`, Windows: `%APPDATA%\mat-agent\token`).
+  Lộ link: `mat-agent doi-ma` tạo mã mới, link cũ hết hiệu lực ngay (không cần khởi động lại trạm).
+- Chuỗi giống khoá bí mật (`sk-…`, `ghp_…`, `AKIA…`, JWT, `Bearer …`, khoá riêng SSH) được che thành `sk-•••` trên giao diện và thông báo. File nhật ký không bị sửa. Tắt: `--khong-che`.
+- Trạm chỉ nhận yêu cầu gửi tới đúng tên/IP của máy (chống DNS rebinding), trang có CSP chặn script lạ.
+- Lỗi đọc nhật ký mặc định bỏ qua im lặng; chạy `mat-agent --debug` để in ra terminal.
 
 ## Chạy từ mã nguồn
 Cần Node.js 18+ (đóng gói cần Node 25.5+).
 - Chạy: `node server.js` (Linux có thể symlink `~/.local/bin/mat-agent` → `server.js`; Windows: `mat-agent.cmd`). Cài nền: `node server.js cai-dat`.
+- Bài thử: `npm test` (không cần cài gì; bài thử tiện ích Chrome cần Chromium/Chrome, không có thì bỏ qua). Mẫu nhật ký trong `thu/mau/` là tự viết tay, không phải nhật ký thật.
 - Đóng gói 1 file: `node build.js` (chạy trên Linux, cần `tar`, `zip`) → `dist/` có bản Linux + Windows và `SHA256SUMS.txt`.
   Script tự tải Node chính thức cùng phiên bản từ nodejs.org và so SHA256.
 
 ## Giới hạn
 - Đọc Claude Code (`~/.claude/projects`) và Antigravity CLI `agy` (`~/.gemini/antigravity-cli/conversations`, file SQLite; cần Node ≥ 22.5, bản 1 file đã có sẵn). Phần lớn suy nghĩ của Claude không được lưu vào nhật ký nên không xem được; chế độ gọn bỏ qua phần đó. agy lưu tóm tắt suy nghĩ nên xem được.
-- agy không công bố định dạng nhật ký (protobuf trong SQLite); số trường được dò từ nhật ký thật (agy 1.5.20), agy đổi định dạng thì `agy.js` phải sửa theo. Phiên sub-agent của agy và Gemini CLI (`gemini`) chưa đọc.
+- Claude Code và agy không công bố định dạng nhật ký (agy: protobuf trong SQLite); số trường được dò từ nhật ký thật (Claude Code 2.x, agy 1.5.20). Khi phần lớn nhật ký không đọc được, giao diện hiện **"có thể đã đổi định dạng nhật ký"** thay vì trống: cập nhật Mắt Agent hoặc báo ở Issues. Phiên sub-agent của agy và Gemini CLI (`gemini`) chưa đọc.
 - Thông báo Windows chưa được thử nhiều; báo lỗi ở Issues giúp mình.
 - Qua WiFi (http) điện thoại chỉ "Thêm vào màn hình chính" được, chưa cài được như PWA đầy đủ (cần https, ví dụ Tailscale).

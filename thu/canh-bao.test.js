@@ -1,0 +1,131 @@
+// Bài thử luật cảnh báo: canh-bao.js (Claude Code, agy) và chrome/luat.js (chat web).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { Tracker, DEFAULTS } = require('../canh-bao');
+const luat = require('../chrome/luat');
+const { DatabaseSync, buoc, taoPhien } = require('./mau/agy-mau');
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-agent-thu-cb-'));
+test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
+let n = 0;
+const thuMuc = () => { const d = path.join(TMP, 'conf' + n++); fs.mkdirSync(d); return d; };
+
+// Phiên giả: mỗi lượt model có context `ctx`; `loi` lần cùng 1 lệnh lỗi.
+function phien(file, { ctxs = [60000], loi = 0, lenh = 'npm test' } = {}) {
+  const L = [];
+  L.push({ type: 'user', message: { content: 'làm việc' } });
+  ctxs.forEach((ctx, i) => L.push({ type: 'assistant', message: { id: 'm' + i, content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 10, cache_read_input_tokens: ctx - 10, output_tokens: 50 } } }));
+  for (let i = 0; i < loi; i++) {
+    L.push({ type: 'assistant', message: { id: 'e' + i, content: [{ type: 'tool_use', id: 't' + i, name: 'Bash', input: { command: lenh } }] } });
+    L.push({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't' + i, content: 'lỗi', is_error: true }] } });
+  }
+  fs.writeFileSync(file, L.map((x) => JSON.stringify(x)).join('\n') + '\n');
+}
+
+test('phiên bình thường: không cảnh báo; tạo file ngưỡng mặc định', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'binh-thuong.jsonl');
+  phien(file, { ctxs: [60000, 70000, 80000] });
+  const t = new Tracker(conf);
+  assert.deepEqual(await t.update('a', file), []);
+  const v = t.view('a');
+  assert.equal(v.calls, 3);
+  assert.equal(v.first, 60000);
+  assert.equal(v.ctx, 80000);
+  assert.equal(v.prompts, 1);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(conf, 'canh-bao.json'), 'utf8')).ctxDo, DEFAULTS.ctxDo);
+});
+
+test('context quá lớn, lượt đầu nặng, lỗi lặp: báo đúng loại, mỗi loại 1 lần', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'nang.jsonl');
+  phien(file, { ctxs: [80000, 260000], loi: 3 });
+  const t = new Tracker(conf);
+  const fresh = await t.update('b', file);
+  assert.deepEqual(fresh.map((a) => a.kind).sort(), ['ctxDo', 'loiLap', 'luotDau']);
+  assert.ok(!fresh.some((a) => a.kind === 'ctxVang'), 'đỏ thì không báo thêm vàng');
+  assert.match(fresh.find((a) => a.kind === 'loiLap').text, /3 lần lỗi lặp lại: Bash: npm test/);
+  assert.deepEqual(await t.update('b', file), [], 'không báo lại');
+});
+
+test('đã báo rồi (mốc nền lưu ra file) thì trạm khởi động lại không báo lại', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'moc-nen.jsonl');
+  phien(file, { ctxs: [60000, 260000] });
+  const t1 = new Tracker(conf);
+  const a = await t1.update('c', file);
+  t1.markFired('c', a.map((x) => x.kind));
+  const t2 = new Tracker(conf);
+  assert.deepEqual(await t2.update('c', file), []);
+  assert.equal(t2.view('c').alerts.length, 1, 'thanh sức khoẻ vẫn hiện cảnh báo');
+});
+
+test('ngưỡng trong canh-bao.json được dùng; sai kiểu thì bỏ qua', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'nguong.jsonl');
+  fs.writeFileSync(path.join(conf, 'canh-bao.json'), JSON.stringify({ ctxDo: 1e9, ctxVang: '100' }));
+  phien(file, { ctxs: [60000, 260000] });
+  const t = new Tracker(conf);
+  assert.deepEqual((await t.update('d', file)).map((a) => a.kind), ['ctxVang']);
+  assert.equal(t.cfg.ctxVang, DEFAULTS.ctxVang);
+});
+
+test('chữ cảnh báo che khoá bí mật (lệnh lỗi có khoá)', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'khoa.jsonl');
+  phien(file, { loi: 3, lenh: 'curl -H "x-api-key: sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUV" https://api.example.com' });
+  const t = new Tracker(conf);
+  const a = (await t.update('e', file)).find((x) => x.kind === 'loiLap');
+  assert.ok(a && !a.text.includes('ABCDEFGHIJKLMNOP'));
+  assert.match(a.text, /sk-ant-•••/);
+});
+
+test('file nhật ký bị ghi lại từ đầu (nhỏ đi): đếm lại', async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'ghi-lai.jsonl');
+  phien(file, { ctxs: [60000, 70000, 80000] });
+  const t = new Tracker(conf);
+  await t.update('f', file);
+  phien(file, { ctxs: [60000] });
+  await t.update('f', file);
+  assert.equal(t.view('f').calls, 1);
+});
+
+test('agy: đếm token, lỗi lặp từ file .db', { skip: !DatabaseSync && 'không có node:sqlite' }, async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'agy.db');
+  const steps = [buoc.user('sửa'), buoc.model({ usage: [5000, 75000, 100] })];
+  for (let i = 0; i < 3; i++) {
+    steps.push(buoc.model({ calls: [{ id: 'x' + i, name: 'run_command', args: { CommandLine: 'make' } }], usage: [100, 80000, 10] }));
+    steps.push({ ...buoc.result({ id: 'x' + i, name: 'run_command', err: 'make: lỗi' }), status: 7 });
+  }
+  taoPhien(file, steps);
+  fs.utimesSync(file, new Date(Date.now() - 3600e3), new Date(Date.now() - 3600e3));   // phiên đã dừng: đọc hết
+  const t = new Tracker(conf);
+  const kinds = (await t.update('g', file)).map((a) => a.kind).sort();
+  assert.deepEqual(kinds, ['loiLap', 'luotDau']);
+  const v = t.view('g');
+  assert.equal(v.calls, 4);
+  assert.equal(v.prompts, 1);
+  assert.equal(v.errors, 3);
+});
+
+// ---------- chat web ----------
+const GEMINI = { ten: 'Gemini', kho: 'Gem' }, CLAUDE = { ten: 'Claude', kho: 'Project' };
+const loai = (s) => luat.danhGia({ site: CLAUDE, token: 0, hoi: 0, dap: 0, tep: 0, dan: 0, ...s }, luat.MAC_DINH).map((c) => c.loai);
+
+test('chat web: ước lượng token (chữ có dấu tính gấp đôi)', () => {
+  assert.equal(luat.uocToken(''), 0);
+  assert.equal(luat.uocToken('a'.repeat(400)), 100);
+  assert.equal(luat.uocToken('ệ'.repeat(400)), 200);
+  assert.equal(luat.k(1500), '2k');
+  assert.equal(luat.k(2500000), '2.5M');
+});
+
+test('chat web: luật cảnh báo', () => {
+  assert.deepEqual(loai({ token: 1000, hoi: 3 }), []);
+  assert.deepEqual(loai({ token: 50000 }), ['daiVang']);
+  assert.deepEqual(loai({ token: 150000 }), ['daiDo'], 'đỏ thì không báo vàng');
+  assert.deepEqual(loai({ hoi: 31, tep: 5, dan: 5000 }), ['tin', 'tep', 'dan']);
+  const gem = luat.danhGia({ site: GEMINI, token: 50000, hoi: 0, tep: 0, dan: 0 }, luat.MAC_DINH);
+  assert.match(gem[0].chu, /32k token/);
+  const dan = luat.danhGia({ site: CLAUDE, token: 0, hoi: 0, tep: 0, dan: 5000 }, luat.MAC_DINH);
+  assert.equal(dan[0].songTrenTrang, true, 'dán dài chỉ hiện trên trang, không thông báo');
+});

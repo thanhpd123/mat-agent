@@ -6,6 +6,7 @@ const fsp = fs.promises;
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const agy = require('./agy');
+const { che, dbg } = require('./nhat-ky');
 
 // Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
 const DEFAULTS = {
@@ -154,7 +155,7 @@ class Tracker {
   // Đọc phần mới của file nhật ký, cập nhật số liệu, trả về các cảnh báo MỚI.
   update(id, file) {
     const prev = this.locks.get(id) || Promise.resolve();
-    const run = prev.then(() => this._update(id, file)).catch(() => []);
+    const run = prev.then(() => this._update(id, file)).catch((e) => { dbg('cảnh báo ' + id, e); return []; });
     this.locks.set(id, run);
     return run;
   }
@@ -190,7 +191,7 @@ class Tracker {
           s.pos += bytesRead;
           const lines = (s.carry + buf.subarray(0, bytesRead).toString('utf8')).split('\n');
           s.carry = lines.pop();
-          for (const l of lines) { if (l.trim()) { try { eat(s, JSON.parse(l)); } catch {} } }
+          for (const l of lines) { if (l.trim()) { try { eat(s, JSON.parse(l)); } catch (e) { dbg('cảnh báo: dòng nhật ký', e); } } }
         }
       } finally { await fh.close(); }
       s.ver++;
@@ -201,8 +202,9 @@ class Tracker {
     const fresh = [];
     for (const r of RULES) {
       if (s.alerts.some((a) => a.kind === r.kind)) continue;
-      const text = r.test(s, this.cfg);
-      if (!text) continue;
+      const t = r.test(s, this.cfg);
+      if (!t) continue;
+      const text = che(t);   // "3 lần lỗi lặp lại: Bash: curl … sk-…" → che khoá
       const a = { kind: r.kind, level: r.level, text, ts: Date.now() };
       s.alerts.push(a); s.ver++;
       if (!s.fired.has(r.kind)) fresh.push(a);
@@ -215,7 +217,7 @@ class Tracker {
     this.firedDisk[id] = { kinds: [...s.fired], at: Date.now() };
     const old = Date.now() - 14 * 864e5;
     for (const [x, v] of Object.entries(this.firedDisk)) if (!v.at || v.at < old) delete this.firedDisk[x];
-    try { fs.writeFileSync(this.firedFile, JSON.stringify(this.firedDisk)); } catch {}
+    try { fs.writeFileSync(this.firedFile, JSON.stringify(this.firedDisk)); } catch (e) { dbg('ghi da-canh-bao.json', e); }
   }
   view(id) {
     const s = this.map.get(id); if (!s) return null;

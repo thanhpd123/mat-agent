@@ -13,6 +13,7 @@ const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
 const { fileURLToPath } = require('url');
+const { dbg } = require('./nhat-ky');
 let DatabaseSync = null;
 try { ({ DatabaseSync } = require('node:sqlite')); } catch {}   // Node < 22.5 không có: bỏ qua agy
 
@@ -43,6 +44,9 @@ function fields(b) {
   return out;
 }
 const msg = (b) => { if (!b || !Buffer.isBuffer(b)) return []; try { return fields(b); } catch { return []; } };
+const has = (fs_, n) => fs_.some((y) => y[0] === n);
+// Trường bắt buộc theo loại bước: thiếu = agy có thể đã đổi định dạng (đếm để báo, xem nhat-ky.js formatWarning).
+const NEED = { 14: (t) => has(t, 19), 15: (t) => has(t, 20), 132: (t, meta) => has(meta, 4), 101: (t) => has(t, 114) };
 const one = (fs_, n) => { const x = fs_.find((y) => y[0] === n); return x ? x[1] : undefined; };
 const many = (fs_, n) => fs_.filter((y) => y[0] === n).map((y) => y[1]);
 const str = (b) => (Buffer.isBuffer(b) ? b.toString('utf8') : '');
@@ -54,10 +58,13 @@ function json(s) { try { return JSON.parse(s); } catch { return {}; } }
 const stripHead = (t) => t.replace(/^Created At: [^\n]*\n(Completed At: [^\n]*\n)?/, '');
 
 function decodeStep(row) {
-  const top = msg(Buffer.from(row.step_payload || []));
+  const raw = Buffer.from(row.step_payload || []);
+  let top, bad = false;
+  try { top = fields(raw); } catch (e) { top = []; bad = true; dbg(`agy bước ${row.idx} không giải mã được`, e); }
   const meta = msg(one(top, 5));
+  if (!bad && NEED[row.step_type] && !NEED[row.step_type](top, meta)) { bad = true; dbg(`agy bước ${row.idx} (loại ${row.step_type}) thiếu trường`, ''); }
   let ts = 0; for (const n of [1, 6, 7, 8, 32]) { ts = stamp(one(meta, n)); if (ts) break; }
-  const st = { idx: row.idx, type: row.step_type, status: row.status, ts };
+  const st = { idx: row.idx, type: row.step_type, status: row.status, ts, bad, known: !!NEED[row.step_type] };
   if (row.step_type === 14) {
     st.user = str(one(msg(one(top, 19)), 2));
   } else if (row.step_type === 15) {
@@ -156,7 +163,7 @@ async function summaries(base) {
       try {
         for (const r of db.prepare('select conversation_id id, title, preview, workspace_uris ws, nesting_depth depth, parent_conversation_id parent from conversation_summaries').all()) rows.set(r.id, r);
       } finally { db.close(); }
-    } catch {}
+    } catch (e) { dbg('agy conversation_summaries.db', e); }
   }
   sumCache.set(base, { mtime, rows });
   return rows;
@@ -184,4 +191,4 @@ async function listAgySessions() {
   return found;
 }
 
-module.exports = { listAgySessions, readSteps, toEvents, asClaude, mtimeOf, available: !!DatabaseSync };
+module.exports = { listAgySessions, readSteps, decodeStep, toEvents, asClaude, mtimeOf, available: !!DatabaseSync };

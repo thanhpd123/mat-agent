@@ -120,3 +120,6 @@ main.hide-text .k-text, main.hide-sys .k-sys, main.hide-result .k-result, main.h
   .body { grid-column: 2; }
   .chip.opt { margin-left: 0; }
 }
+.plus { color: var(--add); }
+.minus { color: var(--del); }
+.fmt { margin: 4px 10px; padding: 6px 10px; border-left: 3px solid var(--del); background: var(--delbg); color: var(--fg); font-size: 13px; overflow-wrap: anywhere; }

@@ -54,7 +54,7 @@ function clampable(e, short) {
 
 function diffHtml(d) {
   const o = d.old ? d.old.split('\n') : [], n = d.new ? d.new.split('\n') : [];
-  return `<details><summary>xem thay đổi  <span style="color:var(--add)">+${n.length}</span> <span style="color:var(--del)">−${o.length}</span></summary><div class="diff">` +
+  return `<details><summary>xem thay đổi  <span class="plus">+${n.length}</span> <span class="minus">−${o.length}</span></summary><div class="diff">` +
     o.map((l) => `<div class="d">- ${esc(l)}</div>`).join('') + n.map((l) => `<div class="a">+ ${esc(l)}</div>`).join('') + '</div></details>';
 }
 function resultHtml(e) {
@@ -208,12 +208,13 @@ function renderHealth(h) {
   const pct = Math.min(100, Math.round((h.ctx / h.ctxDo) * 100));
   const bad = h.alerts.some((a) => a.level === 'do');
   $('#hBtn').innerHTML =
-    `<span title="Cỡ context lượt gần nhất (mốc vàng ${kfmt(h.ctxVang)}, đỏ ${kfmt(h.ctxDo)})">context <b>${kfmt(h.ctx)}</b> <span class="meter"><i class="${lv}" style="width:${pct}%"></i></span></span>` +
+    `<span title="Cỡ context lượt gần nhất (mốc vàng ${kfmt(h.ctxVang)}, đỏ ${kfmt(h.ctxDo)})">context <b>${kfmt(h.ctx)}</b> <span class="meter"><i class="${lv}"></i></span></span>` +
     `<span title="Số lần gọi model · số tin bạn gõ"><b>${h.calls}</b> lượt · <b>${h.prompts}</b> tin</span>` +
     `<span title="Tổng token đã xử lý trong phiên (ước tính)">~<b>${kfmt(h.total)}</b> token</span>` +
     (h.sub ? `<span><b>${h.sub}</b> sub-agent</span>` : '') +
     (h.browser ? `<span><b>${h.browser}</b> trình duyệt</span>` : '') +
     (h.alerts.length ? `<span class="warn${bad ? ' do' : ''}">⚠ ${h.alerts.length} cảnh báo</span>` : '<span>✓ ổn</span>');
+  $('#hBtn').querySelector('.meter i').style.width = pct + '%';   // gán qua JS: CSP không cho style="" nội tuyến
   $('#hList').replaceChildren(...h.alerts.map((a) => el('li', a.level, `<span class="t">${hhmm(a.ts)}</span>${esc(a.text)}`)));
   box.hidden = false;
 }
@@ -237,7 +238,7 @@ function openSession(id) {
   if (es) es.close();
   current = id; store.set('session', id);
   $('#session').value = id;
-  clearLog(); setStatus('đang mở…'); $('#health').hidden = true; $('#hList').hidden = true; $('#hBtn').setAttribute('aria-expanded', 'false');
+  clearLog(); setStatus('đang mở…'); $('#health').hidden = true; $('#fmt').hidden = true; $('#hList').hidden = true; $('#hBtn').setAttribute('aria-expanded', 'false');
   let initial = true;
   es = new EventSource(`/api/stream?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`);
   es.onopen = () => { clearLog(); initial = true; };   // kết nối lại thì trạm gửi lại từ đầu
@@ -247,6 +248,7 @@ function openSession(id) {
     if (d.events) addEvents(d.events, initial);
     if (d.ready) { initial = false; scrollEnd(); setStatus('● trực tiếp', 'live'); }
     if (d.health) renderHealth(d.health);
+    if ('format' in d) { $('#fmt').textContent = d.format ? '⚠ ' + d.format : ''; $('#fmt').hidden = !d.format; }
     if (d.error) setStatus(d.error, 'bad');
   };
   es.onerror = () => setStatus('mất kết nối, thử lại…', 'bad');
