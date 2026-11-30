@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { DatabaseSync, buoc, taoPhien, taoDanhSach, PHIEN_MAU, f, m, T0 } = require('./mau/agy-mau');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-agent-thu-agy-'));
@@ -89,8 +90,9 @@ test('danh sách phiên: tiêu đề, thư mục, bỏ phiên con', { skip }, as
   taoPhien(path.join(CONV(), ID + '.db'), PHIEN_MAU);
   taoPhien(path.join(CONV(), sub + '.db'), PHIEN_MAU);
   fs.writeFileSync(path.join(CONV(), 'khong-phai-id.db'), '');
+  const duAn = path.join(path.parse(TMP).root, 'tmp', 'du-an');   // Windows: C:\tmp\du-an ↔ file:///C:/tmp/du-an
   taoDanhSach(path.join(process.env.GEMINI_DIR, 'antigravity-cli', 'conversation_summaries.db'), [
-    { id: ID, title: 'Chạy   bài thử', ws: ['file:///tmp/du-an'] },
+    { id: ID, title: 'Chạy   bài thử', ws: [pathToFileURL(duAn).href] },
     { id: sub, title: 'con', depth: 1, parent: ID },
   ]);
   const list = await agy.listAgySessions();
@@ -98,6 +100,6 @@ test('danh sách phiên: tiêu đề, thư mục, bỏ phiên con', { skip }, as
   assert.equal(list[0].id, ID);
   assert.equal(list[0].agent, 'agy');
   assert.equal(list[0].title, 'Chạy bài thử');
-  assert.equal(list[0].cwdAbs, '/tmp/du-an');
+  assert.equal(list[0].cwdAbs, duAn);
   assert.ok(list[0].mtime > 0);
 });
