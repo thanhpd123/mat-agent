@@ -1,6 +1,6 @@
 {
   "name": "mat-agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Xem agent (Claude Code) đang nghĩ gì, làm gì — trên máy tính và điện thoại",
   "bin": { "mat-agent": "server.js" },
   "scripts": { "start": "node server.js", "lan": "node server.js --lan", "build": "node build.js" },

@@ -17,7 +17,7 @@ const DEFAULTS = {
   loiLap: 3,               // cùng 1 lệnh/file lỗi lặp lại bấy nhiêu lần
   trinhDuyet: 15,          // số lần gọi công cụ trình duyệt (Chrome MCP, computer use…)
   anh: 8,                  // số ảnh chụp màn hình trả về
-  subagent: 5,             // số sub-agent đã mở
+  subagent: 8,             // số sub-agent đã mở. Sub-agent được khuyên dùng để giữ context gọn, chỉ báo khi quá nhiều
   ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
 };
 const NOTES = {
@@ -41,17 +41,18 @@ const k = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >
 const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playwright|puppeteer/i;
 
 // Luật cảnh báo: mỗi luật 1 lần/phiên. test(s, cfg) trả về chữ cảnh báo hoặc rỗng.
+// Lời khuyên lấy từ tài liệu chính thức, xem docs/dung-ai-dung-cach.md (bảng cuối trang).
 const RULES = [
-  { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && `Context ${k(s.ctx)} token. Mỗi lượt đọc lại cả đống này: mở phiên mới (ghi "bước tiếp theo" trước) hoặc /compact.` },
-  { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && `Context ${k(s.ctx)} token. Nên /compact hoặc chuẩn bị mở phiên mới.` },
-  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). MCP/skill/CLAUDE.md đang nạp thừa.` },
-  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên này. Phiên dài: tách việc, mở phiên mới.` },
-  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token.` },
-  { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && `${s.worstErr.n} lần lỗi lặp lại: ${s.worstErr.key}. Agent có thể đang loay hoay, nên vào xem.` },
-  { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && `${s.browser} lần dùng trình duyệt. Rất tốn token, ưu tiên đọc code/curl.` },
-  { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && `${s.imgs} ảnh chụp màn hình đã nạp vào context.` },
-  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Mỗi cái bắt đầu lại từ đầu, tốn gấp nhiều lần.` },
-  { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && `1 kết quả công cụ dài ${k(s.maxRes)} ký tự (~${k(Math.round(s.maxRes / 4))} token). Nên lọc (grep/head) hoặc đọc theo đoạn.` },
+  { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && `Context ${k(s.ctx)} token, mỗi lượt đọc lại hết. Ghi "bước tiếp theo" ra file rồi /clear (miễn phí). /compact lúc này cũng là 1 lượt rất lớn.` },
+  { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && `Context ${k(s.ctx)} token. Đổi việc thì /clear; còn việc cũ thì /compact <trọng tâm cần giữ>. /context xem cái gì chiếm chỗ.` },
+  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). /context xem phần nạp sẵn, /mcp tắt server không dùng, CLAUDE.md dưới 200 dòng (quy trình dài chuyển sang skill).` },
+  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên. Nhiều việc khác nhau thì /rename rồi /clear giữa các việc, cần quay lại thì /resume.` },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token. /usage xem mức dùng; việc thường dùng Sonnet, hạ /effort; tách việc ra phiên mới.` },
+  { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && `${s.worstErr.n} lần lỗi lặp lại: ${s.worstErr.key}. Agent đang loay hoay: Esc để dừng; sửa 2 lần không được thì /clear và viết yêu cầu rõ hơn.` },
+  { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && `${s.browser} lần dùng trình duyệt, mỗi bước thêm ảnh/trang vào context. Ưu tiên đọc code, curl, công cụ dòng lệnh.` },
+  { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && `${s.imgs} ảnh chụp màn hình nằm lại trong context. Xong phần giao diện thì /compact hoặc /clear.` },
+  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Dùng để tra cứu là đúng (giữ context chính gọn), nhưng mỗi cái tốn token riêng: việc đơn giản đặt model: haiku, xin tóm tắt ngắn, xem /usage.` },
+  { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && `1 kết quả công cụ dài ${k(s.maxRes)} ký tự (~${k(Math.round(s.maxRes / 4))} token). Lọc trước (grep, tail) hoặc giao sub-agent đọc rồi tóm tắt.` },
 ];
 
 function newStats() {
