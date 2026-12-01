@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
 PackageIdentifier: thanhpd123.MatAgent
-PackageVersion: 0.4.0-rc1
+PackageVersion: 0.4.0
 PackageLocale: vi-VN
 Publisher: thanhpd123
 PublisherUrl: https://github.com/thanhpd123
 PackageName: Mắt Agent
 PackageUrl: https://github.com/thanhpd123/mat-agent
 License: MIT
-LicenseUrl: https://github.com/thanhpd123/mat-agent/blob/v0.4.0-rc1/LICENSE
+LicenseUrl: https://github.com/thanhpd123/mat-agent/blob/v0.4.0/LICENSE
 ShortDescription: Xem agent Claude Code / Antigravity CLI đang làm gì (máy tính + điện thoại) và cảnh báo khi dùng AI sai cách
 Tags: [claude-code, ai, agent, dashboard]
-ReleaseNotesUrl: https://github.com/thanhpd123/mat-agent/releases/tag/v0.4.0-rc1
+ReleaseNotesUrl: https://github.com/thanhpd123/mat-agent/releases/tag/v0.4.0
 ManifestType: defaultLocale
 ManifestVersion: 1.9.0
