@@ -13,6 +13,10 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 - Tiện ích Chrome 0.2.1: rút gọn mô tả còn 128 ký tự (Chrome Web Store nhận tối đa 132). Thêm ảnh + mô tả cho cửa hàng (`cua-hang/`).
 ### Sửa
 - Tiện ích Chrome: nút và bảng trên trang chat hiện đúng phông chữ đơn cách (trước bị phông có chân do `all:initial`).
+- Trạm: trình duyệt ngắt luồng sự kiện ngay khi vừa mở thì không còn để lại vòng lặp đọc chạy mãi (tốn CPU).
+- Che khoá bí mật thêm các dạng: Stripe `sk_live_`, `npm_`, `hf_`, `glpat-`, `sbp_`, `vcp_`, dòng `.env` kiểu `*_TOKEN=`/`*_PASSWORD=`/`*_SECRET=`, `aws_secret_access_key`, URL có `user:mật-khẩu@`, `?api_key=` trong URL.
+- `cai-dat`/`go-cai-dat`: chỉ tắt tiến trình trong file pid khi đúng là Mắt Agent (tránh tắt nhầm app khác dùng lại số pid). Trạm xoá file pid khi thoát.
+- Ký tự có dấu bị cắt giữa 2 lần đọc nhật ký không còn hiện thành ký tự lỗi; WebFetch thiếu URL không làm hỏng luồng.
 
 ## [0.4.0] — 2026-12-01
 Bản công khai đầu tiên có Antigravity CLI, tiện ích Chrome, bài thử tự động và CI. Gồm mọi thay đổi của 0.4.0-rc1 (bản thử, không công khai) và:

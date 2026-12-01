@@ -8,6 +8,7 @@ const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { StringDecoder } = require('string_decoder');
 const { spawn, spawnSync } = require('child_process');
 const { Tracker, startWatcher, notify } = require('./canh-bao');
 const caiDat = require('./cai-dat');
@@ -181,15 +182,19 @@ async function streamAgy(req, res, session) {
     } catch (e) { dbg('stream agy', e); send({ error: t('err.agyRead', e.message) }); }
     busy = false;
   }
+  // Gắn 'close' trước lần đọc đầu: client ngắt sớm thì không tạo interval chạy mãi.
+  let tick, ping;
+  res.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
   await pump(true);
-  const tick = setInterval(() => pump(false), 700);
-  const ping = setInterval(() => res.write(': ping\n\n'), 15000);
-  req.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
+  if (closed) return;
+  tick = setInterval(() => pump(false), 700);
+  ping = setInterval(() => res.write(': ping\n\n'), 15000);
 }
 async function stream(req, res, session) {
   if (session.agent !== 'claude') return streamAgy(req, res, session);
   const send = sseStart(res);
   let pos = 0, carry = '', busy = false, closed = false, lastVer = -1, lastWarn = '';
+  let dec = new StringDecoder('utf8'); // ký tự UTF-8 bị cắt giữa 2 lần đọc thì ghép lại đúng
   let f = nk.newFormat();
   try { const st = await fsp.stat(session.file); pos = Math.max(0, st.size - TAIL_BYTES); } catch (e) { dbg('stat ' + session.file, e); }
   const skipFirst = pos > 0;
@@ -197,13 +202,13 @@ async function stream(req, res, session) {
     if (busy || closed) return; busy = true;
     try {
       const st = await fsp.stat(session.file);
-      if (st.size < pos) { pos = 0; carry = ''; f = nk.newFormat(); send({ reset: true }); }
+      if (st.size < pos) { pos = 0; carry = ''; dec = new StringDecoder('utf8'); f = nk.newFormat(); send({ reset: true }); }
       if (st.size > pos) {
         const fh = await fsp.open(session.file, 'r');
         const len = st.size - pos, buf = Buffer.alloc(len);
-        await fh.read(buf, 0, len, pos); await fh.close();
+        try { await fh.read(buf, 0, len, pos); } finally { await fh.close(); }
         pos = st.size;
-        const lines = (carry + buf.toString('utf8')).split('\n');
+        const lines = (carry + dec.write(buf)).split('\n');
         carry = lines.pop();
         if (first && skipFirst) lines.shift(); // dòng đầu bị cắt dở
         const events = [];
@@ -219,10 +224,13 @@ async function stream(req, res, session) {
     } catch (e) { dbg('stream', e); send({ error: t('err.logRead', e.message) }); }
     busy = false;
   }
+  // Gắn 'close' trước lần đọc đầu: client ngắt sớm thì không tạo interval chạy mãi.
+  let tick, ping;
+  res.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
   await pump(true);
-  const tick = setInterval(() => pump(false), 400);
-  const ping = setInterval(() => res.write(': ping\n\n'), 15000);
-  req.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
+  if (closed) return;
+  tick = setInterval(() => pump(false), 400);
+  ping = setInterval(() => res.write(': ping\n\n'), 15000);
 }
 
 // ---------- Máy chủ ----------
@@ -336,7 +344,11 @@ function startServer(openAfter) {
   server.listen(PORT, HOST, () => {
     console.log(t('start', VERSION, rel(CLAUDE_PROJECTS), agy.available));
     console.log(t('localUrl', `http://localhost:${PORT}/?t=${TOKEN}`));
-    try { fs.writeFileSync(path.join(CONF_DIR, 'pid'), String(process.pid)); } catch (e) { dbg('ghi pid', e); }
+    const pidFile = path.join(CONF_DIR, 'pid');
+    try { fs.writeFileSync(pidFile, String(process.pid)); } catch (e) { dbg('ghi pid', e); }
+    // Xoá file pid khi thoát (chỉ khi vẫn là pid của mình), để lần cài sau không tắt nhầm tiến trình khác dùng lại số pid.
+    process.on('exit', () => { try { if (fs.readFileSync(pidFile, 'utf8').trim() === String(process.pid)) fs.unlinkSync(pidFile); } catch {} });
+    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(0));
     if (openAfter) openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
     if (process.platform === 'win32' && !BG) spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/?t=${TOKEN}`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     if (!NO_UPDATE) {

@@ -16,3 +16,22 @@ test('nhận ra file cài bằng AUR/pacman, Scoop, winget; file tải tay thì 
   assert.equal(packaged('/home/a/Tải xuống/mat-agent/mat-agent'), null);
   assert.equal(packaged('C:\\Users\\A\\Downloads\\mat-agent\\mat-agent.exe'), null);
 });
+
+test('file pid cũ trỏ tới tiến trình khác: không tắt nhầm, bỏ file pid', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const { spawn } = require('child_process');
+  const { stopRunning, isMatAgent } = require('../cai-dat');
+  const conf = fs.mkdtempSync(path.join(os.tmpdir(), 'mat-pid-'));
+  const la = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { stdio: 'ignore' });
+  try {
+    if (process.platform !== 'win32') assert.equal(isMatAgent(la.pid), false);
+    fs.writeFileSync(path.join(conf, 'pid'), String(la.pid));
+    if (process.platform !== 'win32') {
+      assert.equal(stopRunning(conf), false);
+      assert.equal(la.exitCode, null);
+      assert.equal(la.killed, false);
+      assert.equal(fs.existsSync(path.join(conf, 'pid')), false);
+    }
+    assert.equal(isMatAgent(2 ** 22 + 12345), false); // pid không tồn tại
+  } finally { la.kill(); fs.rmSync(conf, { recursive: true, force: true }); }
+});

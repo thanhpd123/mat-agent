@@ -22,10 +22,26 @@ const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide:
 const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 // Dừng bản đang chạy nền (đọc PID trạm ghi lúc khởi động), để chép đè được file trên Windows.
-function stopRunning(confDir) {
+// Chỉ tắt khi tiến trình đó đúng là Mắt Agent: file pid cũ có thể trỏ tới số pid đã bị app khác dùng lại.
+function isMatAgent(pid) {
   try {
-    const pid = Number(fs.readFileSync(path.join(confDir, 'pid'), 'utf8'));
-    if (pid && pid !== process.pid) { process.kill(pid); return true; }
+    if (WIN) {
+      const r = run('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH']);
+      const name = ((r.stdout || '').match(/^"([^"]+)"/m) || [])[1] || '';
+      return /^(mat-agent[^"]*|node)\.exe$/i.test(name);
+    }
+    const cmd = process.platform === 'linux'
+      ? fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').replace(/\0/g, ' ')
+      : run('ps', ['-p', String(pid), '-o', 'command=']).stdout || '';
+    return /mat-agent|server\.js/.test(cmd);
+  } catch { return false; }
+}
+function stopRunning(confDir) {
+  const file = path.join(confDir, 'pid');
+  try {
+    const pid = Number(fs.readFileSync(file, 'utf8'));
+    if (pid && pid !== process.pid && isMatAgent(pid)) { process.kill(pid); return true; }
+    if (pid && pid !== process.pid) fs.unlinkSync(file); // pid cũ không còn là Mắt Agent: bỏ file
   } catch {}
   return false;
 }
@@ -164,4 +180,4 @@ function uninstall({ confDir }) {
   return 0;
 }
 
-module.exports = { install, uninstall, installedExe, packaged };
+module.exports = { install, uninstall, installedExe, packaged, stopRunning, isMatAgent };

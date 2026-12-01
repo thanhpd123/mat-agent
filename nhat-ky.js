@@ -22,6 +22,19 @@ const SECRETS = [
   [/\b(xox[abprs]-)[A-Za-z0-9-]{10,}/g, '$1•••'],                  // Slack
   [/\b(eyJ)[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '$1•••'], // JWT
   [/(Bearer\s+)[A-Za-z0-9._~+/-]{20,}=*/g, '$1•••'],
+  [/\b((?:sk|rk|pk)_(?:live|test)_)[A-Za-z0-9]{16,}/g, '$1•••'],  // Stripe
+  [/\b(npm_)[A-Za-z0-9]{30,}/g, '$1•••'],                          // npm
+  [/\b(hf_)[A-Za-z0-9]{30,}/g, '$1•••'],                           // Hugging Face
+  [/\b(glpat-)[A-Za-z0-9_-]{20,}/g, '$1•••'],                      // GitLab
+  [/\b(sbp_)[A-Za-z0-9]{30,}/g, '$1•••'],                          // Supabase
+  [/\b(vcp_)[A-Za-z0-9]{20,}/g, '$1•••'],                          // Vercel
+  // Dòng kiểu .env / gán biến: *_KEY, *_SECRET, *_TOKEN, *_PASSWORD (gồm aws_secret_access_key)
+  // Chỉ tên biến VIẾT HOA với dấu = (tránh che nhầm mã như `password = getPassword()`, `token: string`).
+  [/\b([A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*["']?)([^\s"'`,;()]{6,})/g,
+    (m, k, v) => (v.includes('•••') ? m : k + '•••')],
+  [/\b(aws_secret_access_key\s*=\s*)[A-Za-z0-9/+=]{30,}/gi, '$1•••'],
+  [/(:\/\/[^\s:/@]+:)[^\s@/]{3,}@/g, '$1•••@'],                     // URL có mật khẩu user:pass@
+  [/([?&](?:api[_-]?key|access[_-]?token|token|key|secret|password|sig)=)[^&\s#"']{6,}/gi, '$1•••'], // khoá trong query URL
 ];
 let cheBat = true;
 const setChe = (v) => { cheBat = !!v; };
@@ -60,8 +73,8 @@ function toolEvent(item) {
     case 'Write': ev.main = rel(i.file_path) + tr('writeInfo', String(i.content || '').split('\n').length); ev.detail = clip(i.content, 2000); break;
     case 'Grep': ev.main = `"${i.pattern}"` + (i.path ? tr('inPath', rel(i.path)) : '') + (i.glob ? `  [${i.glob}]` : ''); break;
     case 'Glob': ev.main = i.pattern + (i.path ? tr('inPath', rel(i.path)) : ''); break;
-    case 'WebFetch': ev.main = i.url; ev.sub = clip(i.prompt, 200); break;
-    case 'WebSearch': ev.main = i.query; break;
+    case 'WebFetch': ev.main = clip(i.url, 600); ev.sub = clip(i.prompt, 200); break;
+    case 'WebSearch': ev.main = clip(i.query, 600); break;
     case 'Agent': case 'Task': ev.main = (i.description || '') + (i.subagent_type ? `  [${i.subagent_type}]` : ''); ev.detail = clip(i.prompt); break;
     case 'TodoWrite': ev.main = tr('nTodos', (i.todos || []).length); ev.detail = (i.todos || []).map((t) => `${t.status === 'completed' ? '[x]' : t.status === 'in_progress' ? '[~]' : '[ ]'} ${t.content}`).join('\n'); break;
     case 'Skill': ev.main = i.skill + (i.args ? ` ${i.args}` : ''); break;
