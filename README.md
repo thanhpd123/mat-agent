@@ -3,8 +3,7 @@
 Xem agent (Claude Code, Antigravity CLI `agy`) đang nghĩ gì, chạy lệnh gì, sửa file nào, trực tiếp trên máy tính và điện thoại,
 và **cảnh báo khi dùng AI sai cách** (context quá dài, lặp lỗi, dùng trình duyệt quá nhiều…). Chỉ đọc nhật ký, không điều khiển agent.
 
-*English: a tiny local dashboard that streams what your Claude Code or Antigravity CLI (agy) agent is doing (commands, edits, replies) to a web/PWA view
-on desktop and phone, and pops desktop notifications when a session wastes tokens. Read-only, no dependencies.*
+**English: [README.en.md](README.en.md).** Giao diện, cảnh báo, lệnh `--help` và tiện ích Chrome có cả tiếng Việt lẫn tiếng Anh (xem mục *Ngôn ngữ* bên dưới).
 
 <p><img src="docs/anh/man-hinh.png" alt="Giao diện Mắt Agent trên máy tính (phiên giả)" width="640"> <img src="docs/anh/dien-thoai.png" alt="Giao diện Mắt Agent trên điện thoại (phiên giả)" width="200"></p>
 
@@ -32,6 +31,14 @@ Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat
 - Mặc định chế độ **gọn**: chỉ hiện bạn hỏi gì, agent làm các bước gì (bằng chữ), trả lời gì. Bỏ tick "gọn" ở nút *lọc* để xem đầy đủ lệnh, kết quả.
 - Xem trên điện thoại cùng WiFi: `mat-agent --lan` rồi quét mã QR (dừng bản chạy nền trước). Đổi cổng: `--port 4322`.
 - Mọi lệnh: `mat-agent --help`.
+
+## Ngôn ngữ (Việt / Anh)
+Chuỗi giao diện web, câu cảnh báo, `--help` và thông báo của lệnh có tiếng Việt và tiếng Anh. Tên lệnh, cờ (`cai-dat`, `--khong-canh-bao`…), đường dẫn cấu hình và định dạng API không đổi.
+- **Trạm và lệnh (Node)**: ưu tiên `--lang vi|en` > biến `MAT_AGENT_LANG` > `LC_ALL` > `LC_MESSAGES` > `LANG` (biến đầu tiên có giá trị, bỏ qua `C`/`POSIX`). Bắt đầu bằng `vi` thì tiếng Việt, ngôn ngữ khác thì tiếng Anh. Không biến nào có giá trị: Windows theo ngôn ngữ hệ thống, nơi khác dùng tiếng Việt.
+  Máy đặt `LANG=en_US.UTF-8` mà muốn giữ tiếng Việt: chạy `mat-agent --lang vi`, hoặc đặt `MAT_AGENT_LANG=vi` (với bản chạy nền: `systemctl --user edit mat-agent`, thêm `[Service]` + `Environment=MAT_AGENT_LANG=vi`).
+- **Giao diện web**: theo ngôn ngữ trình duyệt (`navigator.language`); nếu trạm được ép bằng `--lang` hoặc `MAT_AGENT_LANG` thì web theo trạm.
+- **Tiện ích Chrome**: theo ngôn ngữ của trình duyệt (`chrome.i18n`, thư mục `chrome/_locales/`); ngôn ngữ khác tiếng Việt dùng tiếng Anh.
+- Tin nhắn `--debug` và lỗi nội bộ vẫn bằng tiếng Việt. Thêm ngôn ngữ: bảng chuỗi ở `i18n.js` (Node), `public/i18n.js` (web), `chrome/_locales/` (tiện ích); bài thử `thu/i18n.test.js` kiểm đủ khoá.
 
 ## Cảnh báo dùng AI sai cách
 Trạm theo dõi mọi phiên Claude/agy ghi trong 30 phút gần đây và bắn thông báo màn hình (Linux: `notify-send`, Windows: thông báo hệ thống) khi:
