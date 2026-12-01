@@ -6,6 +6,10 @@ và **cảnh báo khi dùng AI sai cách** (context quá dài, lặp lỗi, dùn
 *English: a tiny local dashboard that streams what your Claude Code or Antigravity CLI (agy) agent is doing (commands, edits, replies) to a web/PWA view
 on desktop and phone, and pops desktop notifications when a session wastes tokens. Read-only, no dependencies.*
 
+<p><img src="docs/anh/man-hinh.png" alt="Giao diện Mắt Agent trên máy tính (phiên giả)" width="640"> <img src="docs/anh/dien-thoai.png" alt="Giao diện Mắt Agent trên điện thoại (phiên giả)" width="200"></p>
+
+*Ảnh chụp từ phiên mẫu tự viết, không phải nhật ký thật.*
+
 ## Tải về và cài (không cần cài Node)
 Tải file ở trang [Releases](https://github.com/thanhpd123/mat-agent/releases/latest):
 
@@ -41,12 +45,12 @@ Mỗi cảnh báo kèm lệnh nên làm (`/clear`, `/compact`, `/context`, `/mcp
 ## Tiện ích Chrome cho chat web (thử nghiệm)
 Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt.com, gemini.google.com**. Không cần trạm chạy.
 - Cài: mở `chrome://extensions` → bật **Chế độ nhà phát triển** → **Tải tiện ích đã giải nén** → chọn thư mục `chrome/`.
-- Góc phải trang chat có nút nhỏ `👁 ≈45k · 23 hỏi`; số cũng hiện trên biểu tượng tiện ích. Bấm nút xem chi tiết + lời khuyên.
+- Góc phải trang chat có nút nhỏ `👁 ≈45k · 23 hỏi`. Bấm nút xem chi tiết + lời khuyên.
 - Cảnh báo: hội thoại dài (>40k token vàng, >100k đỏ, ước lượng), >30 lượt hỏi, ≥5 tệp/ảnh, ô nhập dán quá dài (chỉ hiện trên trang).
   Thông báo màn hình mỗi loại 1 lần/hội thoại; hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu, không thông báo.
 - Ngưỡng / tắt: bấm biểu tượng tiện ích.
 - Chỉ đọc chữ đang hiện trên trang, **trong máy**, không gửi đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số thật.
-- Trang đổi giao diện thì nút hiện `?`: sửa selector trong `chrome/sites.js` (mọi selector nằm ở đó).
+- Trang đổi giao diện thì nút (và biểu tượng tiện ích) hiện `?`. Số đếm sai: bấm **Báo đọc sai** trong bảng chi tiết, mở Issue soạn sẵn (chỉ số đếm + selector, không kèm nội dung chat). Sửa: selector trong `chrome/sites.js` (mọi selector nằm ở đó).
 
 ## Bảo mật
 - Mặc định chỉ máy này xem được. `--lan` mới mở cho mạng nội bộ. `--lan` là **http (không mã hoá)**: mã truy cập và nhật ký đi qua WiFi dạng chữ thường, chỉ dùng ở WiFi nhà / mạng tin cậy.
@@ -55,6 +59,8 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 - Chuỗi giống khoá bí mật (`sk-…`, `ghp_…`, `AKIA…`, JWT, `Bearer …`, khoá riêng SSH) được che thành `sk-•••` trên giao diện và thông báo. File nhật ký không bị sửa. Tắt: `--khong-che`.
 - Trạm chỉ nhận yêu cầu gửi tới đúng tên/IP của máy (chống DNS rebinding), trang có CSP chặn script lạ.
 - Lỗi đọc nhật ký mặc định bỏ qua im lặng; chạy `mat-agent --debug` để in ra terminal.
+- **Kết nối ra ngoài duy nhất**: trạm hỏi `api.github.com` có bản mới, tối đa 1 lần/ngày, không gửi dữ liệu gì của máy; có bản mới thì giao diện hiện dải "Có bản mới". Tắt: `--khong-kiem-ban-moi`.
+- Báo lỗi bảo mật: xem [SECURITY.md](SECURITY.md) (báo riêng, đừng mở Issue công khai). Các bản và thay đổi: [CHANGELOG.md](CHANGELOG.md).
 
 ## Chạy từ mã nguồn
 Cần Node.js 18+ (đóng gói cần Node 25.5+).

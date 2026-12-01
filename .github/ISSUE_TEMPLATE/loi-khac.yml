@@ -1,0 +1,15 @@
+name: Lỗi khác
+description: Cài đặt, thông báo, giao diện, tiện ích Chrome…
+labels: [bug]
+body:
+  - type: input
+    id: ban
+    attributes: { label: Bản Mắt Agent / tiện ích, placeholder: "0.4.0 / tiện ích 0.2.0" }
+    validations: { required: true }
+  - type: input
+    id: hdh
+    attributes: { label: Hệ điều hành + trình duyệt, placeholder: "Windows 11, Chrome 140" }
+  - type: textarea
+    id: mo-ta
+    attributes: { label: Làm gì, thấy gì, mong gì }
+    validations: { required: true }

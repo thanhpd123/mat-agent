@@ -1,0 +1,27 @@
+name: Không đọc được nhật ký agent
+description: Giao diện báo "có thể đã đổi định dạng nhật ký", phiên trống, hoặc hiện sai bước
+title: "Đọc sai nhật ký: "
+labels: [doc-sai-nhat-ky]
+body:
+  - type: markdown
+    attributes:
+      value: "**Đừng dán nhật ký thật** (có thể chứa mã nguồn, khoá bí mật). Chỉ cần các số phiên bản và mô tả."
+  - type: input
+    id: mat-agent
+    attributes: { label: Bản Mắt Agent, description: "`mat-agent --help` dòng đầu", placeholder: "0.4.0" }
+    validations: { required: true }
+  - type: dropdown
+    id: agent
+    attributes: { label: Agent, options: [Claude Code, Antigravity CLI (agy)] }
+    validations: { required: true }
+  - type: input
+    id: agent-ban
+    attributes: { label: Bản agent, description: "`claude --version` hoặc `agy --version`", placeholder: "2.1.30" }
+    validations: { required: true }
+  - type: input
+    id: hdh
+    attributes: { label: Hệ điều hành, placeholder: "Windows 11 / Ubuntu 24.04 / Arch…" }
+  - type: textarea
+    id: mo-ta
+    attributes: { label: Thấy gì, description: "Câu cảnh báo trên giao diện, bước nào thiếu/sai. Chạy `mat-agent --debug` và dán lỗi (đã bỏ phần nội dung)." }
+    validations: { required: true }
