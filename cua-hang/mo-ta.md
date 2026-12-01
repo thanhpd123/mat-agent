@@ -36,6 +36,7 @@ Miễn phí, mã nguồn mở: https://github.com/thanhpd123/mat-agent
 Mắt Agent còn có bản cho máy tính, xem agent Claude Code / Antigravity CLI đang làm gì: https://thanhpd123.github.io/mat-agent/
 ```
 
+**Biểu tượng cửa hàng (128×128):** `bieu-tuong-128.png` (hình 96×96 + lề trong suốt 16px theo hướng dẫn của Google)
 **Ảnh chụp màn hình (1280×800):** `anh-1-1280x800.png`, `anh-2-1280x800.png`, `anh-3-1280x800.png` (theo thứ tự này)
 **Ô quảng cáo nhỏ (440×280):** `o-quang-cao-440x280.png`
 **Trang chủ:** https://thanhpd123.github.io/mat-agent/ · **Trang hỗ trợ:** https://github.com/thanhpd123/mat-agent/issues
