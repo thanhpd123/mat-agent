@@ -287,6 +287,24 @@ const known = new Set();
 $('#session').addEventListener('change', (e) => { follow.checked = false; store.set('follow', false); openSession(e.target.value); });
 
 if (!token) showLogin(); else refreshSessions(true);
+
+// Có bản mới (trạm hỏi GitHub ≤ 1 lần/ngày; tắt: --khong-kiem-ban-moi). Bấm ✕ thì ẩn tới bản sau.
+async function checkUpdate() {
+  if (!token) return;
+  let i; try { i = await api('/api/info'); } catch { return; }
+  const b = i.banMoi, el = $('#banMoi');
+  if (!b || store.get('anBan') === b.ban) { el.hidden = true; return; }
+  el.replaceChildren();
+  const a = document.createElement('a');
+  a.href = b.url; a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = `Có bản mới ${b.ban} (đang dùng ${i.version}) → tải`;
+  const x = document.createElement('button');
+  x.className = 'btn'; x.textContent = '✕'; x.title = 'Ẩn tới bản sau';
+  x.addEventListener('click', () => { store.set('anBan', b.ban); el.hidden = true; });
+  el.append(a, x); el.hidden = false;
+}
+setTimeout(checkUpdate, 15000);
+setInterval(checkUpdate, 3600 * 1000);
 setInterval(() => { if (token && !document.hidden) refreshSessions(false); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token) refreshSessions(false); });
 

@@ -12,6 +12,7 @@ const { spawn, spawnSync } = require('child_process');
 const { Tracker, startWatcher, notify } = require('./canh-bao');
 const caiDat = require('./cai-dat');
 const agy = require('./agy');
+const banMoi = require('./ban-moi');
 const nk = require('./nhat-ky');
 const { dbg, clip, rel, flatten, toolEvent, cheEvent, che } = nk;
 let sea = null; try { sea = require('node:sea'); } catch {}
@@ -23,6 +24,7 @@ const CMD = args[0] && !args[0].startsWith('-') ? args[0] : '';
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const LAN = args.includes('--lan');
 const NO_WATCH = args.includes('--khong-canh-bao');
+const NO_UPDATE = args.includes('--khong-kiem-ban-moi');
 const BG = args.includes('--nen');       // chạy nền (tự bật khi đăng nhập): không tự mở trình duyệt
 if (args.includes('--khong-che')) nk.setChe(false);   // mặc định che chuỗi giống khoá bí mật trên giao diện
 const PORT = Number(argVal('--port')) || 4321;
@@ -36,6 +38,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TAIL_BYTES = 3 * 1024 * 1024; // khi mở phiên chỉ đọc 3 MB cuối
 const ACTIVE_MS = 90 * 1000;  // có ghi trong 90 giây = đang chạy
+let BAN_MOI = null;   // { ban, url } khi GitHub có bản mới hơn (ban-moi.js)
 
 // ---------- Mã truy cập ----------
 const TOKEN_FILE = path.join(CONF_DIR, 'token');
@@ -254,7 +257,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (!url.pathname.startsWith('/api/')) return json(res, 404, { error: 'không có' });
   if (!authed(req, url)) return json(res, 401, { error: 'Sai mã truy cập' });
-  if (url.pathname === '/api/info') return json(res, 200, { version: VERSION, lan: LAN, host: os.hostname() });
+  if (url.pathname === '/api/info') return json(res, 200, { version: VERSION, lan: LAN, host: os.hostname(), banMoi: BAN_MOI });
   if (url.pathname === '/api/sessions') return json(res, 200, (await listSessions()).map(({ file, ...s }) => ({ ...s, warn: tracker.count(s.id) })));
   if (url.pathname === '/api/stream') {
     const id = url.searchParams.get('id') || '';
@@ -282,6 +285,7 @@ const HELP = `
   mat-agent doi-ma          tạo mã truy cập mới (link cũ hết hiệu lực ngay)
   mat-agent --thu-thong-bao gửi 1 thông báo thử
   Tuỳ chọn: --port 4322, --khong-canh-bao, --khong-che (hiện cả chuỗi giống khoá bí mật),
+            --khong-kiem-ban-moi (không hỏi GitHub có bản mới — kết nối ra ngoài duy nhất, 1 lần/ngày),
             --debug (in lỗi đọc nhật ký ra terminal)
   Ngưỡng cảnh báo: ${rel(path.join(CONF_DIR, 'canh-bao.json'))}
 `;
@@ -343,6 +347,14 @@ function startServer(openAfter) {
     try { fs.writeFileSync(path.join(CONF_DIR, 'pid'), String(process.pid)); } catch (e) { dbg('ghi pid', e); }
     if (openAfter) openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
     if (process.platform === 'win32' && !BG) spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/?t=${TOKEN}`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    if (!NO_UPDATE) {
+      const chay = () => banMoi.kiem({ version: VERSION, confDir: CONF_DIR }).then((r) => {
+        if (r && (!BAN_MOI || BAN_MOI.ban !== r.ban)) console.log(`  Có bản mới ${r.ban}: ${r.url}`);
+        BAN_MOI = r;
+      }).catch((e) => dbg('kiểm bản mới', e));
+      setTimeout(chay, 10000).unref();          // chờ 10 giây: không làm chậm lúc khởi động
+      setInterval(chay, 6 * 3600 * 1000).unref();   // kết quả lưu 1 ngày, nên thực tế hỏi GitHub ≤ 1 lần/ngày
+    }
     if (!NO_WATCH) {
       startWatcher({ tracker, listSessions, icon: iconPath(), urlFor: (id) => `http://localhost:${PORT}/?t=${currentToken()}#s=${id}` });
       console.log(`  Cảnh báo dùng AI sai cách: bật (ngưỡng ở ${rel(tracker.cfgFile)}; tắt: --khong-canh-bao)`);

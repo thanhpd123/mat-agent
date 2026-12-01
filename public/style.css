@@ -123,3 +123,5 @@ main.hide-text .k-text, main.hide-sys .k-sys, main.hide-result .k-result, main.h
 .plus { color: var(--add); }
 .minus { color: var(--del); }
 .fmt { margin: 4px 10px; padding: 6px 10px; border-left: 3px solid var(--del); background: var(--delbg); color: var(--fg); font-size: 13px; overflow-wrap: anywhere; }
+.banmoi { margin: 4px 10px; padding: 4px 10px; border-left: 3px solid var(--add); background: var(--addbg); display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
+.banmoi a { color: inherit; }
