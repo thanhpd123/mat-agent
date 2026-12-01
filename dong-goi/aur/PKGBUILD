@@ -1,0 +1,23 @@
+# Maintainer: thanhpd123 <https://github.com/thanhpd123>
+pkgname=mat-agent-bin
+_ver=0.4.0-rc1
+pkgver=0.4.0rc1
+pkgrel=1
+pkgdesc='Local dashboard that streams what your Claude Code / Antigravity CLI agent is doing, with token-waste warnings'
+arch=('x86_64')
+url='https://github.com/thanhpd123/mat-agent'
+license=('MIT')
+provides=('mat-agent')
+conflicts=('mat-agent')
+optdepends=('libnotify: thông báo màn hình' 'qrencode: mã QR khi chạy --lan')
+# File 1 file (Node SEA): strip làm hỏng phần giao diện gắn trong file
+options=('!strip' '!debug')
+source=("${url}/releases/download/v${_ver}/mat-agent-${_ver}-linux-x64.tar.gz"
+        "LICENSE-${_ver}::https://raw.githubusercontent.com/thanhpd123/mat-agent/v${_ver}/LICENSE")
+sha256sums=('25ef4a5e7e426de00609e37155f1d98cc1539a6bf3985d11ac3ce127b671cf8b'
+            'SKIP')
+
+package() {
+  install -Dm755 mat-agent/mat-agent "${pkgdir}/usr/bin/mat-agent"
+  install -Dm644 "LICENSE-${_ver}" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

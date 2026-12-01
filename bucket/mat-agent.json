@@ -1,0 +1,38 @@
+{
+  "version": "0.4.0-rc1",
+  "description": "Xem agent Claude Code / Antigravity CLI đang làm gì (máy tính + điện thoại) và cảnh báo khi dùng AI sai cách",
+  "homepage": "https://github.com/thanhpd123/mat-agent",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/thanhpd123/mat-agent/releases/download/v0.4.0-rc1/mat-agent-0.4.0-rc1-windows-x64.zip",
+      "hash": "8c92b124cef069b0d893dd5f70ef6b0f2c5d9e3ab7cb67c79e2c27f81a53e29f",
+      "extract_dir": "mat-agent"
+    }
+  },
+  "bin": "mat-agent.exe",
+  "shortcuts": [
+    [
+      "mat-agent.exe",
+      "Mắt Agent",
+      "mo"
+    ]
+  ],
+  "pre_uninstall": [
+    "& \"$dir\\mat-agent.exe\" go-cai-dat | Out-Null"
+  ],
+  "notes": "Chạy nền + tự bật khi đăng nhập: mat-agent cai-dat. Mở: mat-agent mo",
+  "checkver": {
+    "github": "https://github.com/thanhpd123/mat-agent"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/thanhpd123/mat-agent/releases/download/v$version/mat-agent-$version-windows-x64.zip",
+        "hash": {
+          "url": "$baseurl/SHA256SUMS.txt"
+        }
+      }
+    }
+  }
+}

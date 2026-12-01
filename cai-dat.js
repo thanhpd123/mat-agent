@@ -30,8 +30,19 @@ function stopRunning(confDir) {
 }
 
 // Lệnh chạy trạm: bản 1 file thì chỉ cần file đó; bản mã nguồn thì node + server.js.
+// Cài bằng trình quản lý gói (AUR/pacman, Scoop, winget): chạy thẳng file của gói, không chép ra chỗ khác,
+// để cập nhật gói là trạm dùng bản mới. Scoop: dùng thư mục `current` (không phải thư mục theo phiên bản).
+function packaged(exe) {
+  if (/^\/(usr|opt)\//.test(exe)) return exe;
+  if (/\\WinGet\\Packages\\/i.test(exe)) return exe;
+  if (/\\scoop\\apps\\mat-agent\\/i.test(exe)) return exe.replace(/(\\scoop\\apps\\mat-agent\\)[^\\]+\\/i, '$1current\\');
+  return null;
+}
+
 function command(isSea, scriptPath) {
   if (!isSea) return { exe: process.execPath, args: [scriptPath] };
+  const goi = packaged(process.execPath);
+  if (goi) return { exe: goi, args: [] };
   const dest = installedExe();
   if (!samePath(process.execPath, dest)) {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -151,4 +162,4 @@ function uninstall({ confDir }) {
   return 0;
 }
 
-module.exports = { install, uninstall, installedExe };
+module.exports = { install, uninstall, installedExe, packaged };

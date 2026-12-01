@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: thanhpd123.MatAgent
+PackageVersion: 0.4.0-rc1
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: mat-agent\mat-agent.exe
+    PortableCommandAlias: mat-agent
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/thanhpd123/mat-agent/releases/download/v0.4.0-rc1/mat-agent-0.4.0-rc1-windows-x64.zip
+    InstallerSha256: 8C92B124CEF069B0D893DD5F70EF6B0F2C5D9E3AB7CB67C79E2C27F81A53E29F
+ManifestType: installer
+ManifestVersion: 1.9.0

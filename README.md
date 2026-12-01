@@ -23,6 +23,8 @@ tar -xzf mat-agent-*-linux-x64.tar.gz
 ./mat-agent/mat-agent cai-dat      # chép vào ~/.local/bin, bật systemd user, in link
 ```
 
+Qua trình quản lý gói (từ bản 1.0): Windows `scoop bucket add mat-agent https://github.com/thanhpd123/mat-agent` rồi `scoop install mat-agent/mat-agent`; Arch/Omarchy `yay -S mat-agent-bin`. Sau đó `mat-agent cai-dat`. Chi tiết: [dong-goi/README.md](dong-goi/README.md).
+
 Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat-agent`, gõ `mat-agent go-cai-dat`).
 
 ## Dùng
