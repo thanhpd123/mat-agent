@@ -13,7 +13,7 @@ chrome.runtime.onMessage.addListener((m, sender) => {
   } else if (m.loai === 'bao' && tab) {
     hang = hang.then(() => bao(m, tab)).catch(() => {});
   } else if (m.loai === 'baoLoi' && m.s) {
-    const url = MatLuat.linkBaoLoi(m.s, chrome.runtime.getManifest().version, navigator.userAgent.match(/(Chrome|Edg|Brave)\/[\d.]+/g)?.join(' ') || 'không rõ');
+    const url = MatLuat.linkBaoLoi(m.s, chrome.runtime.getManifest().version, navigator.userAgent.match(/(Chrome|Edg|Brave)\/[\d.]+/g)?.join(' ') || MatLuat.M('browserUnknown'));
     chrome.tabs.create({ url }).catch(() => {});
   } else if (m.loai === 'tuyChon') {
     chrome.runtime.openOptionsPage();

@@ -1,0 +1,253 @@
+{
+  "extName": {
+    "message": "Mắt Agent — web chat"
+  },
+  "extDesc": {
+    "message": "Warns when an AI chat gets too long, has too many files or a huge paste, on Claude, ChatGPT, Gemini. Runs locally, sends no data."
+  },
+  "actionTitle": {
+    "message": "Mắt Agent: click to adjust thresholds"
+  },
+  "ruleDaiDo": {
+    "message": "Conversation is ~$P1$ tokens. With every new message the AI re-reads the whole conversation: it burns your usage quickly and loses track of the early points. Ask the AI to summarise what you have settled, open a new chat and paste the summary.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleDaiVang": {
+    "message": "Conversation is ~$P1$ tokens. Changing topic? Open a new chat (a long history uses up your quota).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleGemini": {
+    "message": " Without a subscription Gemini remembers only ~32k tokens, AI Plus 128k."
+  },
+  "ruleTin": {
+    "message": "$P1$ prompts in one chat. Keep one chat per task; if you need to keep an old one, summarise it and move to a new chat.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleTep": {
+    "message": "$P1$ attached files/images stay in the conversation and are re-read on every message. Send only what you need; for documents you reuse, put them in $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ruleDan": {
+    "message": "The input box holds ~$P1$ tokens. Paste only the relevant part (for logs, the last error lines); attach long documents as a file.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitle": {
+    "message": "Misread page $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueNone": {
+    "message": "could not read any message"
+  },
+  "issueCounts": {
+    "message": "≈$P1$ tokens · $P2$ prompts · $P3$ replies · $P4$ files",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "issueBody": {
+    "message": "**Page:** $P1$\n**Extension read:** $P2$\n**Selectors in use:** prompts `$P3$` · replies `$P4$` · files `$P5$`\n**Extension version:** $P6$\n**Browser:** $P7$\n\n**What is the real count on the page / what is wrong?** (do not paste chat content)\n",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      },
+      "p5": {
+        "content": "$5"
+      },
+      "p6": {
+        "content": "$6"
+      },
+      "p7": {
+        "content": "$7"
+      }
+    }
+  },
+  "browserUnknown": {
+    "message": "unknown"
+  },
+  "btnTitle": {
+    "message": "Mắt Agent: conversation length (estimate)"
+  },
+  "btnUnreadable": {
+    "message": "👁 ? cannot read the page"
+  },
+  "btnAsks": {
+    "message": "$P1$ prompts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnFiles1": {
+    "message": "$P1$ file",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnFilesN": {
+    "message": "$P1$ files",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelLen": {
+    "message": "Length"
+  },
+  "panelTokens": {
+    "message": "≈ $P1$ tokens",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelAsks": {
+    "message": "Your prompts"
+  },
+  "panelReplies": {
+    "message": "AI replies"
+  },
+  "panelFiles": {
+    "message": "Files/images"
+  },
+  "panelInput": {
+    "message": "Input box"
+  },
+  "panelNoRead": {
+    "message": "No messages found on the $P1$ page. The page may have changed its layout: the selectors in <b>chrome/sites.js</b> need fixing.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelNothing": {
+    "message": "Nothing to worry about yet."
+  },
+  "panelNote": {
+    "message": "Estimated from the text visible on the page (≈ 4 characters/token, accented text counts double), not the real token count; images/files are not counted. If the page loads only part of the history the number is lower than the real one. No data is sent anywhere."
+  },
+  "panelRead": {
+    "message": "Read with:"
+  },
+  "btnOptions": {
+    "message": "Thresholds / off"
+  },
+  "btnReport": {
+    "message": "Report misread"
+  },
+  "btnReportTitle": {
+    "message": "Opens a GitHub Issue with only the counts + selectors, never chat content"
+  },
+  "btnClose": {
+    "message": "Close"
+  },
+  "optTitle": {
+    "message": "👁 Mắt Agent — web chat"
+  },
+  "optIntro": {
+    "message": "Reads the text on Claude, ChatGPT and Gemini pages <b>on your computer only</b> to estimate conversation length. Sends no data anywhere. Token counts are estimates (≈ 4 characters/token, accented text counts double)."
+  },
+  "optNotify": {
+    "message": "Desktop notifications"
+  },
+  "optNotifyHint": {
+    "message": "Each kind of warning once per conversation. A conversation that is already long when you open it only changes the button colour, with no notification."
+  },
+  "optBadge": {
+    "message": "Small button at the right of the chat page"
+  },
+  "optYellow": {
+    "message": "Long conversation (yellow), tokens"
+  },
+  "optYellowHint": {
+    "message": "Open a new chat when you change topic"
+  },
+  "optRed": {
+    "message": "Very long conversation (red), tokens"
+  },
+  "optRedHint": {
+    "message": "Summarise, then move to a new chat"
+  },
+  "optAsks": {
+    "message": "Prompts in one chat"
+  },
+  "optFiles": {
+    "message": "Attached files/images"
+  },
+  "optPaste": {
+    "message": "Input box too long (paste), tokens"
+  },
+  "optPasteHint": {
+    "message": "Shown on the page only, no notification"
+  },
+  "optSave": {
+    "message": "Save"
+  },
+  "optDefault": {
+    "message": "Reset to defaults"
+  },
+  "optForget": {
+    "message": "Forget warnings already shown"
+  },
+  "optSaved": {
+    "message": "Saved; chat pages apply it automatically."
+  },
+  "optReset": {
+    "message": "Reset to defaults."
+  },
+  "optForgotten": {
+    "message": "Forgotten; warnings will be shown again."
+  }
+}
