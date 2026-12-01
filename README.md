@@ -8,7 +8,7 @@ on desktop and phone, and pops desktop notifications when a session wastes token
 
 <p><img src="docs/anh/man-hinh.png" alt="Giao diện Mắt Agent trên máy tính (phiên giả)" width="640"> <img src="docs/anh/dien-thoai.png" alt="Giao diện Mắt Agent trên điện thoại (phiên giả)" width="200"></p>
 
-*Ảnh chụp từ phiên mẫu tự viết, không phải nhật ký thật.*
+*Ảnh chụp từ phiên mẫu tự viết, không phải nhật ký thật.* Trang giới thiệu: https://thanhpd123.github.io/mat-agent/
 
 ## Tải về và cài (không cần cài Node)
 Tải file ở trang [Releases](https://github.com/thanhpd123/mat-agent/releases/latest):

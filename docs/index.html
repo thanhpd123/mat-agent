@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mắt Agent — xem AI agent đang làm gì</title>
+<meta name="description" content="Mắt Agent: xem Claude Code / Antigravity CLI đang nghĩ gì, chạy lệnh gì, sửa file nào, trên máy tính và điện thoại. Cảnh báo khi dùng AI sai cách. Miễn phí, mã nguồn mở, chạy trong máy.">
+<meta property="og:title" content="Mắt Agent">
+<meta property="og:description" content="Xem AI agent đang làm gì, trên máy tính và điện thoại. Cảnh báo khi dùng AI tốn token vô ích.">
+<meta property="og:image" content="https://thanhpd123.github.io/mat-agent/anh/man-hinh.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f5f3ee; --fg:#1f1d1a; --mute:#6b665d; --line:#dcd7cc; --card:#fffdf8; --acc:#1f7a3f; --accbg:#e3f2e6; --warn:#c98a00; --blue:#0b6e8a;
+    --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141311; --fg:#ece8df; --mute:#9a9488; --line:#2e2b26; --card:#1c1a17; --acc:#8fd694; --accbg:#12261a; --warn:#e0b040; --blue:#6cc5e0; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+  a { color: var(--blue); }
+  .w { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 56px 0 24px; }
+  .logo { font: 600 14px var(--mono); color: var(--blue); letter-spacing: .02em; }
+  h1 { font: 700 clamp(30px, 6vw, 48px)/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .lead { font-size: 18px; color: var(--mute); max-width: 640px; margin: 0; }
+  .tai { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+    color: var(--fg); text-decoration: none; font: 600 15px var(--sans); cursor: pointer; }
+  .btn:hover { border-color: var(--acc); }
+  .btn.chinh { background: var(--acc); border-color: var(--acc); color: var(--bg); }
+  .nho { font-size: 13px; color: var(--mute); }
+  .nho code, code { font: 13px var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .anh { display: flex; gap: 16px; align-items: flex-end; margin: 32px 0 8px; }
+  .anh img { display: block; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 30px #0001; background: #f5f3ee; height: auto; }
+  .anh .pc { flex: 1 1 0; min-width: 0; width: 100%; }
+  .anh .dt { width: 23%; max-width: 200px; }
+  @media (max-width: 640px) { .anh .dt { display: none; } }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font: 700 22px/1.3 var(--sans); margin: 0 0 18px; }
+  .luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .luoi.hai { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px) { .luoi.hai { grid-template-columns: 1fr; } }
+  .the { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .the h3 { margin: 0 0 6px; font-size: 16px; }
+  .the p { margin: 0; color: var(--mute); font-size: 15px; }
+  ol { padding-left: 22px; } ol li { margin: 6px 0; }
+  pre { font: 13px/1.5 var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  .ung-ho { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  .ung-ho img { width: 220px; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  .ung-ho div { flex: 1 1 260px; }
+  footer { padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header>
+    <div class="logo">◉ mắt agent</div>
+    <h1>Xem AI agent <em>đang làm gì</em>,<br>trên máy tính và điện thoại.</h1>
+    <p class="lead">Claude Code, Antigravity CLI chạy lâu, bạn không biết nó đang nghĩ gì, sửa file nào, hay đang đốt token vào ngõ cụt. Mắt Agent hiện từng bước bằng chữ dễ đọc và báo khi dùng AI sai cách.</p>
+    <div class="tai" id="tai">
+      <a class="btn chinh" id="tai-chinh" href="https://github.com/thanhpd123/mat-agent/releases/latest">Tải về</a>
+      <a class="btn" id="tai-khac" href="https://github.com/thanhpd123/mat-agent/releases/latest">Bản khác</a>
+      <a class="btn" href="https://github.com/thanhpd123/mat-agent">Mã nguồn (GitHub)</a>
+    </div>
+    <p class="nho" id="ban">Miễn phí, mã nguồn mở (MIT). Windows 10/11 và Linux x64, 1 file chạy, không cần cài Node.</p>
+    <div class="anh">
+      <img class="pc" src="anh/man-hinh.png" width="1100" height="620" alt="Giao diện Mắt Agent trên máy tính: từng bước của agent (bạn hỏi, nghĩ, làm, đáp)">
+      <img class="dt" src="anh/dien-thoai.png" width="412" height="800" alt="Giao diện Mắt Agent trên điện thoại">
+    </div>
+    <p class="nho">Ảnh chụp từ phiên mẫu tự viết, không phải nhật ký thật.</p>
+  </header>
+
+  <section>
+    <h2>Làm được gì</h2>
+    <div class="luoi hai">
+      <div class="the"><h3>Xem trực tiếp</h3><p>Bạn hỏi gì, agent nghĩ gì, chạy lệnh nào, sửa file nào, trả lời gì. Chế độ gọn chỉ giữ phần đáng đọc.</p></div>
+      <div class="the"><h3>Trên điện thoại</h3><p>Cùng WiFi, quét mã QR là xem được. Đi pha cà phê vẫn biết agent đã xong chưa.</p></div>
+      <div class="the"><h3>Cảnh báo dùng sai cách</h3><p>Context quá dài, lỗi lặp lại, mở quá nhiều sub-agent, nạp thừa MCP… Thông báo màn hình kèm lệnh nên làm (<code>/clear</code>, <code>/compact</code>).</p></div>
+      <div class="the"><h3>Tiện ích Chrome cho chat web</h3><p>Trên claude.ai, ChatGPT, Gemini: báo khi hội thoại quá dài, quá nhiều lượt hỏi hoặc tệp, nên mở chat mới.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cài trong 1 phút</h2>
+    <div class="luoi">
+      <div class="the"><h3>Windows</h3>
+        <ol><li>Tải <code>…windows-x64.zip</code>, giải nén.</li><li>Bấm đúp <code>mat-agent.exe</code>, gõ <code>C</code> để cài chạy nền.</li>
+        <li>Windows hiện <i>"Windows protected your PC"</i> (file chưa ký số): bấm <b>More info → Run anyway</b>.</li></ol></div>
+      <div class="the"><h3>Linux</h3>
+        <pre>tar -xzf mat-agent-*-linux-x64.tar.gz
+./mat-agent/mat-agent cai-dat</pre>
+        <p>Rồi mở <b>Mắt Agent</b> trong menu ứng dụng.</p></div>
+      <div class="the"><h3>Tiện ích Chrome</h3>
+        <ol><li>Tải <code>…chrome.zip</code>, giải nén.</li><li>Mở <code>chrome://extensions</code>, bật <b>Chế độ nhà phát triển</b>.</li>
+        <li><b>Tải tiện ích đã giải nén</b> → chọn thư mục vừa giải nén.</li></ol></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dữ liệu ở lại trong máy</h2>
+    <div class="luoi hai">
+      <div class="the"><h3>Chỉ đọc</h3><p>Đọc nhật ký agent đã ghi trên máy bạn. Không điều khiển agent, không sửa file nhật ký.</p></div>
+      <div class="the"><h3>Có mã truy cập</h3><p>Mặc định chỉ máy này xem được. Điện thoại cần link có mã. Lộ link: <code>mat-agent doi-ma</code>.</p></div>
+      <div class="the"><h3>Che khoá bí mật</h3><p>Chuỗi giống khoá API (<code>sk-…</code>, <code>ghp_…</code>, JWT…) bị che trên giao diện và thông báo.</p></div>
+      <div class="the"><h3>1 kết nối ra ngoài</h3><p>Hỏi GitHub có bản mới, tối đa 1 lần/ngày, không gửi dữ liệu gì. Tắt được. Tiện ích Chrome không kết nối ra ngoài. <a href="quyen-rieng-tu.html">Chính sách quyền riêng tư</a>.</p></div>
+    </div>
+  </section>
+
+  <section id="ung-ho">
+    <h2>Ủng hộ</h2>
+    <div class="ung-ho">
+      <img src="ung-ho-qr.jpg" width="260" height="270" alt="Mã QR chuyển khoản ủng hộ (VietQR - MB Bank)" loading="lazy">
+      <div>
+        <p>Mắt Agent miễn phí và sẽ luôn miễn phí. Nếu nó giúp bạn tiết kiệm token hay đỡ phải ngồi canh agent, một ly cà phê ủng hộ giúp mình có thêm thời gian sửa lỗi và theo kịp các bản Claude Code mới. Cảm ơn bạn!</p>
+        <p class="nho">Mở app ngân hàng → Quét mã QR. Ủng hộ là tự nguyện, không đổi lấy tính năng gì.</p>
+        <p class="nho">Cách khác: tặng ⭐ trên <a href="https://github.com/thanhpd123/mat-agent">GitHub</a>, báo lỗi ở <a href="https://github.com/thanhpd123/mat-agent/issues">Issues</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Mắt Agent · MIT · <a href="https://github.com/thanhpd123/mat-agent">GitHub</a> · <a href="https://github.com/thanhpd123/mat-agent/blob/main/CHANGELOG.md">Thay đổi</a> ·
+    <a href="https://github.com/thanhpd123/mat-agent/blob/main/SECURITY.md">Báo lỗi bảo mật</a> · <a href="quyen-rieng-tu.html">Quyền riêng tư</a><br>
+    Không liên quan tới Anthropic, Google hay OpenAI.
+  </footer>
+</div>
+<script>
+// Nút tải theo hệ điều hành: lấy file của bản mới nhất từ API GitHub; lỗi thì giữ link trang Releases.
+(function () {
+  var ua = navigator.userAgent, win = /Windows/.test(ua), mobile = /Android|iPhone|iPad/.test(ua), linux = /Linux/.test(ua) && !mobile;
+  fetch('https://api.github.com/repos/thanhpd123/mat-agent/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+    if (!rel || !rel.assets) return;
+    var tim = function (re) { var a = rel.assets.filter(function (x) { return re.test(x.name); })[0]; return a && a.browser_download_url; };
+    var w = tim(/windows-x64\.zip$/), l = tim(/linux-x64\.tar\.gz$/), ver = String(rel.tag_name || '').replace(/^v/, '');
+    var chinh = document.getElementById('tai-chinh'), khac = document.getElementById('tai-khac');
+    if (win && w) { chinh.href = w; chinh.textContent = 'Tải cho Windows'; if (l) { khac.href = l; khac.textContent = 'Linux'; } }
+    else if (linux && l) { chinh.href = l; chinh.textContent = 'Tải cho Linux'; if (w) { khac.href = w; khac.textContent = 'Windows'; } }
+    else if (mobile) { chinh.textContent = 'Tải (cần máy tính)'; }
+    if (ver) document.getElementById('ban').textContent = 'Bản ' + ver + ' · miễn phí, mã nguồn mở (MIT). Windows 10/11 và Linux x64, 1 file chạy, không cần cài Node.';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

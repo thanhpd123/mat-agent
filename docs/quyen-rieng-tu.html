@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quyền riêng tư · Mắt Agent</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f5f3ee; --fg:#1f1d1a; --mute:#6b665d; --line:#dcd7cc; --blue:#0b6e8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141311; --fg:#ece8df; --mute:#9a9488; --line:#2e2b26; --blue:#6cc5e0; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 16px 56px; }
+  a { color: var(--blue); } h1 { font-size: 28px; margin: 8px 0 4px; } h2 { font-size: 19px; margin-top: 28px; }
+  .mute { color: var(--mute); font-size: 14px; } code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← Mắt Agent</a>
+  <h1>Chính sách quyền riêng tư</h1>
+  <p class="mute">Áp dụng cho ứng dụng Mắt Agent và tiện ích Chrome "Mắt Agent — chat web". Cập nhật 01/12/2026.</p>
+
+  <h2>Tóm tắt</h2>
+  <p>Mắt Agent <b>không thu thập, không lưu trên máy chủ, không bán, không chia sẻ</b> dữ liệu nào của bạn. Mọi xử lý diễn ra trong máy bạn. Không có tài khoản, không có quảng cáo, không có công cụ thống kê.</p>
+
+  <h2>Tiện ích Chrome</h2>
+  <ul>
+    <li><b>Đọc gì:</b> chữ đang hiện trên trang chat claude.ai, chatgpt.com, gemini.google.com (tin bạn hỏi, câu trả lời, số tệp đính kèm, ô nhập) để ước lượng độ dài hội thoại.</li>
+    <li><b>Xử lý ở đâu:</b> ngay trong trình duyệt của bạn. Nội dung chat <b>không được gửi đi đâu</b>, không được lưu lại.</li>
+    <li><b>Lưu gì:</b> ngưỡng cảnh báo bạn chỉnh (<code>chrome.storage.sync</code>) và danh sách cảnh báo đã hiện (đường dẫn hội thoại + loại cảnh báo, không có nội dung chat, <code>chrome.storage.local</code>, tự xoá sau 60 ngày) để không báo lặp.</li>
+    <li><b>Quyền:</b> <code>storage</code> (lưu ngưỡng), <code>notifications</code> (thông báo màn hình), đọc 3 trang chat trên.</li>
+    <li><b>Nút "Báo đọc sai":</b> chỉ mở trang tạo Issue trên GitHub, điền sẵn tên trang, số đếm và selector, không kèm nội dung chat. Bạn tự xem và quyết định có gửi không.</li>
+  </ul>
+
+  <h2>Ứng dụng Mắt Agent (trạm)</h2>
+  <ul>
+    <li>Đọc nhật ký Claude Code / Antigravity CLI có sẵn trên máy bạn, hiện lên giao diện web ở <code>localhost</code>. Mặc định chỉ máy này truy cập được, cần mã truy cập.</li>
+    <li>Kết nối ra ngoài duy nhất: hỏi <code>api.github.com</code> có bản mới, tối đa 1 lần/ngày, không gửi dữ liệu gì của bạn (GitHub thấy địa chỉ IP như mọi trang web). Tắt: <code>mat-agent --khong-kiem-ban-moi</code>.</li>
+  </ul>
+
+  <h2>Liên hệ</h2>
+  <p>Câu hỏi về quyền riêng tư: mở Issue ở <a href="https://github.com/thanhpd123/mat-agent/issues">GitHub</a>. Lỗi bảo mật: <a href="https://github.com/thanhpd123/mat-agent/security/advisories/new">báo riêng</a>.</p>
+</main>
+</body>
+</html>
