@@ -1,5 +1,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
+const { t, apply: applyI18n } = globalThis.MatI18n;
+applyI18n(document);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -11,7 +13,7 @@ if (token) { store.set('token', token); history.replaceState(null, '', location.
 else token = store.get('token', '');
 
 const log = $('#log');
-const LABELS = { user: 'bạn', think: 'nghĩ', text: 'đáp', sys: 'hệ', result: '↳', edit: 'sửa' };
+const LABELS = { user: t('lab.user'), think: t('lab.think'), text: t('lab.text'), sys: t('lab.sys'), result: t('lab.result'), edit: t('lab.edit') };
 const MAX_ROWS = 4000;
 const QUIET = /^(Read|Grep|Glob|LS|ToolSearch|TodoWrite|TaskCreate|TaskUpdate|TaskList|TaskGet|Skill|WebSearch|BashOutput|Monitor)$/; // việc lặt vặt: mờ đi
 let sessions = [], current = null, es = null, toolRows = new Map(), newCount = 0, lastRow = null;
@@ -44,7 +46,7 @@ follow.addEventListener('change', () => store.set('follow', follow.checked));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const md = (s) => esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
 const hhmm = (ts) => { const d = ts ? new Date(ts) : null; return d && !isNaN(d) ? d.toTimeString().slice(0, 5) : ''; };
-const ago = (ms) => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'vừa xong' : s < 3600 ? `${Math.floor(s / 60)} phút` : s < 86400 ? `${Math.floor(s / 3600)} giờ` : `${Math.floor(s / 86400)} ngày`; };
+const ago = (ms) => { const s = (Date.now() - ms) / 1000; return s < 60 ? t('ago.now') : s < 3600 ? t('ago.min', Math.floor(s / 60)) : s < 86400 ? t('ago.hour', Math.floor(s / 3600)) : t('ago.day', Math.floor(s / 86400)); };
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 function clampable(e, short) {
   const on = () => { e.classList.add('clamp'); if (short) e.classList.add('short'); e.addEventListener('click', () => { if (!getSelection().toString()) e.classList.toggle('open'); }); };
@@ -54,14 +56,14 @@ function clampable(e, short) {
 
 function diffHtml(d) {
   const o = d.old ? d.old.split('\n') : [], n = d.new ? d.new.split('\n') : [];
-  return `<details><summary>xem thay đổi  <span class="plus">+${n.length}</span> <span class="minus">−${o.length}</span></summary><div class="diff">` +
+  return `<details><summary>${t('diff.view')}  <span class="plus">+${n.length}</span> <span class="minus">−${o.length}</span></summary><div class="diff">` +
     o.map((l) => `<div class="d">- ${esc(l)}</div>`).join('') + n.map((l) => `<div class="a">+ ${esc(l)}</div>`).join('') + '</div></details>';
 }
 function resultHtml(e) {
-  const t = e.text || '(trống)';
-  const first = t.split('\n').find((l) => l.trim()) || '(trống)';
-  const n = t.split('\n').length;
-  return { head: `↳ ${esc(first.slice(0, 160))}${n > 1 ? `  <span class="sub">(${n} dòng)</span>` : ''}`, full: t };
+  const txt = e.text || t('empty.result');
+  const first = txt.split('\n').find((l) => l.trim()) || t('empty.result');
+  const n = txt.split('\n').length;
+  return { head: `↳ ${esc(first.slice(0, 160))}${n > 1 ? `  <span class="sub">${t('lines', n)}</span>` : ''}`, full: txt };
 }
 function attachResult(box, e) {
   const r = resultHtml(e);
@@ -88,25 +90,25 @@ const baseName = (s) => String(s).split('  ')[0].split(/[\/\\]/).pop();
 function stepLabel(e) {
   const m = String(e.main || '');
   switch (e.name) {
-    case 'Bash': return e.sub ? { text: e.sub } : { text: 'chạy lệnh', quiet: true };
-    case 'Read': return { text: 'đọc ' + baseName(m), quiet: true };
-    case 'Grep': return { text: 'tìm ' + m.split('  ')[0], quiet: true };
-    case 'Glob': return { text: 'tìm file ' + m.split('  ')[0], quiet: true };
-    case 'Edit': case 'MultiEdit': case 'NotebookEdit': return { text: 'sửa ' + baseName(m), edit: true };
-    case 'Write': return { text: 'ghi ' + baseName(m), edit: true };
-    case 'Agent': case 'Task': return { text: 'giao sub-agent: ' + m.split('  ')[0] };
-    case 'WebFetch': { let h = m; try { h = new URL(m).host; } catch {} return { text: 'đọc web ' + h }; }
-    case 'WebSearch': return { text: 'tìm trên web: ' + m };
-    case 'TodoWrite': return { text: 'cập nhật danh sách việc', quiet: true };
-    case 'ToolSearch': return { text: 'nạp công cụ', quiet: true };
-    case 'Skill': return { text: 'dùng skill ' + m.split(' ')[0] };
+    case 'Bash': return e.sub ? { text: e.sub } : { text: t('step.cmd'), quiet: true };
+    case 'Read': return { text: t('step.read', baseName(m)), quiet: true };
+    case 'Grep': return { text: t('step.grep', m.split('  ')[0]), quiet: true };
+    case 'Glob': return { text: t('step.glob', m.split('  ')[0]), quiet: true };
+    case 'Edit': case 'MultiEdit': case 'NotebookEdit': return { text: t('step.edit', baseName(m)), edit: true };
+    case 'Write': return { text: t('step.write', baseName(m)), edit: true };
+    case 'Agent': case 'Task': return { text: t('step.agent', m.split('  ')[0]) };
+    case 'WebFetch': { let h = m; try { h = new URL(m).host; } catch {} return { text: t('step.webfetch', h) }; }
+    case 'WebSearch': return { text: t('step.websearch', m) };
+    case 'TodoWrite': return { text: t('step.todo'), quiet: true };
+    case 'ToolSearch': return { text: t('step.toolsearch'), quiet: true };
+    case 'Skill': return { text: t('step.skill', m.split(' ')[0]) };
     default: return { text: toolName(e.name), quiet: /^mcp__/.test(e.name) };
   }
 }
 function newGroup(ts) {
   const row = el('div', 'row k-steps');
   row.appendChild(el('span', 'time', hhmm(ts)));
-  row.appendChild(el('span', 'lab', 'làm'));
+  row.appendChild(el('span', 'lab', esc(t('lab.steps'))));
   const body = el('div', 'body');
   const head = el('button', 'steps-head');
   const steps = el('div', 'steps');
@@ -117,7 +119,7 @@ function newGroup(ts) {
   return g;
 }
 function paintHead(g) {
-  g.head.textContent = `${g.detail.hidden ? '▸ xem chi tiết' : '▾ ẩn chi tiết'} (${g.n} bước${g.err ? ` · ${g.err} lỗi` : ''})`;
+  g.head.textContent = `${g.detail.hidden ? t('steps.show') : t('steps.hide')} ${t('steps.count', g.n, g.err)}`;
   g.head.classList.toggle('bad', g.err > 0);
 }
 function render(e) {
@@ -169,12 +171,12 @@ function renderRow(e) {
     else if (e.main.length > 220 || e.main.split('\n').length > 3) clampable(main, true);
     if (e.sub && e.name !== 'Bash') body.appendChild(el('div', 'sub', esc(e.sub)));
     if (e.diff) body.insertAdjacentHTML('beforeend', diffHtml(e.diff));
-    if (e.detail) body.insertAdjacentHTML('beforeend', `<details><summary>chi tiết</summary><pre>${esc(e.detail)}</pre></details>`);
+    if (e.detail) body.insertAdjacentHTML('beforeend', `<details><summary>${t('detail')}</summary><pre>${esc(e.detail)}</pre></details>`);
     toolRows.set(e.id, body);
   } else if (e.kind === 'result') {
     attachResult(body, e);
   } else if (e.hidden) {
-    body.textContent = '··· (nội dung suy nghĩ không được lưu)';
+    body.textContent = t('think.hidden');
   } else {
     const txt = el('div', '', md(e.text));
     body.appendChild(txt);
@@ -208,12 +210,12 @@ function renderHealth(h) {
   const pct = Math.min(100, Math.round((h.ctx / h.ctxDo) * 100));
   const bad = h.alerts.some((a) => a.level === 'do');
   $('#hBtn').innerHTML =
-    `<span title="Cỡ context lượt gần nhất (mốc vàng ${kfmt(h.ctxVang)}, đỏ ${kfmt(h.ctxDo)})">context <b>${kfmt(h.ctx)}</b> <span class="meter"><i class="${lv}"></i></span></span>` +
-    `<span title="Số lần gọi model · số tin bạn gõ"><b>${h.calls}</b> lượt · <b>${h.prompts}</b> tin</span>` +
-    `<span title="Tổng token đã xử lý trong phiên (ước tính)">~<b>${kfmt(h.total)}</b> token</span>` +
-    (h.sub ? `<span><b>${h.sub}</b> sub-agent</span>` : '') +
-    (h.browser ? `<span><b>${h.browser}</b> trình duyệt</span>` : '') +
-    (h.alerts.length ? `<span class="warn${bad ? ' do' : ''}">⚠ ${h.alerts.length} cảnh báo</span>` : '<span>✓ ổn</span>');
+    `<span title="${esc(t('h.ctxTitle', kfmt(h.ctxVang), kfmt(h.ctxDo)))}">${t('h.ctx')} <b>${kfmt(h.ctx)}</b> <span class="meter"><i class="${lv}"></i></span></span>` +
+    `<span title="${esc(t('h.callsTitle'))}">${t('h.calls', h.calls, h.prompts)}</span>` +
+    `<span title="${esc(t('h.totalTitle'))}">~<b>${kfmt(h.total)}</b> ${t('h.tokens')}</span>` +
+    (h.sub ? `<span><b>${h.sub}</b> ${t('h.sub')}</span>` : '') +
+    (h.browser ? `<span><b>${h.browser}</b> ${t('h.browser')}</span>` : '') +
+    (h.alerts.length ? `<span class="warn${bad ? ' do' : ''}">${t('h.alerts', h.alerts.length)}</span>` : `<span>${t('h.ok')}</span>`);
   $('#hBtn').querySelector('.meter i').style.width = pct + '%';   // gán qua JS: CSP không cho style="" nội tuyến
   $('#hList').replaceChildren(...h.alerts.map((a) => el('li', a.level, `<span class="t">${hhmm(a.ts)}</span>${esc(a.text)}`)));
   box.hidden = false;
@@ -238,7 +240,7 @@ function openSession(id) {
   if (es) es.close();
   current = id; store.set('session', id);
   $('#session').value = id;
-  clearLog(); setStatus('đang mở…'); $('#health').hidden = true; $('#fmt').hidden = true; $('#hList').hidden = true; $('#hBtn').setAttribute('aria-expanded', 'false');
+  clearLog(); setStatus(t('st.opening')); $('#health').hidden = true; $('#fmt').hidden = true; $('#hList').hidden = true; $('#hBtn').setAttribute('aria-expanded', 'false');
   let initial = true;
   es = new EventSource(`/api/stream?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`);
   es.onopen = () => { clearLog(); initial = true; };   // kết nối lại thì trạm gửi lại từ đầu
@@ -246,12 +248,12 @@ function openSession(id) {
     const d = JSON.parse(m.data);
     if (d.reset) clearLog();
     if (d.events) addEvents(d.events, initial);
-    if (d.ready) { initial = false; scrollEnd(); setStatus('● trực tiếp', 'live'); }
+    if (d.ready) { initial = false; scrollEnd(); setStatus(t('st.live'), 'live'); }
     if (d.health) renderHealth(d.health);
     if ('format' in d) { $('#fmt').textContent = d.format ? '⚠ ' + d.format : ''; $('#fmt').hidden = !d.format; }
     if (d.error) setStatus(d.error, 'bad');
   };
-  es.onerror = () => setStatus('mất kết nối, thử lại…', 'bad');
+  es.onerror = () => setStatus(t('st.lost'), 'bad');
 }
 function fillSelect() {
   const sel = $('#session');
@@ -297,9 +299,9 @@ async function checkUpdate() {
   el.replaceChildren();
   const a = document.createElement('a');
   a.href = b.url; a.target = '_blank'; a.rel = 'noopener';
-  a.textContent = `Có bản mới ${b.ban} (đang dùng ${i.version}) → tải`;
+  a.textContent = t('update.text', b.ban, i.version);
   const x = document.createElement('button');
-  x.className = 'btn'; x.textContent = '✕'; x.title = 'Ẩn tới bản sau';
+  x.className = 'btn'; x.textContent = '✕'; x.title = t('update.hide');
   x.addEventListener('click', () => { store.set('anBan', b.ban); el.hidden = true; });
   el.append(a, x); el.hidden = false;
 }

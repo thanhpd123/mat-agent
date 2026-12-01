@@ -15,27 +15,27 @@
 <body>
 <header id="top">
   <div class="bar">
-    <span class="brand" title="Mắt Agent"><span class="eye">◉</span> mắt</span>
-    <select id="session" aria-label="Chọn phiên"></select>
-    <span id="status" class="status" title="Trạng thái kết nối">·</span>
-    <button id="btnFilter" class="btn" aria-expanded="false" title="Lọc">lọc</button>
+    <span class="brand" title="Mắt Agent" data-i18n-title="brand.title"><span class="eye">◉</span> <span data-i18n="brand">mắt</span></span>
+    <select id="session" aria-label="Chọn phiên" data-i18n-aria="session.aria"></select>
+    <span id="status" class="status" title="Trạng thái kết nối" data-i18n-title="status.title">·</span>
+    <button id="btnFilter" class="btn" aria-expanded="false" title="Lọc" data-i18n-title="filter.title" data-i18n="filter.btn">lọc</button>
   </div>
   <div id="health" class="health" hidden>
-    <button id="hBtn" class="hline" aria-expanded="false" title="Sức khoẻ phiên: bấm để xem cảnh báo"></button>
+    <button id="hBtn" class="hline" aria-expanded="false" title="Sức khoẻ phiên: bấm để xem cảnh báo" data-i18n-title="health.title"></button>
     <ul id="hList" class="hlist" hidden></ul>
   </div>
   <div id="fmt" class="fmt" role="alert" hidden></div>
   <div id="banMoi" class="banmoi" hidden></div>
   <div id="filters" class="filters" hidden>
-    <label class="chip"><input type="checkbox" data-k="user" checked> bạn</label>
-    <label class="chip"><input type="checkbox" data-k="think" checked> nghĩ</label>
-    <label class="chip"><input type="checkbox" data-k="tool" checked> lệnh</label>
-    <label class="chip"><input type="checkbox" data-k="edit" checked> sửa</label>
-    <label class="chip"><input type="checkbox" data-k="result" checked> kết quả</label>
-    <label class="chip"><input type="checkbox" data-k="text" checked> đáp</label>
-    <label class="chip"><input type="checkbox" data-k="sys"> hệ thống</label>
-    <label class="chip opt"><input type="checkbox" id="gon" checked> gọn</label>
-    <label class="chip"><input type="checkbox" id="follow" checked> tự sang phiên mới</label>
+    <label class="chip"><input type="checkbox" data-k="user" checked> <span data-i18n="chip.user">bạn</span></label>
+    <label class="chip"><input type="checkbox" data-k="think" checked> <span data-i18n="chip.think">nghĩ</span></label>
+    <label class="chip"><input type="checkbox" data-k="tool" checked> <span data-i18n="chip.tool">lệnh</span></label>
+    <label class="chip"><input type="checkbox" data-k="edit" checked> <span data-i18n="chip.edit">sửa</span></label>
+    <label class="chip"><input type="checkbox" data-k="result" checked> <span data-i18n="chip.result">kết quả</span></label>
+    <label class="chip"><input type="checkbox" data-k="text" checked> <span data-i18n="chip.text">đáp</span></label>
+    <label class="chip"><input type="checkbox" data-k="sys"> <span data-i18n="chip.sys">hệ thống</span></label>
+    <label class="chip opt"><input type="checkbox" id="gon" checked> <span data-i18n="chip.gon">gọn</span></label>
+    <label class="chip"><input type="checkbox" id="follow" checked> <span data-i18n="chip.follow">tự sang phiên mới</span></label>
   </div>
 </header>
 
@@ -43,15 +43,17 @@
 
 <section id="login" class="center" hidden>
   <p class="eye big">◉</p>
-  <p>Nhập mã truy cập (in ra ở terminal khi chạy <code>mat-agent</code>)</p>
-  <form id="loginForm"><input id="tokenInput" autocomplete="off" spellcheck="false" placeholder="mã truy cập"> <button class="btn">vào</button></form>
+  <p data-i18n-html="login.html">Nhập mã truy cập (in ra ở terminal khi chạy <code>mat-agent</code>)</p>
+  <form id="loginForm"><input id="tokenInput" autocomplete="off" spellcheck="false" placeholder="mã truy cập" data-i18n-ph="login.ph"> <button class="btn" data-i18n="login.btn">vào</button></form>
 </section>
 <section id="empty" class="center" hidden>
   <p class="eye big">◉</p>
-  <p>Chưa thấy phiên agent nào.<br>Mở <code>claude</code> ở một terminal, phiên sẽ tự hiện ở đây.</p>
+  <p data-i18n-html="empty.html">Chưa thấy phiên agent nào.<br>Mở <code>claude</code> ở một terminal, phiên sẽ tự hiện ở đây.</p>
 </section>
 
-<button id="newBtn" class="newbtn" hidden>↓ <span id="newCount">0</span> dòng mới</button>
+<button id="newBtn" class="newbtn" hidden>↓ <span id="newCount">0</span> <span data-i18n="newLines">dòng mới</span></button>
+<script src="/lang.js"></script>
+<script src="/i18n.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
