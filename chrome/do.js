@@ -118,7 +118,8 @@
 
   function ve() {
     const s = ketQua, muc = mucCua(s);
-    const chuBadge = !s ? '' : s.loiDoc ? '?' : s.token ? L.k(s.token) : '';
+    // Biểu tượng tiện ích chỉ hiện "?" khi đọc trang lỗi; số token dễ hiểu nhầm (đã có ở nút trên trang).
+    const chuBadge = s && s.loiDoc ? '?' : '';
     const khoaBadge = chuBadge + muc;
     if (khoaBadge !== badgeTruoc) { badgeTruoc = khoaBadge; gui({ loai: 'badge', text: chuBadge, mau: MAU[muc] }); }
 

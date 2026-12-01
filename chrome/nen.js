@@ -1,4 +1,4 @@
-// Mắt Agent cho chat web: service worker. Nhận tin từ do.js: đặt số trên biểu tượng tiện ích, bắn thông báo
+// Mắt Agent cho chat web: service worker. Nhận tin từ do.js: đặt "?" trên biểu tượng tiện ích khi đọc trang lỗi, bắn thông báo
 // (mỗi loại 1 lần/hội thoại, nhớ trong chrome.storage.local 60 ngày), bấm thông báo thì về đúng tab.
 'use strict';
 const NGAY = 86400000;

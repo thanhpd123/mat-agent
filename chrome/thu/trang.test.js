@@ -51,7 +51,7 @@ test('hội thoại dài có sẵn: không thông báo cũ; thêm tin vượt 30
   assert.match(bao[0].tieuDe, /^⚠ Gemini · Thử nhiều tin$/);
   assert.match(kq.nut, /35 hỏi/);
   assert.match(kq.nut, /⚠2/, 'nút trên trang vẫn hiện cả cảnh báo "dài" có sẵn');
-  assert.ok(kq.gui.some((g) => g.loai === 'badge' && g.text), 'đặt số trên biểu tượng tiện ích');
+  assert.ok(!kq.gui.some((g) => g.loai === 'badge' && g.text), 'không đặt số trên biểu tượng tiện ích');
 });
 
 test('trang đổi giao diện (không khớp selector): nút hiện "?"', { skip, timeout: 90000 }, async () => {
