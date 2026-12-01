@@ -4,6 +4,10 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo 
 Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 
 ## [Chưa phát hành]
+### Đổi
+- Tiện ích Chrome 0.2.1: rút gọn mô tả còn 128 ký tự (Chrome Web Store nhận tối đa 132). Thêm ảnh + mô tả cho cửa hàng (`cua-hang/`).
+### Sửa
+- Tiện ích Chrome: nút và bảng trên trang chat hiện đúng phông chữ đơn cách (trước bị phông có chân do `all:initial`).
 
 ## [0.4.0] — 2026-12-01
 Bản công khai đầu tiên có Antigravity CLI, tiện ích Chrome, bài thử tự động và CI. Gồm mọi thay đổi của 0.4.0-rc1 (bản thử, không công khai) và:

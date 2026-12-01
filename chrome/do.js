@@ -92,7 +92,7 @@
     goc.style.cssText = 'all:initial;position:fixed;right:10px;bottom:96px;z-index:2147483646';
     const sh = goc.attachShadow({ mode: 'open' });
     sh.innerHTML = `<style>
-      :host{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .nut,.bang{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}  /* không đặt ở :host: all:initial trên thẻ gốc đè mất */
       .nut{display:flex;align-items:center;gap:6px;cursor:pointer;color:#fff;border-radius:12px;padding:3px 9px;opacity:.82;box-shadow:0 1px 4px #0004;user-select:none;white-space:nowrap}
       .nut:hover{opacity:1}
       .bang{position:absolute;right:0;bottom:30px;width:330px;max-height:60vh;overflow:auto;background:#1c1c1c;color:#ddd;border:1px solid #444;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px #0008}

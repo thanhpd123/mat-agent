@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Mắt Agent — chat web",
-  "version": "0.2.0",
-  "description": "Cảnh báo khi chat với AI sai cách (hội thoại quá dài, nhiều tệp, dán quá dài) trên Claude, ChatGPT, Gemini. Chỉ đọc trang trong máy, không gửi dữ liệu đi đâu.",
+  "version": "0.2.1",
+  "description": "Nhắc khi chat với AI quá dài, quá nhiều tệp hoặc dán quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi.",
   "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
   "action": { "default_title": "Mắt Agent: bấm để chỉnh ngưỡng", "default_icon": { "16": "icon-16.png", "48": "icon-48.png" } },
   "background": { "service_worker": "nen.js" },

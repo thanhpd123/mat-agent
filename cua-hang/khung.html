@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh cửa hàng</title>
+<!-- Khung ảnh Chrome Web Store 1280×800 (?so=1|2|3) và ô quảng cáo 440×280 (?so=o). Màu theo trang giới thiệu docs/index.html. -->
+<style>
+  :root { --bg:#f5f3ee; --fg:#1f1d1a; --mute:#6b665d; --line:#dcd7cc; --acc:#1f7a3f; --blue:#0b6e8a; --do:#c0392b; --vang:#c98a00;
+    --sans: "Noto Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 var(--sans); overflow: hidden; }
+  .anh { width: 1280px; height: 800px; display: grid; grid-template-columns: 420px 1fr; gap: 40px; padding: 40px 40px 40px 56px; }
+  .chu { align-self: center; }
+  .logo { font: 600 14px var(--mono); color: var(--blue); letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  .logo img { width: 28px; height: 28px; }
+  h1 { font: 700 40px/1.15 var(--sans); letter-spacing: -.02em; margin: 18px 0 16px; }
+  h1 em { font-style: normal; color: var(--acc); }
+  p { color: var(--mute); margin: 0 0 22px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: 9px 0 9px 22px; border-top: 1px solid var(--line); position: relative; font-size: 16px; }
+  li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); }
+  li.vang::before { background: var(--vang); } li.do::before { background: var(--do); }
+  .cua { border-radius: 12px; background: #fff; box-shadow: 0 1px 2px #0001, 0 12px 40px #0002; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+  .cua .thanh { height: 34px; flex: none; display: flex; gap: 7px; align-items: center; padding: 0 14px; background: #ece8df; }
+  .cua .thanh i { width: 11px; height: 11px; border-radius: 50%; background: #d4cec2; }
+  iframe { border: 0; width: 100%; flex: 1; display: block; }
+  /* Ô quảng cáo nhỏ 440×280 */
+  .o { width: 440px; height: 280px; padding: 34px 34px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .o img { width: 72px; height: 72px; }
+  .o h2 { font: 700 34px/1.1 var(--sans); margin: 0; letter-spacing: -.02em; }
+  .o p { font-size: 17px; margin: 0; line-height: 1.4; }
+  .o p b { color: var(--acc); }
+</style>
+</head>
+<body>
+<script>
+'use strict';
+const ANH = {
+  1: { src: 'chat.html?kieu=1', h1: 'Biết lúc nào nên <em>mở chat mới</em>',
+    p: 'Mỗi tin mới, AI đọc lại cả cuộc trò chuyện. Hội thoại càng dài càng tốn lượt dùng và dễ lẫn ý đầu.',
+    li: [['do', 'Báo khi hội thoại quá dài, kèm cách xử lý'], ['vang', 'Đếm số lượt hỏi trong một chat'], ['', 'Dùng được trên Claude, ChatGPT, Gemini']] },
+  2: { src: 'chat.html?kieu=2', h1: 'Nhắc ngay <em>trước khi gửi</em>',
+    p: 'Dán cả file log, gửi nhiều ảnh: tất cả nằm lại trong hội thoại và bị đọc lại ở mỗi tin sau.',
+    li: [['vang', 'Ô nhập đang chứa đoạn dán quá dài'], ['vang', 'Quá nhiều tệp, ảnh đính kèm'], ['', 'Nút nhỏ góc phải: bấm để xem chi tiết']] },
+  3: { src: '/chrome/tuy-chon.html', h1: 'Tự chỉnh ngưỡng, <em>chạy trong máy</em>',
+    p: 'Tiện ích chỉ đếm chữ trên trang ngay trong trình duyệt. Không gửi nội dung chat đi đâu, không cần tài khoản.',
+    li: [['', 'Đổi ngưỡng cảnh báo hoặc tắt thông báo'], ['', 'Mỗi loại chỉ báo 1 lần mỗi hội thoại'], ['', 'Miễn phí, mã nguồn mở']] },
+};
+const so = new URLSearchParams(location.search).get('so') || '1';
+if (so === 'o') {
+  document.body.innerHTML = `<div class="o"><img src="/chrome/icon-128.png" alt=""><h2>Mắt Agent</h2>
+    <p>Nhắc khi chat với AI <b>quá dài</b>, dán quá nhiều. Claude · ChatGPT · Gemini</p></div>`;
+} else {
+  const a = ANH[so];
+  document.body.innerHTML = `<div class="anh"><div class="chu">
+    <div class="logo"><img src="/chrome/icon-128.png" alt="">Mắt Agent · tiện ích Chrome</div>
+    <h1>${a.h1}</h1><p>${a.p}</p><ul>${a.li.map(([m, t]) => `<li class="${m}">${t}</li>`).join('')}</ul></div>
+    <div class="cua"><div class="thanh"><i></i><i></i><i></i></div><iframe src="${a.src}"></iframe></div></div>`;
+}
+</script>
+</body>
+</html>
