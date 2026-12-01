@@ -1,5 +1,6 @@
 // Bài thử trạm HTTP (server.js): chạy trạm thật ở cổng tạm với HOME giả, gọi bằng http.
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -77,6 +78,22 @@ test('--help in đúng phiên bản trong package.json', () => {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'server.js'), '--help'], { env: ENV, encoding: 'utf8' });
   assert.equal(r.status, 0);
   assert.ok(r.stdout.includes('Mắt Agent ' + require('../package.json').version));
+});
+
+test('--help theo --lang / LANG (đúng ngôn ngữ)', () => {
+  const chay = (env, ...a) => spawnSync(process.execPath, [path.join(ROOT, 'server.js'), ...a, '--help'], { env: { ...ENV, ...env }, encoding: 'utf8' }).stdout;
+  assert.match(chay({ MAT_AGENT_LANG: '', LC_ALL: '', LC_MESSAGES: '', LANG: 'en_US.UTF-8' }), /watch what your agent/);
+  assert.match(chay({ MAT_AGENT_LANG: '', LC_ALL: '', LC_MESSAGES: '', LANG: 'vi_VN.UTF-8' }), /xem agent .* nghĩ gì/);
+  assert.match(chay({ MAT_AGENT_LANG: '', LC_ALL: '', LC_MESSAGES: '', LANG: 'en_US.UTF-8' }, '--lang', 'vi'), /xem agent .* nghĩ gì/);
+});
+
+test('/lang.js báo ngôn ngữ ép (giao diện web theo), /i18n.js được phục vụ', async () => {
+  const l = await get('/lang.js');
+  assert.equal(l.status, 200);
+  assert.equal(l.body.trim(), 'window.MAT_LANG = "vi";');
+  const i = await get('/i18n.js');
+  assert.equal(i.status, 200);
+  assert.ok(i.body.includes('MatI18n'));
 });
 
 test('thiếu hoặc sai mã truy cập → 401', async () => {

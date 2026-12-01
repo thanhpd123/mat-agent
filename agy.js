@@ -14,6 +14,7 @@ const path = require('path');
 const os = require('os');
 const { fileURLToPath } = require('url');
 const { dbg } = require('./nhat-ky');
+const { t: tr } = require('./i18n');
 let DatabaseSync = null;
 try { ({ DatabaseSync } = require('node:sqlite')); } catch {}   // Node < 22.5 không có: bỏ qua agy
 
@@ -82,7 +83,7 @@ function decodeStep(row) {
     const err = str(one(msg(one(top, 31)), 2));
     st.error = row.status === 7 || !!err;
     if (err) st.result = err;
-    else if (row.status === 6 && !st.result) { st.result = '(đã huỷ)'; st.error = true; }
+    else if (row.status === 6 && !st.result) { st.result = tr('agy.cancelled'); st.error = true; }
   } else if (row.step_type === 101) {
     st.reminder = str(one(msg(one(top, 114)), 3));
   }
@@ -137,7 +138,7 @@ function toEvents(st, { toolEvent, clip }) {
     if (st.text.trim()) out.push({ kind: 'text', text: clip(st.text, 8000) });
     for (const c of st.calls) out.push(toolEvent(asClaude(c)));
   } else if (st.type === 132) out.push({ kind: 'result', id: st.call.id, text: clip(st.result, 3000), error: st.error });
-  else if (st.type === 101 && st.reminder) out.push({ kind: 'sys', text: 'Nhắc hệ thống: ' + st.reminder.replace(/_/g, ' ') });
+  else if (st.type === 101 && st.reminder) out.push({ kind: 'sys', text: tr('agy.reminder') + st.reminder.replace(/_/g, ' ') });
   for (const e of out) e.ts = ts;
   return out;
 }

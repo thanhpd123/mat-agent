@@ -1,5 +1,6 @@
 // Bài thử cai-dat: cài bằng trình quản lý gói thì chạy thẳng file của gói (không chép sang ~/.local/bin, %LOCALAPPDATA%).
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { packaged } = require('../cai-dat');

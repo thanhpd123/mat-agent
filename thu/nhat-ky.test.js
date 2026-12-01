@@ -1,5 +1,6 @@
 // Bài thử đọc nhật ký Claude Code (nhat-ky.js). Mẫu: thu/mau/claude-phien.jsonl (tự viết tay, không phải nhật ký thật).
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
