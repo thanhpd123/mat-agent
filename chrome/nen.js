@@ -1,6 +1,7 @@
 // Mắt Agent cho chat web: service worker. Nhận tin từ do.js: đặt "?" trên biểu tượng tiện ích khi đọc trang lỗi, bắn thông báo
 // (mỗi loại 1 lần/hội thoại, nhớ trong chrome.storage.local 60 ngày), bấm thông báo thì về đúng tab.
 'use strict';
+importScripts('luat.js');   // MatLuat.linkBaoLoi
 const NGAY = 86400000;
 let hang = Promise.resolve();   // xếp hàng ghi storage để 2 cảnh báo cùng lúc không đè nhau
 
@@ -11,6 +12,9 @@ chrome.runtime.onMessage.addListener((m, sender) => {
     chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color: m.mau || '#777' }).catch(() => {});
   } else if (m.loai === 'bao' && tab) {
     hang = hang.then(() => bao(m, tab)).catch(() => {});
+  } else if (m.loai === 'baoLoi' && m.s) {
+    const url = MatLuat.linkBaoLoi(m.s, chrome.runtime.getManifest().version, navigator.userAgent.match(/(Chrome|Edg|Brave)\/[\d.]+/g)?.join(' ') || 'không rõ');
+    chrome.tabs.create({ url }).catch(() => {});
   } else if (m.loai === 'tuyChon') {
     chrome.runtime.openOptionsPage();
   }

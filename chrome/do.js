@@ -111,6 +111,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.l === 'tuy') gui({ loai: 'tuyChon' });
       if (b.dataset.l === 'an') { moBang = false; ve(); }
+      if (b.dataset.l === 'bao' && ketQua) { const k = ketQua; gui({ loai: 'baoLoi', s: { ten: site.ten, token: k.token, hoi: k.hoi, dap: k.dap, tep: k.tep, loiDoc: k.loiDoc, sel: k.sel } }); }
     });
     document.documentElement.appendChild(goc);
   }
@@ -140,7 +141,7 @@
       ${loi}${cb || (s.loiDoc ? '' : '<div class="ghi">Chưa có gì đáng lo.</div>')}
       <div class="ghi">Ước lượng từ chữ đang hiện trên trang (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số token thật; ảnh/tệp không tính. Trang chỉ tải 1 phần lịch sử thì số thấp hơn thực tế. Không gửi dữ liệu đi đâu.</div>
       <div class="ghi">Đọc bằng: ${esc(s.sel.hoi || '—')} · ${esc(s.sel.dap || '—')} · ${esc(s.sel.tep || '—')}</div>
-      <div class="dong"><button data-l="tuy">Ngưỡng / tắt</button><button data-l="an">Đóng</button></div>`;
+      <div class="dong"><button data-l="tuy">Ngưỡng / tắt</button><button data-l="bao" title="Mở Issue trên GitHub, chỉ kèm số đếm + selector, không kèm nội dung chat">Báo đọc sai</button><button data-l="an">Đóng</button></div>`;
   }
 
   let henGo = 0;

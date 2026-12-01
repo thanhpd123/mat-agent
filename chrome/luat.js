@@ -44,7 +44,26 @@
     return out;
   }
 
-  const api = { MAC_DINH, LUAT, uocToken, danhGia, k };
+  // Link mở Issue soạn sẵn khi trang đọc sai. CHỈ gồm tên trang, số đếm, selector, phiên bản:
+  // không có chữ trong chat, không có đường dẫn hội thoại.
+  const REPO = 'https://github.com/thanhpd123/mat-agent';
+  function linkBaoLoi(s, ban, trinhDuyet) {
+    const so = s.loiDoc ? 'không đọc được tin nào' : `≈${s.token} token · ${s.hoi} hỏi · ${s.dap} đáp · ${s.tep} tệp`;
+    const body = [
+      `**Trang:** ${s.ten}`,
+      `**Tiện ích đọc được:** ${so}`,
+      `**Selector đang dùng:** hỏi \`${s.sel.hoi || '—'}\` · đáp \`${s.sel.dap || '—'}\` · tệp \`${s.sel.tep || '—'}\``,
+      `**Phiên bản tiện ích:** ${ban}`,
+      `**Trình duyệt:** ${trinhDuyet}`,
+      '',
+      '**Thực tế trên trang là bao nhiêu / sai chỗ nào?** (đừng dán nội dung chat)',
+      '',
+    ].join('\n');
+    const q = new URLSearchParams({ title: `Đọc sai trang ${s.ten}`, labels: 'doc-sai-trang', body });
+    return `${REPO}/issues/new?${q}`;
+  }
+
+  const api = { MAC_DINH, LUAT, uocToken, danhGia, k, linkBaoLoi };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.MatLuat = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -129,3 +129,16 @@ test('chat web: luật cảnh báo', () => {
   const dan = luat.danhGia({ site: CLAUDE, token: 0, hoi: 0, tep: 0, dan: 5000 }, luat.MAC_DINH);
   assert.equal(dan[0].songTrenTrang, true, 'dán dài chỉ hiện trên trang, không thông báo');
 });
+
+test('chat web: link báo đọc sai chỉ có số đếm + selector, không có nội dung chat', () => {
+  const s = { ten: 'Claude', token: 1234, hoi: 3, dap: 3, tep: 0, loiDoc: false, sel: { hoi: '[data-testid="user-message"]', dap: '.x', tep: null }, chu: 'BÍ MẬT' };
+  const u = new URL(luat.linkBaoLoi(s, '0.1.0', 'Chrome/140'));
+  assert.equal(u.origin + u.pathname, 'https://github.com/thanhpd123/mat-agent/issues/new');
+  const body = u.searchParams.get('body');
+  assert.match(u.searchParams.get('title'), /Claude/);
+  assert.match(body, /3 hỏi/);
+  assert.match(body, /user-message/);
+  assert.match(body, /0\.1\.0/);
+  assert.doesNotMatch(body, /BÍ MẬT/);
+  assert.match(new URL(luat.linkBaoLoi({ ...s, loiDoc: true }, '0.1.0', 'x')).searchParams.get('body'), /không đọc được/);
+});
