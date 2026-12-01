@@ -99,7 +99,10 @@ function installWindows(cmd) {
   const value = winLaunch(cmd);
   const r = run('reg', ['add', RUN_KEY, '/v', 'MatAgent', '/t', 'REG_SZ', '/d', value, '/f']);
   if (r.status !== 0) { console.log('  Ghi khoá tự chạy lỗi: ' + (r.stderr || r.stdout || '').trim()); return false; }
-  spawn('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', value.replace(/^powershell\.exe -NoProfile -WindowStyle Hidden -Command /, '')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  // Bật ngay bằng Node, không qua PowerShell: PowerShell tách rời (detached, không có console)
+  // không bật được trạm trên CI Windows, còn chạy đúng lệnh đó có console thì lên (run 46396660114).
+  // Khoá Run vẫn dùng PowerShell vì lúc đăng nhập Windows tự cấp console rồi ẩn đi.
+  spawn(cmd.exe, [...cmd.args, '--nen'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
   console.log('  Đã bật chạy nền và tự bật khi đăng nhập Windows.');
   return true;
 }

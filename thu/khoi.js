@@ -77,7 +77,9 @@ async function diagnose(regOut) {
     console.log(`powershell → mã ${r.status}\n${r.stdout}${r.stderr}`);
     try { await waitInfo(4321, 10000); console.log('chạy lại lệnh khoá Run (không ẩn): trạm LÊN'); } catch (e) { console.log('chạy lại lệnh khoá Run: ' + e.message); }
   }
-  const p = spawn(CMD[0], [...CMD.slice(1), '--nen', '--port', '4329'], { env: ENV, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  // APPDATA riêng: khỏi ghi đè file pid của trạm 4321 (bước gỡ đọc pid đó để tắt).
+  const env = { ...ENV, APPDATA: path.join(HOME, 'chan-doan') };
+  const p = spawn(CMD[0], [...CMD.slice(1), '--nen', '--port', '4329'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
   p.on('exit', (c) => { out += `\n(trạm thoát mã ${c})`; });
   await sleep(5000); p.kill();
@@ -121,8 +123,19 @@ if (WIN) {
     assert.equal(q.status, 0, 'chưa có khoá Run MatAgent');
     assert.match(q.stdout, /--nen/);
     let info;
-    try { info = await waitInfo(4321); }   // trạm nền bật bằng đúng lệnh trong khoá Run
+    try { info = await waitInfo(4321); }   // trạm nền cai-dat bật ngay
     catch (e) { await diagnose(q.stdout); throw e; }
+    assert.equal(info.version, VERSION);
+  });
+  step('khoá Run bật trạm (giả lập đăng nhập Windows)', async () => {
+    const pid = Number(fs.readFileSync(path.join(CONF, 'pid'), 'utf8'));
+    process.kill(pid);
+    await waitDown(4321);
+    const value = /REG_SZ\s+(powershell\.exe .*)$/m.exec(regHas().stdout)?.[1]?.trim();
+    assert.ok(value, 'không đọc được lệnh trong khoá Run');
+    const r = spawnSync('cmd.exe', ['/d', '/c', value], { env: ENV, encoding: 'utf8', timeout: 30000, windowsHide: true });
+    assert.equal(r.status, 0, `lệnh khoá Run → mã ${r.status}\n${r.stdout}${r.stderr}`);
+    const info = await waitInfo(4321);
     assert.equal(info.version, VERSION);
   });
   step('go-cai-dat (Windows)', async () => {
