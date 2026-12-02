@@ -13,21 +13,25 @@
   const M = L.M;
 
   // kichHoat '' = theo trang (sites.js), không có thì "/"
-  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', rieng: [] };
-  let gy = { ...MAC_DINH }, ds = G.dsLenh(), nguong = { ...L.MAC_DINH }, s = null;
+  // Bật/tắt ở storage.sync 'goiY'; lệnh riêng ở storage.local 'lenhRieng' (có thể dài, sync chỉ cho 8 KB/mục).
+  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '' };
+  let gy = { ...MAC_DINH }, rieng = [], ds = G.dsLenh(), nguong = { ...L.MAC_DINH }, s = null;
   const chromeOk = () => { try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch { return false; } };
-  const apDung = (v) => { gy = { ...MAC_DINH, ...(v || {}) }; ds = G.dsLenh(gy.rieng); };
+  const apDung = (v) => { gy = { ...MAC_DINH, ...(v || {}) }; };
+  const datRieng = (v) => { rieng = Array.isArray(v) ? v : []; ds = G.dsLenh(rieng); };
   try {
     chrome.storage.sync.get(['goiY', 'nguong']).then((r) => { apDung(r.goiY); nguong = { ...L.MAC_DINH, ...(r.nguong || {}) }; ve(); }).catch(() => {});
+    chrome.storage.local.get('lenhRieng').then((r) => datRieng(r.lenhRieng)).catch(() => {});
     chrome.storage.onChanged.addListener((ch, area) => {
-      if (area !== 'sync') return;
+      if (area === 'local' && ch.lenhRieng) datRieng(ch.lenhRieng.newValue);
+      if (area !== 'sync' && !(area === 'local' && ch.lenhRieng)) return;
       if (ch.goiY) apDung(ch.goiY.newValue);
       if (ch.nguong) nguong = { ...L.MAC_DINH, ...(ch.nguong.newValue || {}) };
       xetMenu(); ve();
     });
   } catch {}
   const kichHoat = () => gy.kichHoat || site.kichHoat || '/';
-  const uiNg = () => { try { return /^vi/i.test(chrome.i18n.getUILanguage()) ? 'vi' : 'en'; } catch { return 'vi'; } };
+  const uiNg = () => M('uiLang') === 'en' ? 'en' : 'vi';   // cùng ngôn ngữ với chữ giao diện (_locales đang dùng)
   const norm = (t) => String(t || '').replace(/[\s\u200b]+/g, ' ').trim();
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
