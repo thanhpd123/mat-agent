@@ -249,5 +249,30 @@
   },
   "optForgotten": {
     "message": "Forgotten; warnings will be shown again."
+  },
+  "hintLog": {
+    "message": "Pasting $P1$ lines (~$P2$ tokens). Paste only the error line plus ~20 lines around it: sharper answers, less usage.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "hintVague": {
+    "message": "A bit vague. Say what you are doing, what you expect, and what actually happens (paste the exact error)."
+  },
+  "hintManyQ": {
+    "message": "Several questions in one message. Number them (or ask one at a time) so none gets skipped."
+  },
+  "hintNewTopic": {
+    "message": "This chat is already long (~$P1$ tokens) and you are switching topic: a new chat will be faster and more accurate.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

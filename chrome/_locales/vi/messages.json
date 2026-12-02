@@ -249,5 +249,30 @@
   },
   "optForgotten": {
     "message": "Đã quên, cảnh báo sẽ báo lại."
+  },
+  "hintLog": {
+    "message": "Đang dán $P1$ dòng (~$P2$ token). Chỉ dán dòng lỗi + khoảng 20 dòng quanh nó: AI trả lời trúng hơn, tốn ít lượt dùng hơn.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "hintVague": {
+    "message": "Câu hơi cụt. Nói rõ: đang làm gì, muốn ra kết quả gì, thực tế thấy gì (dán nguyên văn lỗi)."
+  },
+  "hintManyQ": {
+    "message": "Nhiều câu hỏi trong 1 tin. Đánh số từng câu (hoặc hỏi lần lượt) để AI không bỏ sót."
+  },
+  "hintNewTopic": {
+    "message": "Chat đã dài (~$P1$ token) mà sang chuyện khác: mở chat mới sẽ nhanh và chính xác hơn.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }
