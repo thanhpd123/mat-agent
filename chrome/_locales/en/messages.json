@@ -284,6 +284,9 @@
   "hintHide": {
     "message": "Hide this tip in this chat"
   },
+  "chipTab": {
+    "message": "Press Tab in the empty input box to fill this in"
+  },
   "chipHide": {
     "message": "Hide suggestions"
   },

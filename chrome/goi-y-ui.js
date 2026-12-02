@@ -106,7 +106,8 @@
     ve();
   }
   window.addEventListener('keydown', (e) => {
-    if (!menu || e.isComposing || e.keyCode === 229) return;   // đang gõ dấu (bộ gõ tiếng Việt): để yên
+    if (e.isComposing || e.keyCode === 229) return;   // đang gõ dấu (bộ gõ tiếng Việt): để yên
+    if (!menu) return tabChip(e);
     const el = timO(); if (!el || !(e.target === el || el.contains(e.target))) return;
     if (e.key === 'Escape') { anMenuCho = chuO(el); menu = null; }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -139,6 +140,17 @@
     chips = G.goiYTiep({ chu, code: dap.querySelectorAll(KHOI_CODE).length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
       { token: s ? s.token : 0, cfg: nguong, ngonNgu: G.doanNgonNgu(hoiCuoi, ngMacDinh()), sauTomTat });
     chipKhoa = khoa; traCuoi = chu;
+  }
+  // Tab trong ô nhập trống khi đang hiện chip: điền chip đánh dấu Tab (chip điền chữ đầu tiên; không dùng Tab để mở tab mới).
+  // Shift/Ctrl/Alt+Tab và Tab lúc không có chip: để trang xử lý như thường.
+  let chipHien = false;
+  const chipTab = () => chips.findIndex((c) => c.hanhDong !== 'moChatMoi');
+  function tabChip(e) {
+    if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !chipHien) return;
+    const el = timO(); if (!el || !(e.target === el || el.contains(e.target)) || norm(chuO(el))) return;
+    const i = chipTab(); if (i < 0) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    bamChip(chips[i]);
   }
   function bamChip(c) {
     const el = timO(); if (!el) return;
@@ -194,6 +206,8 @@
       button{all:unset;cursor:pointer;box-sizing:border-box}
       .chip{background:#1f1f1f;color:#e8e8e8;border:1px solid #555;border-radius:999px;padding:4px 12px;box-shadow:0 1px 4px #0004}
       .chip:hover{border-color:#9cf;color:#fff}
+      .chip[data-phim]{border-color:#6a8db0}
+      .chip[data-phim]::after{content:attr(data-phim);margin-left:8px;padding:0 5px;border:1px solid #666;border-radius:4px;font-size:10px;color:#aaa}
       .x{color:#888;padding:2px 6px;font-size:12px}
       .x:hover{color:#fff}
     </style><div class="hop"></div>`;
@@ -215,6 +229,7 @@
   function an() { if (goc) datCss(AN); }
   const dangHien = () => !!goc && cssTruoc !== AN && goc.isConnected;
   function ve() {
+    chipHien = false;
     if (!chromeOk()) return an();
     const el = timO();
     if (!el) return an();
@@ -243,7 +258,9 @@
     } else if (nhac) {
       html = `<div class="nhac"><span>💡 ${esc(nhac.chu)}</span><button class="x" data-an="${esc(nhac.loai)}" title="${esc(M('hintHide'))}">✕</button></div>`;
     } else {
-      html = `<div class="chips">${chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c.nhan)}</button>`).join('')
+      const iTab = chipTab();
+      chipHien = true;
+      html = `<div class="chips">${chips.map((c, i) => `<button class="chip" data-c="${i}"${i === iTab ? ` data-phim="Tab" title="${esc(M('chipTab'))}"` : ''}>${esc(c.nhan)}</button>`).join('')
         }<button class="x" data-tat="1" title="${esc(M('chipHide'))}">✕</button></div>`;
     }
     if (html !== htmlTruoc) hop.innerHTML = htmlTruoc = html;

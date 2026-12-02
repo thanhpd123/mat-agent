@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Thử gợi ý - Gemini</title>
 <!-- Trang giả kiểu Gemini có ô nhập contenteditable. Kịch bản: menu "/" (Enter điền, không gửi), Enter thường vẫn gửi, Esc đóng menu,
-     nhắc khi gõ, chip gợi ý sau câu trả lời có code, chip "Mở chat mới với bản tóm tắt" sau /tomtat. Kết quả ghi vào window.__kq. -->
+     nhắc khi gõ, chip gợi ý sau câu trả lời có code (Tab trong ô trống điền chip đầu), chip "Mở chat mới với bản tóm tắt" sau /tomtat. Kết quả ghi vào window.__kq. -->
 <script src="/thu/gia.js"></script>
 <main></main>
 <input-area-v2 style="display:block;margin-top:400px;width:600px"><rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></rich-textarea></input-area-v2>
@@ -35,7 +35,7 @@
   setTimeout(() => { go('sửa đi'); }, 3400);
   setTimeout(() => { ghi('nhacMoHo'); go(''); }, 3700);
   setTimeout(() => { themTinGia('Viết hàm cộng hai số giúp mình', '<p>Đây là hàm:</p><pre><code>const cong = (a, b) => a + b;</code></pre>'); }, 4000);
-  setTimeout(() => { ghi('chipCode'); const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }, 9500);
+  setTimeout(() => { ghi('chipCode'); window.__kq.buoc.chipCode.tab = lop() && lop().querySelector('.chip[data-phim="Tab"]') ? lop().querySelector('.chip[data-phim="Tab"]').textContent : null; o.focus(); phim('Tab'); }, 9500);
   setTimeout(() => { ghi('sauChip'); go(''); }, 9800);
   setTimeout(() => { themTinGia('Tóm tắt cuộc trò chuyện này để mình mở chat mới và làm tiếp. Gồm: mục tiêu; những gì đã chốt', '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul>'); }, 10000);
   setTimeout(() => { ghi('chipTomTat'); const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }, 15500);

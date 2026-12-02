@@ -74,7 +74,7 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 - **Gợi ý khi chat** (từ 0.3.0, chỉ điền vào ô nhập, không bao giờ tự gửi):
   - Gõ `/` trong ô chat (trên Claude gõ `//`, vì Claude đã có menu `/` riêng) → menu câu lệnh mẫu: `/tomtat`, `/ngangon`, `/tungbuoc`, `/phanbien`, `/test`, `/giaithich`, `/dich` (gõ tên tiếng Anh cũng được). ↑↓ chọn, Enter điền, Esc đóng. Thêm lệnh riêng ở Tuỳ chọn.
   - Đang gõ thì nhắc: dán log quá dài, câu quá cụt ("sửa đi"), nhiều câu hỏi trong 1 tin, chat đã dài mà sang chuyện khác.
-  - AI trả lời xong → 2–3 chip gợi ý câu hỏi tiếp theo nội dung (có code: "Viết test"; có các bước: "Làm bước 1 trước"…). Theo luật, không dùng AI.
+  - AI trả lời xong → 2–3 chip gợi ý câu hỏi tiếp theo nội dung (có code: "Viết test"; có các bước: "Làm bước 1 trước"…). Bấm chip hoặc nhấn **Tab** trong ô nhập trống để điền. Theo luật, không dùng AI.
   - Sau `/tomtat`: nút **Mở chat mới với bản tóm tắt** mở chat mới và dán sẵn bản tóm tắt.
 - Ngưỡng / tắt: bấm biểu tượng tiện ích.
 - Chỉ đọc chữ đang hiện trên trang, **trong máy**, không gửi đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số thật.

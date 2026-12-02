@@ -64,7 +64,7 @@ Folder [`chrome/`](chrome/): warnings while you chat on **claude.ai, chatgpt.com
 - **Chat suggestions** (since 0.3.0; they only fill the input box, never send):
   - Type `/` in the chat box (`//` on Claude, which has its own `/` menu) → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
   - While typing: tips for an over-long log paste, a too-vague prompt ("fix it"), several questions in one message, a topic switch in an already long chat.
-  - When the AI finishes → 2–3 follow-up chips based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Rule-based, no AI.
+  - When the AI finishes → 2–3 follow-up chips based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Click a chip or press **Tab** in the empty input box to fill it in. Rule-based, no AI.
   - After `/summary`: **Open new chat with this summary** opens a new chat with the summary pasted in.
 - Thresholds / off: click the extension icon.
 - It only reads the text visible on the page, **on your computer**, and sends nothing anywhere. Token counts are estimates (≈ 4 characters/token, accented text counts double), not real numbers.

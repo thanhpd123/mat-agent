@@ -69,7 +69,7 @@ test('tiện ích có bản tiếng Anh: nút và thông báo ra chữ Anh', { s
   assert.match(bao.chu, /^35 prompts in one chat\./);
 });
 
-test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc đóng, nhắc khi gõ, chip sau câu trả lời, mở chat mới sau /tomtat', { skip, timeout: 90000 }, async () => {
+test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc đóng, nhắc khi gõ, chip sau câu trả lời (Tab điền chip), mở chat mới sau /tomtat', { skip, timeout: 90000 }, async () => {
   const { kq } = await moTrang('goi-y');
   const b = kq.buoc;
   assert.deepEqual(b.menuTom.menu, ['/tomtat'], JSON.stringify(b.menuTom));
@@ -81,7 +81,8 @@ test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc 
   assert.deepEqual(b.sauEsc.menu, []);
   assert.match(b.nhacMoHo.nhac || '', /Câu hơi cụt/);
   assert.deepEqual(b.chipCode.chips, ['Viết test', 'Giải thích từng phần'], JSON.stringify(b.chipCode));
-  assert.match(b.sauChip.o, /^Viết test cho đoạn code trên/);
+  assert.equal(b.chipCode.tab, 'Viết test', 'chip đầu có dấu Tab');
+  assert.match(b.sauChip.o, /^Viết test cho đoạn code trên/, 'Tab trong ô trống: điền chip đầu');
   assert.deepEqual(b.chipTomTat.chips, ['Mở chat mới với bản tóm tắt'], JSON.stringify(b.chipTomTat));
   assert.equal(kq.moTab, 'https://gemini.google.com/app');
 });
