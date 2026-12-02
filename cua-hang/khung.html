@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ảnh cửa hàng</title>
-<!-- Khung ảnh Chrome Web Store 1280×800 (?so=1|2|3) và ô quảng cáo 440×280 (?so=o). Màu theo trang giới thiệu docs/index.html. -->
+<!-- Khung ảnh Chrome Web Store 1280×800 (?so=1..6) và ô quảng cáo 440×280 (?so=o). Màu theo trang giới thiệu docs/index.html. -->
 <style>
   :root { --bg:#f5f3ee; --fg:#1f1d1a; --mute:#6b665d; --line:#dcd7cc; --acc:#1f7a3f; --blue:#0b6e8a; --do:#c0392b; --vang:#c98a00;
     --sans: "Noto Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
@@ -45,17 +45,51 @@ const ANH = {
   3: { src: '/chrome/tuy-chon.html', h1: 'Tự chỉnh ngưỡng, <em>chạy trong máy</em>',
     p: 'Tiện ích chỉ đếm chữ trên trang ngay trong trình duyệt. Không gửi nội dung chat đi đâu, không cần tài khoản.',
     li: [['', 'Đổi ngưỡng cảnh báo hoặc tắt thông báo'], ['', 'Mỗi loại chỉ báo 1 lần mỗi hội thoại'], ['', 'Miễn phí, mã nguồn mở']] },
+  4: { src: 'chat.html?kieu=4', h1: 'Gõ / mở <em>lệnh mẫu</em>',
+    p: 'Tóm tắt để sang chat mới, trả lời ngắn gọn, phản biện, viết test… Chọn là điền sẵn vào ô nhập, không tự gửi.',
+    li: [['', '7 lệnh có sẵn, thêm lệnh riêng ở Tuỳ chọn'], ['', '↑↓ chọn, Enter điền vào ô, Esc đóng'], ['', 'Chỉ điền vào ô, không gửi dữ liệu đi']] },
+  5: { src: 'chat.html?kieu=5', h1: 'Nhắc cách hỏi <em>ngay khi gõ</em>',
+    p: 'Hỏi quá cụt, dán hàng trăm dòng log, dồn nhiều câu hỏi hay đổi chủ đề ở chat dài: nhắc nhẹ ngay trên ô nhập.',
+    li: [['vang', 'Gợi ý bổ sung ngữ cảnh khi câu quá ngắn'], ['vang', 'Nhắc mở chat mới khi đổi chủ đề ở chat dài'], ['', 'Bấm ✕ để ẩn, mỗi loại 1 lần mỗi hội thoại']] },
+  6: { src: 'chat.html?kieu=6', h1: 'Gợi ý <em>câu hỏi tiếp</em>',
+    p: 'Khi AI trả lời xong, hiện 2–3 nút gợi ý bám theo câu trả lời. Tính bằng luật ngay trong máy, không dùng AI.',
+    li: [['', 'Có code: "Viết test", "Giải thích từng phần"'], ['', 'Có các bước: "Làm bước 1 trước", "Bước nào rủi ro nhất?"'], ['', 'Sau /tomtat: mở chat mới và dán sẵn bản tóm tắt']] },
+};
+// Bản tiếng Anh (?lang=en): cho Store khi người xem dùng tiếng Anh (default_locale = en).
+const ANH_EN = {
+  1: { h1: 'Know when to <em>start a new chat</em>',
+    p: 'With every new message, the AI rereads the whole conversation. The longer it gets, the more usage it burns and the more it mixes up early details.',
+    li: [['do', 'Warns when a chat gets too long, with what to do next'], ['vang', 'Counts how many questions are in one chat'], ['', 'Works on Claude, ChatGPT, Gemini']] },
+  2: { h1: 'A nudge <em>before you send</em>',
+    p: 'Pasting a whole log file or many images: all of it stays in the chat and gets reread with every later message.',
+    li: [['vang', 'The input box holds a very long paste'], ['vang', 'Too many attached files and images'], ['', 'Small button in the corner: click for details']] },
+  3: { h1: 'Your thresholds, <em>runs locally</em>',
+    p: 'The extension only counts text on the page, inside your browser. Nothing from your chats is sent anywhere, no account needed.',
+    li: [['', 'Turn each feature on or off, change thresholds'], ['', 'Add your own slash commands'], ['', 'Free and open source']] },
+  4: { h1: 'Type / for <em>prompt commands</em>',
+    p: 'Summarize to continue in a new chat, answer briefly, critique, write tests… Picking one fills the input box, it never sends.',
+    li: [['', '7 built-in commands, add your own in Options'], ['', '↑↓ to pick, Enter to fill, Esc to close (// on Claude)'], ['', 'Only fills the box, sends no data anywhere']] },
+  5: { h1: 'Better prompts <em>as you type</em>',
+    p: 'Too vague, hundreds of pasted log lines, many questions at once, or a new topic in a long chat: a gentle hint right above the input.',
+    li: [['vang', 'Asks for context when a prompt is too short'], ['vang', 'Suggests a new chat when you switch topics'], ['', 'Click ✕ to hide, once per type per chat']] },
+  6: { h1: 'Suggested <em>follow-up questions</em>',
+    p: 'When the AI finishes, 2–3 buttons suggest what to ask next, based on the answer. Computed by rules on your device, no AI involved.',
+    li: [['', 'Code: "Write tests", "Explain each part"'], ['', 'Steps: "Do step 1 first", "Which step is riskiest?"'], ['', 'After /summary: open a new chat with the summary']] },
 };
 const so = new URLSearchParams(location.search).get('so') || '1';
+const EN = new URLSearchParams(location.search).get('lang') === 'en';
+if (EN) document.documentElement.lang = 'en';
 if (so === 'o') {
   document.body.innerHTML = `<div class="o"><img src="/chrome/icon-128.png" alt=""><h2>Mắt Agent</h2>
-    <p>Nhắc khi chat với AI <b>quá dài</b>, dán quá nhiều. Claude · ChatGPT · Gemini</p></div>`;
+    <p>${EN ? '<b>Slash commands</b>, follow-up ideas and <b>long-chat alerts</b>. Claude · ChatGPT · Gemini'
+      : '<b>Lệnh /</b>, gợi ý câu hỏi tiếp, nhắc khi chat <b>quá dài</b>. Claude · ChatGPT · Gemini'}</p></div>`;
 } else {
-  const a = ANH[so];
+  const a = EN ? { ...ANH[so], ...ANH_EN[so] } : ANH[so];
+  const src = a.src + (a.src.includes('?') ? '&' : '?') + `lang=${EN ? 'en' : 'vi'}`;
   document.body.innerHTML = `<div class="anh"><div class="chu">
-    <div class="logo"><img src="/chrome/icon-128.png" alt="">Mắt Agent · tiện ích Chrome</div>
+    <div class="logo"><img src="/chrome/icon-128.png" alt="">${EN ? 'Mắt Agent · Chrome extension' : 'Mắt Agent · tiện ích Chrome'}</div>
     <h1>${a.h1}</h1><p>${a.p}</p><ul>${a.li.map(([m, t]) => `<li class="${m}">${t}</li>`).join('')}</ul></div>
-    <div class="cua"><div class="thanh"><i></i><i></i><i></i></div><iframe src="${a.src}"></iframe></div></div>`;
+    <div class="cua"><div class="thanh"><i></i><i></i><i></i></div><iframe src="${src}"></iframe></div></div>`;
 }
 </script>
 </body>
