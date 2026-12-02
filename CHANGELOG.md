@@ -12,6 +12,7 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 - Luật cảnh báo `xoaLieu`: phát hiện lệnh Bash `rm -rf`, `curl`/`wget … | sh`/`| bash`, hoặc `diff … | head` ngay trước lệnh xoá (`rm`/`trash`) trong cùng phiên.
 - Tuỳ chọn `khongGoiYHaModel: true` trong `canh-bao.json` để luật `tongToken` bỏ gợi ý hạ model / `/effort` (mặc định `false`, giữ như cũ).
 ### Đổi
+- Tài liệu `docs/dung-ai-dung-cach.md`: bổ sung 3 dòng vào bảng nguồn lời khuyên cho `docLai`/`docTo`, `xoaLieu` và `khongGoiYHaModel`.
 - Tiện ích Chrome: tên và mô tả theo ngôn ngữ trình duyệt (`default_locale` = en); chuỗi trên trang chat, bảng chi tiết, trang tuỳ chọn, Issue "Báo đọc sai" đều có tiếng Anh.
 - Tiện ích Chrome 0.2.1: rút gọn mô tả còn 128 ký tự (Chrome Web Store nhận tối đa 132). Thêm ảnh + mô tả cho cửa hàng (`cua-hang/`).
 ### Sửa

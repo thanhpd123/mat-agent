@@ -109,3 +109,6 @@ Mỗi lượt, model đọc lại toàn bộ hội thoại. Context càng dài t
 | `anh` | > 8 ảnh | Ảnh nằm lại trong context: xong phần giao diện thì `/compact` hoặc `/clear` | CC-best; số đo nội bộ |
 | `subagent` | ≥ 8 (trước là 5) | **Đổi ý**: sub-agent được khuyên dùng để giữ context chính gọn, chỉ báo khi quá nhiều. Gợi ý `model: haiku`, xin tóm tắt ngắn, xem `/usage` | CC-sub, CC-costs, CC-best |
 | `ketQuaLon` | 1 kết quả > 100k ký tự | Lọc trước (grep, tail, hook) hoặc giao sub-agent đọc rồi tóm tắt | CC-costs |
+| `docLai` / `docTo` | cùng 1 file & đoạn ≥ 3 lần / nguyên file > 30k ký tự | Dùng Grep tìm trước, chỉ đọc đoạn cần (`offset`/`limit`) | CC-costs (lọc trước, tránh đọc thừa); kinh nghiệm dùng thực tế |
+| `xoaLieu` | bật (`true`) | Dùng Thùng rác (`gio trash`/`trash`) thay `rm -rf`; tải script về đọc trước khi chạy thay `curl`/`wget \| sh`; xem đủ `diff` (không cắt bằng `head`) trước khi xoá | CC-best (checkpoint không khôi phục lệnh Bash); kinh nghiệm dùng thực tế |
+| `khongGoiYHaModel` | tắt (`false`, tuỳ chọn của `tongToken`) | Đặt `true` trong `canh-bao.json` để `tongToken` chỉ nhắc `/usage` và tách phiên, bỏ gợi ý hạ model / `/effort` | kinh nghiệm dùng thực tế (tắt phần gợi ý hạ model từ CC-costs khi muốn giữ chất lượng) |
