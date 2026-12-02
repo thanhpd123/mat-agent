@@ -1,7 +1,9 @@
 // Mắt Agent cho chat web: gợi ý như khi chat trong CLI. Logic thuần (không đụng DOM) để thử được bằng Node.
 //  - Lệnh "/" : gõ /tên → menu câu lệnh mẫu, chọn là ĐIỀN vào ô nhập (không gửi).
 //  - Nhắc khi gõ: dán log dài, câu mơ hồ, nhiều câu hỏi trong 1 tin, đổi chủ đề khi chat đã dài.
-//  - Chip gợi ý câu hỏi tiếp: đọc cấu trúc câu trả lời cuối (có code, có các bước, có bảng, dài…). Không dùng AI.
+//  - Chip gợi ý câu hỏi tiếp: ưu tiên dòng "» câu 1 | câu 2 | câu 3" do chính AI của trang viết cuối câu trả lời
+//    (người dùng dán CAU_DAN vào cài đặt của trang, AI hiểu cả hội thoại nên gợi ý sát). Không có dòng đó thì
+//    đọc cấu trúc câu trả lời cuối (có code, có các bước, có bảng, dài…) theo luật.
 // Câu lệnh mẫu theo NGÔN NGỮ CỦA HỘI THOẠI (đoanNgonNgu), chữ giao diện theo chrome.i18n (MatLuat.M).
 (function (g) {
   'use strict';
@@ -122,11 +124,19 @@
       moChat: ['Open new chat with this summary'],
     },
   };
+  // tra.ai = các câu AI tự gợi ý (dòng "»"): có thì dùng, thêm chip "Tóm tắt & mở chat mới" nếu hội thoại đã dài.
+  const rut = (t, n = 60) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
   function goiYTiep(tra, ctx) {
     const ng = (ctx && ctx.ngonNgu) === 'en' ? 'en' : 'vi', B = CHIP[ng], c = (ctx && ctx.cfg) || L.MAC_DINH;
     const chip = (k, extra) => ({ loai: k, nhan: B[k][0], chu: B[k][1], ...extra });
-    if (!tra || !String(tra.chu || '').trim()) return [];
-    if (ctx && ctx.sauTomTat) return [chip('moChat', { hanhDong: 'moChatMoi' })];
+    if (!tra) return [];
+    if (ctx && ctx.sauTomTat && String(tra.chu || '').trim()) return [chip('moChat', { hanhDong: 'moChatMoi' })];
+    if (Array.isArray(tra.ai) && tra.ai.length) {
+      const out = tra.ai.slice(0, 3).map((t) => ({ loai: 'ai', nhan: rut(t), chu: t }));
+      if (ctx && ctx.token > c.daiVang) out.push(chip('tomTat', { hanhDong: 'tomTat' }));
+      return out;
+    }
+    if (!String(tra.chu || '').trim()) return [];
     const chu = String(tra.chu).trim();
     // AI đang hỏi lại người dùng → để người dùng trả lời, không chen gợi ý.
     if (/[?？]\s*$/.test(chu.slice(-160).replace(/[)\]*_`\s]+$/, ''))) return [];
@@ -145,7 +155,46 @@
     return (String(chu || '').match(/^\s*(?:\d{1,2}[.)]|(?:bước|step)\s+\d{1,2}\s*[:.)-])\s+\S/gimu) || []).length;
   }
 
-  const api = { LENH, dsLenh, noiDung, khopLenh, doanNgonNgu, nhacKhiGo, goiYTiep, demBuoc, TEN_HOP_LE };
+  // ---- Gợi ý thông minh: dòng "»" do AI của trang viết ----
+  // Câu dặn người dùng dán 1 lần vào cài đặt của trang (Claude: Settings → Profile; ChatGPT: Personalization; Gemini: Saved info).
+  // Viết "như chính tôi gõ" để mỗi câu điền vào là gửi được ngay, không phải sửa ngôi.
+  const CAU_DAN = {
+    vi: 'Cuối mỗi câu trả lời, cách 1 dòng trống, thêm đúng 1 dòng bắt đầu bằng » gồm 3 tin nhắn ngắn tôi có thể gửi tiếp cho bạn (viết như chính tôi gõ, sát với việc đang làm, câu đầu là bước nên làm nhất), ngăn nhau bằng " | ", cùng ngôn ngữ tôi đang dùng. Không đặt dòng đó trong khối code, không giải thích nó.',
+    en: 'At the end of every reply, after a blank line, add exactly one line starting with » containing 3 short messages I might send you next (written as I would type them, specific to what we are doing, the most useful next step first), separated by " | ", in the language I am using. Never put that line in a code block and never explain it.',
+  };
+  // "»" có thể bị bọc trong in đậm / nghiêng / trích dẫn / gạch đầu dòng.
+  const DAU_DONG = /^[\s>*_~#•-]*»\s*/;
+  const laDongGoiY = (dong) => DAU_DONG.test(String(dong || ''));
+  // 1 dòng "» a | b | c" → ['a', 'b', 'c']: bỏ ngoặc kép, đánh số, in đậm; câu rỗng/trùng/quá dài (> 200 ký tự) thì bỏ; tối đa 3.
+  function tachCau(dong) {
+    const out = [];
+    for (let c of String(dong || '').replace(DAU_DONG, '').split(/\s*[|｜]\s*/)) {
+      c = c.replace(/\*\*|__|`/g, '').replace(/^[\s*_"“”'‘’]+|[\s*_"“”'‘’]+$/g, '').replace(/^\d{1,2}[.)]\s+/, '').trim();
+      if (c.length < 2 || c.length > 200 || out.includes(c)) continue;
+      out.push(c);
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+  // chu = chữ câu trả lời. Dòng "»" phải là 1 trong 2 dòng có chữ cuối cùng và nằm ngoài khối ``` .
+  // Trả về { cau, conLai } (conLai = câu trả lời đã bỏ dòng đó) hoặc null.
+  function tachDongGoiY(chu) {
+    const dong = String(chu || '').split('\n'), coChu = [];
+    let trongCode = false;
+    dong.forEach((d, i) => {
+      if (/^\s*```/.test(d)) { trongCode = !trongCode; coChu.push(-1); return; }
+      if (d.trim()) coChu.push(trongCode ? -1 : i);
+    });
+    for (const i of coChu.slice(-2).reverse()) {
+      if (i < 0 || !laDongGoiY(dong[i])) continue;
+      const cau = tachCau(dong[i]);
+      if (!cau.length) return null;
+      return { cau, conLai: dong.filter((_, j) => j !== i).join('\n').trim() };
+    }
+    return null;
+  }
+
+  const api = { LENH, dsLenh, noiDung, khopLenh, doanNgonNgu, nhacKhiGo, goiYTiep, demBuoc, TEN_HOP_LE, CAU_DAN, laDongGoiY, tachCau, tachDongGoiY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.MatGoiY = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

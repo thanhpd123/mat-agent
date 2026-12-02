@@ -29,7 +29,8 @@ document.getElementById('xoa').onclick = async () => { await chrome.storage.loca
 
 // ---- Gợi ý khi chat: bật/tắt (storage.sync 'goiY') + lệnh riêng (storage.local 'lenhRieng') ----
 const G = globalThis.MatGoiY, g = document.getElementById('g'), tt2 = document.getElementById('tt2'), hopRieng = document.getElementById('rieng');
-const GY_MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '' };
+const GY_MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true };
+const CONG_TAC = ['lenh', 'nhac', 'chip', 'thongMinh', 'anDong'];
 const ngUi = M('uiLang') === 'en' ? 'en' : 'vi';
 const baoG = (t, loi) => { tt2.style.color = loi ? '#e77' : ''; tt2.textContent = t; setTimeout(() => { tt2.textContent = ''; }, loi ? 5000 : 2000); };
 for (const l of G.LENH) {
@@ -52,7 +53,7 @@ function themDong(l = {}) {
 document.getElementById('them').onclick = () => { if (hopRieng.children.length < 30) themDong(); };
 chrome.storage.sync.get('goiY').then((r) => {
   const c = { ...GY_MAC_DINH, ...(r.goiY || {}) };
-  for (const k of ['lenh', 'nhac', 'chip']) g.elements[k].checked = !!c[k];
+  for (const k of CONG_TAC) g.elements[k].checked = !!c[k];
   g.elements.kichHoat.value = c.kichHoat;
 });
 chrome.storage.local.get('lenhRieng').then((r) => { for (const l of r.lenhRieng || []) themDong(l); });
@@ -67,8 +68,34 @@ g.addEventListener('submit', async (e) => {
     ds.push(l);
   }
   const c = { kichHoat: ['', '/', '//'].includes(g.elements.kichHoat.value) ? g.elements.kichHoat.value : '' };
-  for (const k of ['lenh', 'nhac', 'chip']) c[k] = g.elements[k].checked;
+  for (const k of CONG_TAC) c[k] = g.elements[k].checked;
   await chrome.storage.sync.set({ goiY: c });
   await chrome.storage.local.set({ lenhRieng: ds.slice(0, 30) });
   baoG(M('optSaved'));
 });
+
+// ---- Gợi ý thông minh: câu dặn để dán vào cài đặt của trang + trang nào đã thấy dòng "»" (storage.local 'thayGoiY', do goi-y-ui.js ghi) ----
+const cauDan = document.getElementById('cauDan'), tt3 = document.getElementById('tt3');
+cauDan.value = G.CAU_DAN[ngUi];
+document.getElementById('chepDan').onclick = async () => {
+  try { await navigator.clipboard.writeText(cauDan.value); } catch { cauDan.select(); document.execCommand('copy'); }
+  tt3.textContent = M('optSmartCopied'); setTimeout(() => { tt3.textContent = ''; }, 2000);
+};
+const NOI_DAN = [
+  { ten: 'Claude', url: 'https://claude.ai/settings/profile', cho: 'optWhereClaude' },
+  { ten: 'ChatGPT', url: 'https://chatgpt.com/#settings/Personalization', cho: 'optWhereChatGPT' },
+  { ten: 'Gemini', url: 'https://gemini.google.com/saved-info', cho: 'optWhereGemini' },
+];
+function veNoiDan(thay = {}) {
+  const ul = document.getElementById('noiDan'); ul.textContent = '';
+  for (const n of NOI_DAN) {
+    const li = document.createElement('li'), a = Object.assign(document.createElement('a'), { href: n.url, target: '_blank', rel: 'noopener', textContent: n.ten });
+    const tt = document.createElement('span');
+    tt.className = thay[n.ten] ? 'co' : '';
+    tt.textContent = thay[n.ten] ? '✓ ' + M('optSmartSeen', new Date(thay[n.ten]).toLocaleString()) : M('optSmartNotSeen');
+    li.append(a, ': ' + M(n.cho) + ' · ', tt);
+    ul.append(li);
+  }
+}
+chrome.storage.local.get('thayGoiY').then((r) => veNoiDan(r.thayGoiY || {}));
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.thayGoiY) veNoiDan(ch.thayGoiY.newValue || {}); });

@@ -5,6 +5,8 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 
 ## [Chưa phát hành]
 ### Thêm
+- Tiện ích Chrome (sẽ là 0.4.0, nhánh `goi-y-thong-minh`) — **gợi ý thông minh**: người dùng dán 1 câu dặn (trang Tuỳ chọn có nút chép + đường dẫn tới cài đặt Claude/ChatGPT/Gemini) để AI của trang viết thêm dòng `» câu 1 | câu 2 | câu 3` cuối mỗi câu trả lời.
+  Tiện ích ẩn dòng đó (mọi câu trả lời, kể cả chat cũ; không ẩn nếu nằm trong khối code) và biến 3 câu thành chip, Tab điền câu đầu. Không có dòng `»` thì vẫn gợi ý theo luật. Dòng `»` không dính vào bản tóm tắt chuyển sang chat mới. Không gửi dữ liệu đi, không thêm quyền. Tuỳ chọn: tắt gợi ý thông minh, không ẩn dòng `»`.
 - Tiện ích Chrome 0.3.0 — **gợi ý khi chat** (chỉ điền vào ô nhập, không tự gửi, không dùng AI, không thêm quyền):
   menu lệnh `/` (7 lệnh mẫu song ngữ + lệnh riêng ở Tuỳ chọn), nhắc khi gõ (log dài, câu cụt, nhiều câu hỏi, đổi chủ đề khi chat đã dài),
   chip gợi ý câu hỏi tiếp theo nội dung câu trả lời (bấm hoặc nhấn Tab trong ô nhập trống để điền), nút "Mở chat mới với bản tóm tắt" sau `/tomtat`. Tuỳ chọn: bật/tắt từng phần, phím mở menu `/` hoặc `//` (Claude mặc định `//`, vì đã có menu `/` riêng).

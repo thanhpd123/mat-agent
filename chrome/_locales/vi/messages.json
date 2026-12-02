@@ -352,6 +352,56 @@
       }
     }
   },
+  "optSmart": {
+    "message": "Gợi ý thông minh (AI của trang tự gợi ý)"
+  },
+  "optSmartIntro": {
+    "message": "Claude, ChatGPT, Gemini hiểu cả cuộc trò chuyện nên gợi ý câu hỏi tiếp sát hơn nhiều so với luật. Dán câu dặn dưới đây 1 lần vào cài đặt của trang: AI sẽ viết thêm 1 dòng » cuối mỗi câu trả lời, tiện ích ẩn dòng đó và biến thành chip (Tab để điền). Không gửi dữ liệu đi, không cần khoá API."
+  },
+  "optSmartOn": {
+    "message": "Dùng dòng » của AI làm chip gợi ý"
+  },
+  "optSmartOnHint": {
+    "message": "Câu trả lời không có dòng » thì vẫn gợi ý theo luật như trên."
+  },
+  "optSmartHide": {
+    "message": "Ẩn dòng » trong câu trả lời"
+  },
+  "optSmartHideHint": {
+    "message": "Chỉ ẩn trên trình duyệt có tiện ích. App điện thoại/máy tính vẫn thấy dòng này; nút Copy của trang cũng chép cả dòng."
+  },
+  "optSmartStep1": {
+    "message": "1. Chép câu dặn:"
+  },
+  "optSmartCopy": {
+    "message": "Chép câu dặn"
+  },
+  "optSmartCopied": {
+    "message": "Đã chép"
+  },
+  "optSmartStep2": {
+    "message": "2. Dán vào cài đặt của từng trang, rồi mở chat mới để thử:"
+  },
+  "optSmartSeen": {
+    "message": "đã thấy dòng » lúc $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSmartNotSeen": {
+    "message": "chưa thấy dòng »"
+  },
+  "optWhereClaude": {
+    "message": "Settings (Cài đặt) → Profile → ô “personal preferences” (sở thích cá nhân)"
+  },
+  "optWhereChatGPT": {
+    "message": "Settings (Cài đặt) → Personalization (Cá nhân hoá) → Custom instructions (Hướng dẫn tuỳ chỉnh)"
+  },
+  "optWhereGemini": {
+    "message": "Saved info (Thông tin đã lưu) → Thêm"
+  },
   "uiLang": {
     "message": "vi"
   }

@@ -352,6 +352,56 @@
       }
     }
   },
+  "optSmart": {
+    "message": "Smart suggestions (written by the site's own AI)"
+  },
+  "optSmartIntro": {
+    "message": "Claude, ChatGPT and Gemini understand the whole conversation, so their follow-up suggestions are far better than rules. Paste the instruction below once into the site's settings: the AI will add one » line at the end of each reply, and the extension hides that line and turns it into chips (Tab to fill). Nothing is sent anywhere, no API key needed."
+  },
+  "optSmartOn": {
+    "message": "Use the AI's » line as suggestion chips"
+  },
+  "optSmartOnHint": {
+    "message": "Replies without a » line still get the rule-based suggestions above."
+  },
+  "optSmartHide": {
+    "message": "Hide the » line in replies"
+  },
+  "optSmartHideHint": {
+    "message": "Hidden only in browsers with this extension. Mobile/desktop apps still show it, and the site's Copy button copies it too."
+  },
+  "optSmartStep1": {
+    "message": "1. Copy the instruction:"
+  },
+  "optSmartCopy": {
+    "message": "Copy instruction"
+  },
+  "optSmartCopied": {
+    "message": "Copied"
+  },
+  "optSmartStep2": {
+    "message": "2. Paste it into each site's settings, then start a new chat to try it:"
+  },
+  "optSmartSeen": {
+    "message": "» line seen at $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSmartNotSeen": {
+    "message": "no » line seen yet"
+  },
+  "optWhereClaude": {
+    "message": "Settings → Profile → “personal preferences” box"
+  },
+  "optWhereChatGPT": {
+    "message": "Settings → Personalization → Custom instructions"
+  },
+  "optWhereGemini": {
+    "message": "Saved info → Add"
+  },
   "uiLang": {
     "message": "en"
   }

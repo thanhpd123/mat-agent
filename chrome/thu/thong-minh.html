@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Thử gợi ý thông minh - Gemini</title>
+<!-- Trang giả kiểu Gemini. Kịch bản gợi ý thông minh: câu trả lời có dòng "» a | b | c" (AI của trang viết nhờ câu dặn) → dòng bị ẩn,
+     chip = 3 câu đó, Tab điền câu đầu; dòng "»" trong khối code thì không tính (chip theo luật); sau /tomtat, dòng "»" trong trích dẫn
+     bị ẩn cả khối và không dính vào bản tóm tắt chuyển sang chat mới. Kết quả ghi vào window.__kq. -->
+<script src="/thu/gia.js"></script>
+<main></main>
+<input-area-v2 style="display:block;margin-top:400px;width:600px"><rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></rich-textarea></input-area-v2>
+<script>
+  window.__kq = { buoc: {} };
+  window.open = (u) => { window.__kq.moTab = u; return null; };
+  const o = document.querySelector('.ql-editor');
+  const lop = () => { const g = document.querySelector('mat-agent-goi-y'); return g && g.style.display !== 'none' ? g.shadowRoot : null; };
+  const an = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display === 'none' : null; };
+  const ghi = (ten, them) => { const sh = lop(); window.__kq.buoc[ten] = {
+    chips: sh ? [...sh.querySelectorAll('.chip')].map((b) => b.textContent) : [],
+    tab: sh && sh.querySelector('.chip[data-phim="Tab"]') ? sh.querySelector('.chip[data-phim="Tab"]').textContent : null,
+    o: o.innerText.trim(), ...(them || {}) }; };
+  const themTinGia = (hoi, dapHtml) => {
+    const q = document.createElement('user-query'); q.innerHTML = `<div class="query-text"></div>`; q.firstChild.textContent = hoi;
+    const a = document.createElement('model-response'); a.innerHTML = `<message-content>${dapHtml}</message-content>`;
+    document.querySelector('main').append(q, a);
+  };
+  setTimeout(() => themTinGia('Viết hàm cộng hai số giúp mình',
+    '<p>Đây là hàm:</p><pre><code>const cong = (a, b) => a + b;</code></pre><p id="d1">» Viết test cho hàm cộng | Thêm kiểm tra kiểu số | Làm hàm cộng nhiều số một lúc, nhận vào một mảng bất kỳ và bỏ qua phần tử không phải số</p>'), 1000);
+  setTimeout(() => {
+    ghi('chipAi', { anD1: an('#d1') });
+    o.focus(); o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    ghi('sauTab');
+    o.textContent = ''; o.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  }, 6500);
+  setTimeout(() => themTinGia('Cho ví dụ dòng gợi ý',
+    '<p>Ví dụ trong code:</p><pre id="p2"><code>» a | b</code></pre>'), 7000);
+  setTimeout(() => ghi('chipCode', { anP2: an('#p2'), anD1: an('#d1') }), 12500);
+  setTimeout(() => themTinGia('Tóm tắt cuộc trò chuyện này để mình mở chat mới và làm tiếp. Gồm: mục tiêu; những gì đã chốt',
+    '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul><blockquote id="b3"><p>» Mở chat mới | Làm tiếp bước 2</p></blockquote>'), 13000);
+  setTimeout(() => {
+    ghi('chipTomTat', { anB3: an('#b3') });
+    const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    window.__kq.tomTat = (window.__local && window.__local.matTomTat || {}).chu || null;
+    window.__kq.thay = Object.keys((window.__local && window.__local.thayGoiY) || {});
+  }, 18500);
+  setTimeout(ghiKetQua, 19000);
+</script>
+<script src="/luat.js"></script><script src="/sites.js"></script><script src="/do.js"></script><script src="/goi-y.js"></script><script src="/goi-y-ui.js"></script>

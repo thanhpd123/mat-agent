@@ -2,6 +2,7 @@
 //  - Menu lệnh "/" (↑↓ chọn, Enter/Tab điền, Esc đóng). Chỉ chặn phím khi menu đang hiện.
 //  - Thanh nhắc khi gõ (✕ = ẩn loại đó trong hội thoại này).
 //  - Chip gợi ý câu hỏi tiếp khi AI trả lời xong và ô nhập trống; sau /tomtat: nút "Mở chat mới với bản tóm tắt".
+//    Câu trả lời có dòng "» a | b | c" (AI của trang tự viết nhờ câu dặn ở trang Tuỳ chọn) → ẩn dòng đó, a/b/c thành chip.
 // CHỈ điền chữ vào ô nhập, không bao giờ tự gửi. Không gửi dữ liệu ra ngoài. Logic nằm ở goi-y.js, selector ở sites.js.
 (function () {
   'use strict';
@@ -14,10 +15,11 @@
 
   // kichHoat '' = theo trang (sites.js), không có thì "/"
   // Bật/tắt ở storage.sync 'goiY'; lệnh riêng ở storage.local 'lenhRieng' (có thể dài, sync chỉ cho 8 KB/mục).
-  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '' };
+  // thongMinh: dùng dòng "»" của AI làm chip; anDong: ẩn dòng đó khỏi câu trả lời.
+  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true };
   let gy = { ...MAC_DINH }, rieng = [], ds = G.dsLenh(), nguong = { ...L.MAC_DINH }, s = null;
   const chromeOk = () => { try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch { return false; } };
-  const apDung = (v) => { gy = { ...MAC_DINH, ...(v || {}) }; };
+  const apDung = (v) => { gy = { ...MAC_DINH, ...(v || {}) }; if (!gy.thongMinh || !gy.anDong) hienLaiDong(); chipKhoa = traTruoc = ''; };
   const datRieng = (v) => { rieng = Array.isArray(v) ? v : []; ds = G.dsLenh(rieng); };
   try {
     chrome.storage.sync.get(['goiY', 'nguong']).then((r) => { apDung(r.goiY); nguong = { ...L.MAC_DINH, ...(r.nguong || {}) }; ve(); }).catch(() => {});
@@ -125,19 +127,74 @@
   let anNhac = new Set();
   const nhacHienTai = (t) => gy.nhac && norm(t) ? G.nhacKhiGo(t, { token: s ? s.token : 0, cfg: nguong }).find((n) => !anNhac.has(n.loai)) || null : null;
 
+  // ---- Dòng gợi ý "»" của AI ----
+  // Tìm khối chữ (p/li/…) cuối câu trả lời bắt đầu bằng "»", ngoài khối code. Ẩn bằng style (không xoá khỏi DOM: trang React không lỗi).
+  // Dòng "»" dính chung đoạn với chữ khác (AI quên dòng trống) thì không ẩn được, chỉ đọc gợi ý từ innerText.
+  const KHOI_DONG = 'p, li, blockquote, h1, h2, h3, h4, h5, h6';
+  function timDongGoiY(dap) {
+    const tc = dap.textContent || '';
+    if (!tc.includes('»')) return null;
+    const els = dap.querySelectorAll(KHOI_DONG);
+    for (let i = els.length - 1; i >= Math.max(0, els.length - 4); i--) {
+      const e = els[i];
+      if (e.closest(KHOI_CODE)) continue;
+      const t = (e.textContent || '').trim();
+      if (!G.laDongGoiY(t)) continue;
+      if (tc.length - tc.lastIndexOf(t) - t.length > 80) return null;   // còn nhiều chữ phía sau: không phải dòng cuối
+      const cau = G.tachCau(t);
+      if (!cau.length) return null;
+      let el = e;   // khối bọc ngoài (trích dẫn, danh sách) chỉ chứa mỗi dòng này thì ẩn cả khối
+      for (let p = e.parentElement; p && p !== dap && /^(BLOCKQUOTE|UL|OL|LI)$/.test(p.tagName) && (p.textContent || '').trim() === t; p = p.parentElement) el = p;
+      return { el, cau };
+    }
+    return null;
+  }
+  const daAn = new Set();
+  function anDong(el) {
+    if (el.style.display === 'none') return;   // đã ẩn: không ghi DOM lại (xem ghi chú ở ve())
+    el.style.setProperty('display', 'none', 'important');
+    daAn.add(el);
+  }
+  function hienLaiDong() { for (const el of daAn) el.style.removeProperty('display'); daAn.clear(); daXet = new WeakMap(); }
+  // Ẩn dòng "»" ở MỌI câu trả lời (mở lại chat cũ cũng sạch). Câu trả lời không đổi độ dài thì khỏi xét lại.
+  let daXet = new WeakMap(), daGhiThay = false;
+  function anDongMoiTraLoi() {
+    if (!gy.thongMinh || !gy.anDong) return;
+    let els = [];
+    for (const sel of site.dap) { try { els = document.querySelectorAll(sel); } catch { continue; } if (els.length) break; }
+    for (const d of els) {
+      const n = (d.textContent || '').length;
+      if (daXet.get(d) === n) continue;
+      daXet.set(d, n);
+      const g = timDongGoiY(d);
+      if (g) { anDong(g.el); ghiDaThay(); }
+    }
+  }
+  // Trang Tuỳ chọn hiện "đã thấy dòng » trên Claude/ChatGPT/Gemini" để người dùng biết câu dặn đã chạy. Chỉ lưu tên trang + thời điểm.
+  function ghiDaThay() {
+    if (daGhiThay) return;
+    daGhiThay = true;
+    try { chrome.storage.local.get('thayGoiY').then((r) => chrome.storage.local.set({ thayGoiY: { ...(r.thayGoiY || {}), [site.ten]: Date.now() } })).catch(() => {}); } catch {}
+  }
+
   // ---- Chip gợi ý câu hỏi tiếp ----
   let chips = [], traTruoc = '', onDinh = 0, chipKhoa = '', chipAn = '', traCuoi = '';
   function xetTraLoi() {
     const dap = cuoi(site.dap);
-    const chu = dap ? (dap.innerText || dap.textContent || '').trim() : '';
-    const khoa = chu ? chu.length + ':' + chu.slice(-80) : '';
+    // Khoá theo textContent (không đổi khi dòng "»" bị ẩn; innerText thì có đổi → chip bị tính lại mãi).
+    const tc = dap ? (dap.textContent || '').trim() : '';
+    const khoa = tc ? tc.length + ':' + tc.slice(-80) : '';
     if (khoa !== traTruoc) { traTruoc = khoa; onDinh = 0; chips = []; return; }
     if (!khoa || dangTraLoi()) { onDinh = 0; chips = []; return; }
     if (++onDinh < 1 || chipKhoa === khoa) return;   // đứng yên 2 lần đo liên tiếp mới coi là xong
+    let chu = (dap.innerText || tc).trim(), ai = null;
+    const tach = G.tachDongGoiY(chu);   // dòng "»" chưa ẩn (tắt ẩn, hoặc dính đoạn khác): bỏ khỏi chữ để luật và bản tóm tắt không dính
+    if (tach) chu = tach.conLai;
+    if (gy.thongMinh) { const d = timDongGoiY(dap); ai = d ? d.cau : tach ? tach.cau : null; if (ai) ghiDaThay(); }
     const h = cuoi(site.hoi), hoiCuoi = norm(h ? h.textContent : '');
     const sauTomTat = G.LENH.filter((l) => l.tomTat).some((l) => [l.vi.chu, l.enT.chu].some((t) => hoiCuoi.startsWith(norm(t).slice(0, 40))));
     const buocOl = Math.max(0, ...[...dap.querySelectorAll('ol')].map((o) => o.querySelectorAll(':scope > li').length));
-    chips = G.goiYTiep({ chu, code: dap.querySelectorAll(KHOI_CODE).length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
+    chips = G.goiYTiep({ chu, ai, code: dap.querySelectorAll(KHOI_CODE).length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
       { token: s ? s.token : 0, cfg: nguong, ngonNgu: G.doanNgonNgu(hoiCuoi, ngMacDinh()), sauTomTat });
     chipKhoa = khoa; traCuoi = chu;
   }
@@ -206,6 +263,7 @@
       button{all:unset;cursor:pointer;box-sizing:border-box}
       .chip{background:#1f1f1f;color:#e8e8e8;border:1px solid #555;border-radius:999px;padding:4px 12px;box-shadow:0 1px 4px #0004}
       .chip:hover{border-color:#9cf;color:#fff}
+      .chip.ai{max-width:100%;white-space:normal}
       .chip[data-phim]{border-color:#6a8db0}
       .chip[data-phim]::after{content:attr(data-phim);margin-left:8px;padding:0 5px;border:1px solid #666;border-radius:4px;font-size:10px;color:#aaa}
       .x{color:#888;padding:2px 6px;font-size:12px}
@@ -260,7 +318,8 @@
     } else {
       const iTab = chipTab();
       chipHien = true;
-      html = `<div class="chips">${chips.map((c, i) => `<button class="chip" data-c="${i}"${i === iTab ? ` data-phim="Tab" title="${esc(M('chipTab'))}"` : ''}>${esc(c.nhan)}</button>`).join('')
+      const tieuDe = (c, i) => [c.loai === 'ai' && c.chu !== c.nhan ? c.chu : '', i === iTab ? M('chipTab') : ''].filter(Boolean).join('\n');
+      html = `<div class="chips">${chips.map((c, i) => `<button class="chip${c.loai === 'ai' ? ' ai' : ''}" data-c="${i}"${i === iTab ? ' data-phim="Tab"' : ''}${tieuDe(c, i) ? ` title="${esc(tieuDe(c, i))}"` : ''}>${esc(c.nhan)}</button>`).join('')
         }<button class="x" data-tat="1" title="${esc(M('chipHide'))}">✕</button></div>`;
     }
     if (html !== htmlTruoc) hop.innerHTML = htmlTruoc = html;
@@ -276,6 +335,6 @@
   (globalThis.__matNghe = globalThis.__matNghe || []).push((kq) => {   // do.js gọi mỗi 2 giây
     s = kq;
     if (location.pathname !== duong) { duong = location.pathname; anNhac = new Set(); chips = []; traTruoc = ''; chipKhoa = ''; chipAn = ''; menu = null; }
-    xetTraLoi(); xetMenu(); ve();
+    anDongMoiTraLoi(); xetTraLoi(); xetMenu(); ve();
   });
 })();

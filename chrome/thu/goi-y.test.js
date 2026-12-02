@@ -109,3 +109,40 @@ test('đếm bước trong chữ thuần', () => {
 test('chuỗi nhắc có đủ ở 2 ngôn ngữ (không trả về tên khoá)', () => {
   for (const k of ['hintLog', 'hintVague', 'hintManyQ', 'hintNewTopic']) assert.notEqual(L.M(k, 1, 2), k, k);
 });
+
+// ---- Gợi ý thông minh: dòng "»" do AI của trang viết ----
+test('dòng "»": đọc 3 câu, bỏ markdown/ngoặc/đánh số, bỏ dòng khỏi phần chữ còn lại', () => {
+  const r = G.tachDongGoiY('Đây là hàm cộng.\n\n» Viết test cho hàm này | "Thêm kiểm tra kiểu" | 3. Giải thích **độ phức tạp**');
+  assert.deepEqual(r.cau, ['Viết test cho hàm này', 'Thêm kiểm tra kiểu', 'Giải thích độ phức tạp']);
+  assert.equal(r.conLai, 'Đây là hàm cộng.');
+  assert.deepEqual(G.tachDongGoiY('x\n**» a1 | b2**').cau, ['a1', 'b2'], 'bọc in đậm');
+  assert.deepEqual(G.tachDongGoiY('x\n> » a1 ｜ b2').cau, ['a1', 'b2'], 'trích dẫn, dấu | toàn chiều rộng');
+  assert.deepEqual(G.tachDongGoiY('x\n» a1 | b2 | c3 | d4 | a1').cau, ['a1', 'b2', 'c3'], 'tối đa 3');
+  assert.deepEqual(G.tachDongGoiY('x\n» ok1 | ' + 'y'.repeat(201)).cau, ['ok1'], 'câu > 200 ký tự bị bỏ');
+});
+
+test('dòng "»": không nhận khi nằm trong khối code, ở giữa bài, hoặc rỗng', () => {
+  assert.equal(G.tachDongGoiY('Ví dụ:\n```\n» a1 | b2\n```'), null);
+  assert.equal(G.tachDongGoiY('» a1 | b2\n\nĐoạn sau 1\nĐoạn sau 2'), null);
+  assert.equal(G.tachDongGoiY('x\n»   |  | '), null);
+  assert.equal(G.tachDongGoiY('Không có gì đặc biệt.'), null);
+  assert.equal(G.tachDongGoiY(''), null);
+  assert.ok(G.laDongGoiY('  **» a'), 'laDongGoiY');
+  assert.ok(!G.laDongGoiY('a » b'));
+});
+
+test('chip từ dòng "»": thay chip theo luật, nhãn dài được cắt, chat dài thêm "Tóm tắt & mở chat mới"; sau /tomtat vẫn là nút mở chat mới', () => {
+  const dai = 'Làm bước 1 trước rồi dừng lại để mình kiểm tra kết quả trên máy đã nhé';
+  const c = G.goiYTiep({ chu: '```x```', code: 1, ai: [dai, 'Bước 2'] }, { token: 100 });
+  assert.deepEqual(c.map((x) => x.loai), ['ai', 'ai']);
+  assert.equal(c[0].chu, dai, 'điền nguyên câu');
+  assert.ok(c[0].nhan.length <= 60 && c[0].nhan.endsWith('…'));
+  const dai2 = G.goiYTiep({ chu: 'x', ai: ['a1'] }, { token: L.MAC_DINH.daiVang + 1 });
+  assert.deepEqual(dai2.map((x) => x.loai), ['ai', 'tomTat']);
+  assert.deepEqual(G.goiYTiep({ chu: 'tóm tắt', ai: ['a1'] }, { sauTomTat: true }).map((x) => x.loai), ['moChat']);
+  assert.deepEqual(G.goiYTiep({ chu: '', ai: ['a1'] }, {}).map((x) => x.chu), ['a1'], 'câu trả lời chỉ có dòng » vẫn ra chip');
+});
+
+test('câu dặn vi/en: nhắc đúng ký hiệu » và dấu ngăn |', () => {
+  for (const t of Object.values(G.CAU_DAN)) { assert.match(t, /»/); assert.match(t, /" \| "/); }
+});

@@ -21,6 +21,12 @@
   .lenh{display:grid;grid-template-columns:130px 1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid #2a2a2a}
   .lenh textarea{grid-column:1/3;min-height:54px;resize:vertical}
   .lenh .xoa{align-self:start}
+  #cauDan{width:100%;box-sizing:border-box;min-height:96px;background:#222;color:#ddd;border:1px solid #444;border-radius:4px;padding:6px 8px;font:13px/1.5 system-ui,sans-serif;resize:vertical}
+  #tt3{color:#7c7;margin-left:8px}
+  .noi{padding-left:18px;color:#aaa;font-size:13px}
+  .noi li{margin:6px 0}
+  .noi a{color:#9cf}
+  .noi .co{color:#7c7}
 </style>
 </head>
 <body>
@@ -48,6 +54,15 @@
   <p><span data-i18n="optCustom"></span><small data-i18n="optCustomHint"></small></p>
   <div id="rieng"></div>
   <p><button type="button" class="phu" id="them" data-i18n="optAdd"></button></p>
+  <h2 data-i18n="optSmart"></h2>
+  <p data-i18n="optSmartIntro"></p>
+  <label class="hop"><input type="checkbox" name="thongMinh"><span><span data-i18n="optSmartOn"></span><small data-i18n="optSmartOnHint"></small></span></label>
+  <label class="hop"><input type="checkbox" name="anDong"><span><span data-i18n="optSmartHide"></span><small data-i18n="optSmartHideHint"></small></span></label>
+  <p data-i18n="optSmartStep1"></p>
+  <textarea id="cauDan" readonly></textarea>
+  <p><button type="button" class="phu" id="chepDan" data-i18n="optSmartCopy"></button><span id="tt3"></span></p>
+  <p data-i18n="optSmartStep2"></p>
+  <ul class="noi" id="noiDan"></ul>
   <p><button type="submit" data-i18n="optSave"></button><span id="tt2"></span></p>
 </form>
 <script src="luat.js"></script>
