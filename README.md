@@ -71,6 +71,11 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 - Góc phải trang chat có nút nhỏ `👁 ≈45k · 23 hỏi`. Bấm nút xem chi tiết + lời khuyên.
 - Cảnh báo: hội thoại dài (>40k token vàng, >100k đỏ, ước lượng), >30 lượt hỏi, ≥5 tệp/ảnh, ô nhập dán quá dài (chỉ hiện trên trang).
   Thông báo màn hình mỗi loại 1 lần/hội thoại; hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu, không thông báo.
+- **Gợi ý khi chat** (từ 0.3.0, chỉ điền vào ô nhập, không bao giờ tự gửi):
+  - Gõ `/` trong ô chat (trên Claude gõ `//`, vì Claude đã có menu `/` riêng) → menu câu lệnh mẫu: `/tomtat`, `/ngangon`, `/tungbuoc`, `/phanbien`, `/test`, `/giaithich`, `/dich` (gõ tên tiếng Anh cũng được). ↑↓ chọn, Enter điền, Esc đóng. Thêm lệnh riêng ở Tuỳ chọn.
+  - Đang gõ thì nhắc: dán log quá dài, câu quá cụt ("sửa đi"), nhiều câu hỏi trong 1 tin, chat đã dài mà sang chuyện khác.
+  - AI trả lời xong → 2–3 chip gợi ý câu hỏi tiếp theo nội dung (có code: "Viết test"; có các bước: "Làm bước 1 trước"…). Bấm chip hoặc nhấn **Tab** trong ô nhập trống để điền. Theo luật, không dùng AI.
+  - Sau `/tomtat`: nút **Mở chat mới với bản tóm tắt** mở chat mới và dán sẵn bản tóm tắt.
 - Ngưỡng / tắt: bấm biểu tượng tiện ích.
 - Chỉ đọc chữ đang hiện trên trang, **trong máy**, không gửi đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số thật.
 - Trang đổi giao diện thì nút (và biểu tượng tiện ích) hiện `?`. Số đếm sai: bấm **Báo đọc sai** trong bảng chi tiết, mở Issue soạn sẵn (chỉ số đếm + selector, không kèm nội dung chat). Sửa: selector trong `chrome/sites.js` (mọi selector nằm ở đó).

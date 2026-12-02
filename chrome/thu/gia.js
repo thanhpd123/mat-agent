@@ -4,7 +4,11 @@
 window.__gui = [];
 Object.defineProperty(window, 'chrome', { configurable: true, writable: true, value: {
   runtime: { id: 'thu', sendMessage(m) { window.__gui.push(m); return Promise.resolve(); } },
-  storage: { sync: { get: () => Promise.resolve({}) }, onChanged: { addListener() {} } },
+  storage: {
+    sync: { get: () => Promise.resolve(window.__sync || {}) },
+    local: { get: (k) => Promise.resolve({ [k]: (window.__local || {})[k] }), set(o) { Object.assign(window.__local = window.__local || {}, o); window.__gui.push({ loai: 'local.set', khoa: Object.keys(o) }); return Promise.resolve(); }, remove(k) { delete (window.__local || {})[k]; return Promise.resolve(); } },
+    onChanged: { addListener() {} },
+  },
 } });
 // chrome.i18n giả: đọc _locales/<ngôn ngữ>/messages.json bằng XHR đồng bộ (trang thử luôn tiếng Việt, đổi bằng ?lang=en).
 const ngonNgu = new URLSearchParams(location.search).get('lang') || 'vi';
@@ -34,6 +38,6 @@ function ghiKetQua() {
   const nut = goc && goc.shadowRoot.querySelector('.nut');
   const pre = document.createElement('pre');
   pre.id = 'kq';
-  pre.textContent = JSON.stringify({ nut: nut ? nut.textContent : null, gui: window.__gui });
+  pre.textContent = JSON.stringify({ nut: nut ? nut.textContent : null, gui: window.__gui, kq: window.__kq });
   document.body.appendChild(pre);
 }

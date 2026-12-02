@@ -3,7 +3,7 @@
     "message": "Mắt Agent — web chat"
   },
   "extDesc": {
-    "message": "Warns when an AI chat gets too long, has too many files or a huge paste, on Claude, ChatGPT, Gemini. Runs locally, sends no data."
+    "message": "Slash commands, follow-up suggestions and long-chat warnings for Claude, ChatGPT, Gemini. Runs locally, sends no data."
   },
   "actionTitle": {
     "message": "Mắt Agent: click to adjust thresholds"
@@ -249,5 +249,110 @@
   },
   "optForgotten": {
     "message": "Forgotten; warnings will be shown again."
+  },
+  "hintLog": {
+    "message": "Pasting $P1$ lines (~$P2$ tokens). Paste only the error line plus ~20 lines around it: sharper answers, less usage.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "hintVague": {
+    "message": "A bit vague. Say what you are doing, what you expect, and what actually happens (paste the exact error)."
+  },
+  "hintManyQ": {
+    "message": "Several questions in one message. Number them (or ask one at a time) so none gets skipped."
+  },
+  "hintNewTopic": {
+    "message": "This chat is already long (~$P1$ tokens) and you are switching topic: a new chat will be faster and more accurate.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuKeys": {
+    "message": "↑↓ select · Enter fills the box (does not send) · Esc close · add your own in Options"
+  },
+  "menuNone": {
+    "message": "No matching command. Add your own in Mắt Agent Options."
+  },
+  "hintHide": {
+    "message": "Hide this tip in this chat"
+  },
+  "chipTab": {
+    "message": "Press Tab in the empty input box to fill this in"
+  },
+  "chipHide": {
+    "message": "Hide suggestions"
+  },
+  "fillCopied": {
+    "message": "Could not fill the chat box; copied to clipboard instead: press Ctrl+V to paste."
+  },
+  "optSuggest": {
+    "message": "Chat suggestions"
+  },
+  "optCmd": {
+    "message": "/ commands in the chat box"
+  },
+  "optCmdHint": {
+    "message": "Type / to open a menu of prompt templates. Choosing one fills the box; nothing is sent."
+  },
+  "optHints": {
+    "message": "Tips for better prompts while typing"
+  },
+  "optChips": {
+    "message": "Follow-up suggestions when the AI finishes"
+  },
+  "optChipsHint": {
+    "message": "Based on the answer's content (code, steps, tables…), computed on your device, no AI involved."
+  },
+  "optTrigger": {
+    "message": "Key that opens the command menu"
+  },
+  "optTriggerHint": {
+    "message": "If a site already has its own / menu, choose //."
+  },
+  "optTriggerAuto": {
+    "message": "Per site"
+  },
+  "optBuiltin": {
+    "message": "Built-in commands:"
+  },
+  "optCustom": {
+    "message": "Your own commands"
+  },
+  "optCustomHint": {
+    "message": "Name: letters or digits, no spaces. Same name as a built-in replaces it. Up to 30, stored on this device."
+  },
+  "optName": {
+    "message": "name (e.g. review)"
+  },
+  "optDesc": {
+    "message": "Short description"
+  },
+  "optText": {
+    "message": "Text to fill into the chat box"
+  },
+  "optAdd": {
+    "message": "+ Add command"
+  },
+  "optDel": {
+    "message": "Delete"
+  },
+  "optBadName": {
+    "message": "Command \"$P1$\" not saved: name must be letters/digits/-/_ (≤ 24) and the text must not be empty.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "uiLang": {
+    "message": "en"
   }
 }

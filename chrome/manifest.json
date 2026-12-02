@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "default_locale": "en",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "__MSG_extDesc__",
   "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
   "action": { "default_title": "__MSG_actionTitle__", "default_icon": { "16": "icon-16.png", "48": "icon-48.png" } },
@@ -11,7 +11,7 @@
   "permissions": ["storage", "notifications"],
   "content_scripts": [{
     "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://chat.openai.com/*", "https://gemini.google.com/*"],
-    "js": ["luat.js", "sites.js", "do.js"],
+    "js": ["luat.js", "sites.js", "do.js", "goi-y.js", "goi-y-ui.js"],
     "run_at": "document_idle"
   }]
 }

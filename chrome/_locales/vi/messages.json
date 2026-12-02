@@ -3,7 +3,7 @@
     "message": "Mắt Agent — chat web"
   },
   "extDesc": {
-    "message": "Nhắc khi chat với AI quá dài, quá nhiều tệp hoặc dán quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi."
+    "message": "Lệnh /, gợi ý câu hỏi tiếp, cảnh báo chat AI quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi."
   },
   "actionTitle": {
     "message": "Mắt Agent: bấm để chỉnh ngưỡng"
@@ -249,5 +249,110 @@
   },
   "optForgotten": {
     "message": "Đã quên, cảnh báo sẽ báo lại."
+  },
+  "hintLog": {
+    "message": "Đang dán $P1$ dòng (~$P2$ token). Chỉ dán dòng lỗi + khoảng 20 dòng quanh nó: AI trả lời trúng hơn, tốn ít lượt dùng hơn.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "hintVague": {
+    "message": "Câu hơi cụt. Nói rõ: đang làm gì, muốn ra kết quả gì, thực tế thấy gì (dán nguyên văn lỗi)."
+  },
+  "hintManyQ": {
+    "message": "Nhiều câu hỏi trong 1 tin. Đánh số từng câu (hoặc hỏi lần lượt) để AI không bỏ sót."
+  },
+  "hintNewTopic": {
+    "message": "Chat đã dài (~$P1$ token) mà sang chuyện khác: mở chat mới sẽ nhanh và chính xác hơn.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuKeys": {
+    "message": "↑↓ chọn · Enter điền vào ô (không gửi) · Esc đóng · thêm lệnh riêng ở Tuỳ chọn"
+  },
+  "menuNone": {
+    "message": "Không có lệnh khớp. Thêm lệnh riêng ở Tuỳ chọn của Mắt Agent."
+  },
+  "hintHide": {
+    "message": "Ẩn nhắc này trong chat này"
+  },
+  "chipTab": {
+    "message": "Nhấn Tab trong ô nhập trống để điền câu này"
+  },
+  "chipHide": {
+    "message": "Ẩn gợi ý"
+  },
+  "fillCopied": {
+    "message": "Không điền được vào ô chat, đã chép vào bộ nhớ tạm: bấm Ctrl+V để dán."
+  },
+  "optSuggest": {
+    "message": "Gợi ý khi chat"
+  },
+  "optCmd": {
+    "message": "Lệnh / trong ô chat"
+  },
+  "optCmdHint": {
+    "message": "Gõ / để mở menu câu lệnh mẫu. Chọn là điền vào ô, không tự gửi."
+  },
+  "optHints": {
+    "message": "Nhắc cách hỏi tốt hơn khi đang gõ"
+  },
+  "optChips": {
+    "message": "Gợi ý câu hỏi tiếp khi AI trả lời xong"
+  },
+  "optChipsHint": {
+    "message": "Theo nội dung câu trả lời (có code, có các bước, có bảng…), chạy trong máy, không dùng AI."
+  },
+  "optTrigger": {
+    "message": "Phím mở menu lệnh"
+  },
+  "optTriggerHint": {
+    "message": "Trang đã có menu / riêng thì chọn //."
+  },
+  "optTriggerAuto": {
+    "message": "Theo từng trang"
+  },
+  "optBuiltin": {
+    "message": "Lệnh có sẵn:"
+  },
+  "optCustom": {
+    "message": "Lệnh riêng của bạn"
+  },
+  "optCustomHint": {
+    "message": "Tên: chữ hoặc số, không dấu cách. Trùng tên lệnh có sẵn thì thay lệnh đó. Tối đa 30 lệnh, lưu trên máy này."
+  },
+  "optName": {
+    "message": "tên (vd. review)"
+  },
+  "optDesc": {
+    "message": "Mô tả ngắn"
+  },
+  "optText": {
+    "message": "Câu sẽ điền vào ô chat"
+  },
+  "optAdd": {
+    "message": "+ Thêm lệnh"
+  },
+  "optDel": {
+    "message": "Xoá"
+  },
+  "optBadName": {
+    "message": "Lệnh \"$P1$\" chưa lưu: tên chỉ gồm chữ/số/-/_ (≤ 24) và phải có câu điền.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "uiLang": {
+    "message": "vi"
   }
 }

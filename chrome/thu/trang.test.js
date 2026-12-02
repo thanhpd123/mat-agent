@@ -68,3 +68,28 @@ test('tiện ích có bản tiếng Anh: nút và thông báo ra chữ Anh', { s
   const bao = kq.gui.find((g) => g.loai === 'bao');
   assert.match(bao.chu, /^35 prompts in one chat\./);
 });
+
+test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc đóng, nhắc khi gõ, chip sau câu trả lời (Tab điền chip), mở chat mới sau /tomtat', { skip, timeout: 90000 }, async () => {
+  const { kq } = await moTrang('goi-y');
+  const b = kq.buoc;
+  assert.deepEqual(b.menuTom.menu, ['/tomtat'], JSON.stringify(b.menuTom));
+  assert.match(b.sauEnter.o, /^Tóm tắt cuộc trò chuyện này/, 'Enter trong menu: điền câu lệnh');
+  assert.equal(b.menuTatCa.menu.length, 7);
+  assert.match(b.sauTab.o, /^Trả lời ngắn gọn/, '↓ rồi Tab: chọn lệnh thứ 2');
+  assert.deepEqual(b.chuThuong.menu, []);
+  assert.deepEqual(kq.gui, ['xin chào', '/te'], 'chỉ 2 lần trang tự gửi: chữ thường và "/te" sau Esc; Enter/Tab trong menu không gửi');
+  assert.deepEqual(b.sauEsc.menu, []);
+  assert.match(b.nhacMoHo.nhac || '', /Câu hơi cụt/);
+  assert.deepEqual(b.chipCode.chips, ['Viết test', 'Giải thích từng phần'], JSON.stringify(b.chipCode));
+  assert.equal(b.chipCode.tab, 'Viết test', 'chip đầu có dấu Tab');
+  assert.match(b.sauChip.o, /^Viết test cho đoạn code trên/, 'Tab trong ô trống: điền chip đầu');
+  assert.deepEqual(b.chipTomTat.chips, ['Mở chat mới với bản tóm tắt'], JSON.stringify(b.chipTomTat));
+  assert.equal(kq.moTab, 'https://gemini.google.com/app');
+});
+
+test('trang tự cuộn liên tục (ChatGPT): tiện ích không ghi DOM khi không có gì đổi (lỗi treo CPU/RAM 2/12)', { skip, timeout: 90000 }, async () => {
+  const { kq } = await moTrang('cuon', '?host=chatgpt.com');
+  console.log('# số thay đổi DOM:', JSON.stringify(kq.dem), 'chip:', JSON.stringify(kq.chips));
+  assert.deepEqual(kq.chips, ['Viết test', 'Giải thích từng phần'], 'chip vẫn hiện sau khi trả lời xong');
+  assert.ok(kq.dem.dungYen <= 6, `6 giây trang chỉ cuộn mà tiện ích ghi DOM ${kq.dem.dungYen} lần`);
+});

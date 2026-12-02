@@ -56,10 +56,16 @@ Every warning comes with the command to run (`/clear`, `/compact`, `/context`, `
 
 ## Chrome extension for web chat (experimental)
 Folder [`chrome/`](chrome/): warnings while you chat on **claude.ai, chatgpt.com, gemini.google.com**. No station needed.
-- Install: open `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the `chrome/` folder.
+- Install: **[Mắt Agent on the Chrome Web Store](https://chromewebstore.google.com/detail/eiipbgdmffmmekipmkadlohidbhclijn)** → **Add to Chrome**.
+- From source (latest, not yet on the Store): open `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the `chrome/` folder.
 - A small button such as `👁 ≈45k · 23 prompts` sits at the right of the chat page. Click it for details and advice.
 - Warnings: long conversation (>40k tokens yellow, >100k red, estimated), >30 prompts, ≥5 files/images, an over-long paste in the input box (shown on the page only).
   Desktop notifications once per kind per conversation; an old conversation that is already long when opened only changes colour, with no notification.
+- **Chat suggestions** (since 0.3.0; they only fill the input box, never send):
+  - Type `/` in the chat box (`//` on Claude, which has its own `/` menu) → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
+  - While typing: tips for an over-long log paste, a too-vague prompt ("fix it"), several questions in one message, a topic switch in an already long chat.
+  - When the AI finishes → 2–3 follow-up chips based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Click a chip or press **Tab** in the empty input box to fill it in. Rule-based, no AI.
+  - After `/summary`: **Open new chat with this summary** opens a new chat with the summary pasted in.
 - Thresholds / off: click the extension icon.
 - It only reads the text visible on the page, **on your computer**, and sends nothing anywhere. Token counts are estimates (≈ 4 characters/token, accented text counts double), not real numbers.
 - If a site changes its layout the button (and the extension icon) shows `?`. A wrong count: click **Report misread** in the details panel, which opens a pre-filled Issue (only the counts + selectors, never chat content). The fix goes in the selectors in `chrome/sites.js` (all selectors live there).

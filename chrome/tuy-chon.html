@@ -12,8 +12,15 @@
   small{color:#888;display:block}
   button{background:#2d5a8c;color:#fff;border:0;border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer;margin-right:8px}
   button.phu{background:#333}
-  #tt{color:#7c7;margin-left:8px}
+  #tt,#tt2{color:#7c7;margin-left:8px}
   p{color:#999}
+  h2{font-size:15px;color:#fff;margin-top:32px}
+  select,.lenh input,.lenh textarea{background:#222;color:#fff;border:1px solid #444;border-radius:4px;padding:4px 6px;font:inherit}
+  .sanco{color:#aaa;font-size:12px;margin:4px 0 0;padding-left:18px}
+  .sanco b{color:#9cf;font-weight:600}
+  .lenh{display:grid;grid-template-columns:130px 1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid #2a2a2a}
+  .lenh textarea{grid-column:1/3;min-height:54px;resize:vertical}
+  .lenh .xoa{align-self:start}
 </style>
 </head>
 <body>
@@ -29,7 +36,22 @@
   <label><span><span data-i18n="optPaste"></span><small data-i18n="optPasteHint"></small></span><input type="number" name="dan" min="100" step="500"></label>
   <p><button type="submit" data-i18n="optSave"></button><button type="button" class="phu" id="mac" data-i18n="optDefault"></button><button type="button" class="phu" id="xoa" data-i18n="optForget"></button><span id="tt"></span></p>
 </form>
+<h2 data-i18n="optSuggest"></h2>
+<form id="g">
+  <label class="hop"><input type="checkbox" name="lenh"><span><span data-i18n="optCmd"></span><small data-i18n="optCmdHint"></small></span></label>
+  <label class="hop"><input type="checkbox" name="nhac"><span data-i18n="optHints"></span></label>
+  <label class="hop"><input type="checkbox" name="chip"><span><span data-i18n="optChips"></span><small data-i18n="optChipsHint"></small></span></label>
+  <label><span><span data-i18n="optTrigger"></span><small data-i18n="optTriggerHint"></small></span>
+    <select name="kichHoat"><option value="" data-i18n="optTriggerAuto"></option><option value="/">/</option><option value="//">//</option></select></label>
+  <p><span data-i18n="optBuiltin"></span></p>
+  <ul class="sanco" id="sanco"></ul>
+  <p><span data-i18n="optCustom"></span><small data-i18n="optCustomHint"></small></p>
+  <div id="rieng"></div>
+  <p><button type="button" class="phu" id="them" data-i18n="optAdd"></button></p>
+  <p><button type="submit" data-i18n="optSave"></button><span id="tt2"></span></p>
+</form>
 <script src="luat.js"></script>
+<script src="goi-y.js"></script>
 <script src="tuy-chon.js"></script>
 </body>
 </html>
