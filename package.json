@@ -24,6 +24,7 @@
   },
   "files": [
     "server.js",
+    "i18n.js",
     "agy.js",
     "ban-moi.js",
     "cai-dat.js",
