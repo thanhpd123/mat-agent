@@ -18,12 +18,13 @@ mat-agent cai-dat
 ```
 `scoop update` tự theo bản mới (manifest có `checkver` + `autoupdate`). Gỡ: `scoop uninstall mat-agent` (tự chạy `go-cai-dat`).
 
-## npm (Linux, Windows, macOS) — cần tài khoản npmjs.com (bật 2FA)
+## npm (Linux, Windows, macOS) — tài khoản npm `duythanh2k3` (2FA)
 Gói chỉ gồm mã nguồn (`files` trong `package.json`), chạy bằng Node ≥ 18 của người dùng. Sau mỗi bản chính thức:
 ```
 npm pack --dry-run          # xem đúng file sẽ đưa lên (không có thu/, docs/, cua-hang/)
-npm publish                 # công khai, không gỡ lại được sau 72 giờ
+npm publish --access public # chạy trong terminal thật (cần xác nhận 2FA trên trình duyệt); công khai, quá 72 giờ không gỡ được
 ```
+npm giữ bản ở dạng chờ (`0.0.0-stage`) khoảng 2 phút rồi mới thành `latest`.
 Người dùng: `npm i -g mat-agent` rồi `mat-agent cai-dat`. Dịch vụ chạy bằng đường dẫn Node lúc cài (`process.execPath`):
 đổi/nâng cấp Node (nvm, mise…) thì chạy lại `mat-agent cai-dat`.
 

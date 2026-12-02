@@ -10,6 +10,13 @@ on desktop and phone, and pops desktop notifications when a session wastes token
 
 *Ảnh chụp từ phiên mẫu tự viết, không phải nhật ký thật.* Trang giới thiệu: https://thanhpd123.github.io/mat-agent/
 
+## Cài bằng npm (đã có Node ≥ 18: Linux, Windows, macOS)
+```
+npm i -g mat-agent
+mat-agent cai-dat      # chạy nền, tự bật khi mở máy, in link
+```
+Cập nhật: `npm i -g mat-agent@latest`. Đổi/nâng cấp Node (nvm, mise…) thì chạy lại `mat-agent cai-dat`.
+
 ## Tải về và cài (không cần cài Node)
 Tải file ở trang [Releases](https://github.com/thanhpd123/mat-agent/releases/latest):
 
