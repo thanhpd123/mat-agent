@@ -18,6 +18,23 @@ mat-agent cai-dat
 ```
 `scoop update` tự theo bản mới (manifest có `checkver` + `autoupdate`). Gỡ: `scoop uninstall mat-agent` (tự chạy `go-cai-dat`).
 
+## npm (Linux, Windows, macOS) — cần tài khoản npmjs.com (bật 2FA)
+Gói chỉ gồm mã nguồn (`files` trong `package.json`), chạy bằng Node ≥ 18 của người dùng. Sau mỗi bản chính thức:
+```
+npm pack --dry-run          # xem đúng file sẽ đưa lên (không có thu/, docs/, cua-hang/)
+npm publish                 # công khai, không gỡ lại được sau 72 giờ
+```
+Người dùng: `npm i -g mat-agent` rồi `mat-agent cai-dat`. Dịch vụ chạy bằng đường dẫn Node lúc cài (`process.execPath`):
+đổi/nâng cấp Node (nvm, mise…) thì chạy lại `mat-agent cai-dat`.
+
+## Gói Arch đính vào Release (khi chưa có AUR)
+```
+(cd dong-goi/aur && makepkg -f)    # ra mat-agent-bin-X.Y.Z-1-x86_64.pkg.tar.zst
+gh release upload vX.Y.Z dong-goi/aur/mat-agent-bin-X.Y.Z-1-x86_64.pkg.tar.zst
+```
+Người dùng: `sudo pacman -U https://github.com/thanhpd123/mat-agent/releases/download/vX.Y.Z/mat-agent-bin-X.Y.Z-1-x86_64.pkg.tar.zst`
+rồi `mat-agent cai-dat`. Không tự cập nhật như AUR: có bản mới thì chạy lại lệnh với link mới.
+
 ## AUR (Arch, Omarchy) — cần tài khoản AUR
 1. Tạo tài khoản ở https://aur.archlinux.org, thêm khoá SSH công khai vào hồ sơ.
 2. Lần đầu: `git clone ssh://aur@aur.archlinux.org/mat-agent-bin.git` (repo trống), chép `PKGBUILD` + `.SRCINFO` vào, commit, `git push`.

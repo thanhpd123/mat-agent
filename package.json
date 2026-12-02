@@ -1,10 +1,44 @@
 {
   "name": "mat-agent",
   "version": "0.4.0",
-  "description": "Xem agent (Claude Code) đang nghĩ gì, làm gì — trên máy tính và điện thoại",
-  "bin": { "mat-agent": "server.js" },
-  "scripts": { "start": "node server.js", "lan": "node server.js --lan", "build": "node build.js", "test": "node --test --test-timeout=120000" },
-  "engines": { "node": ">=18" },
-  "license": "MIT",
-  "private": true
+  "description": "Xem agent (Claude Code, Antigravity CLI) đang nghĩ gì, làm gì — trên máy tính và điện thoại; cảnh báo khi phí token",
+  "keywords": [
+    "claude-code",
+    "agy",
+    "antigravity",
+    "agent",
+    "dashboard",
+    "token",
+    "monitor"
+  ],
+  "homepage": "https://thanhpd123.github.io/mat-agent/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhpd123/mat-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/thanhpd123/mat-agent/issues"
+  },
+  "bin": {
+    "mat-agent": "server.js"
+  },
+  "files": [
+    "server.js",
+    "agy.js",
+    "ban-moi.js",
+    "cai-dat.js",
+    "canh-bao.js",
+    "nhat-ky.js",
+    "public/"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "lan": "node server.js --lan",
+    "build": "node build.js",
+    "test": "node --test --test-timeout=120000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
 }
