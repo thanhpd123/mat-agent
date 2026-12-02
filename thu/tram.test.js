@@ -72,7 +72,9 @@ test.before(async () => {
     setTimeout(() => fail(new Error('trạm không chạy: ' + out)), 5000);
   });
 });
-test.after(() => { if (tram) tram.kill(); fs.rmSync(HOME, { recursive: true, force: true }); });
+// Chờ tiến trình thoát hẳn rồi mới xoá thư mục tạm: Windows còn giữ file thì báo ENOTEMPTY/EBUSY.
+const tat = (p) => new Promise((ok) => { if (!p || p.exitCode !== null || p.signalCode) return ok(); p.once('exit', ok); p.kill(); });
+test.after(async () => { await tat(tram); fs.rmSync(HOME, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); });
 
 test('--help in đúng phiên bản trong package.json', () => {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'server.js'), '--help'], { env: ENV, encoding: 'utf8' });
@@ -176,5 +178,5 @@ test('--khong-che: hiện nguyên chuỗi (người dùng tự chọn)', async (
     await new Promise((ok) => p.stdout.on('data', (d) => { if (String(d).includes('Trên máy này')) ok(); }));
     const old = PORT; PORT = port;
     try { assert.ok(JSON.stringify(await sse(ID)).includes('sk-test1234567890')); } finally { PORT = old; }
-  } finally { p.kill(); }
+  } finally { await tat(p); }
 });

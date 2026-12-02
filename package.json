@@ -1,6 +1,6 @@
 {
   "name": "mat-agent",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Xem agent (Claude Code, Antigravity CLI) đang nghĩ gì, làm gì — trên máy tính và điện thoại; cảnh báo khi phí token",
   "keywords": [
     "claude-code",
@@ -36,7 +36,7 @@
     "start": "node server.js",
     "lan": "node server.js --lan",
     "build": "node build.js",
-    "test": "node --test --test-timeout=120000"
+    "test": "node --test --test-timeout=120000 \"thu/**/*.test.js\" \"chrome/thu/**/*.test.js\""
   },
   "engines": {
     "node": ">=18"

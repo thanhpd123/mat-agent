@@ -20,7 +20,7 @@ const { dbg, clip, rel, flatten, toolEvent, cheEvent, che } = nk;
 let sea = null; try { sea = require('node:sea'); } catch {}
 const IS_SEA = !!(sea && sea.isSea());   // bản 1 file (Node SEA): giao diện nằm trong file chạy
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const args = process.argv.slice(2);
 const rest = args.filter((a, i) => a !== '--lang' && args[i - 1] !== '--lang' && !a.startsWith('--lang='));   // --lang vi|en có thể đứng trước lệnh
 const CMD = rest[0] && !rest[0].startsWith('-') ? rest[0] : '';
