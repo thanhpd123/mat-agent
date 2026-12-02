@@ -5,6 +5,9 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 
 ## [Chưa phát hành]
 ### Thêm
+- Tiện ích Chrome 0.3.0 — **gợi ý khi chat** (chỉ điền vào ô nhập, không tự gửi, không dùng AI, không thêm quyền):
+  menu lệnh `/` (7 lệnh mẫu song ngữ + lệnh riêng ở Tuỳ chọn), nhắc khi gõ (log dài, câu cụt, nhiều câu hỏi, đổi chủ đề khi chat đã dài),
+  chip gợi ý câu hỏi tiếp theo nội dung câu trả lời, nút "Mở chat mới với bản tóm tắt" sau `/tomtat`. Tuỳ chọn: bật/tắt từng phần, phím mở menu `/` hoặc `//`.
 - Song ngữ Việt/Anh: giao diện web, câu cảnh báo, `--help` và thông báo của lệnh, tiện ích Chrome (`chrome.i18n`, `_locales/vi` + `_locales/en`) gom vào bảng chuỗi `vi`/`en`. Có `README.en.md`.
   Trạm chọn ngôn ngữ theo `--lang vi|en` > `MAT_AGENT_LANG` > `LC_ALL`/`LC_MESSAGES`/`LANG` (bắt đầu bằng `vi` → tiếng Việt, khác → tiếng Anh; không biến nào → tiếng Việt, Windows theo ngôn ngữ hệ thống); web theo trình duyệt. Tên lệnh, cờ, đường dẫn cấu hình, định dạng API không đổi.
   Chú ý: máy đặt `LANG=en_US.UTF-8` sẽ thấy tiếng Anh; muốn giữ tiếng Việt thì đặt `MAT_AGENT_LANG=vi` hoặc chạy `--lang vi`.

@@ -153,7 +153,10 @@
   }
   try {
     chrome.storage.local.get('matTomTat').then(({ matTomTat: m }) => {
-      if (!m || m.host !== host || Date.now() - m.t > 120000 || site.chat.test(location.pathname)) return;
+      if (!m) return;
+      const cu = Date.now() - m.t > 120000;
+      if (cu) chrome.storage.local.remove('matTomTat');   // quá 2 phút: xoá, không để nội dung chat nằm lại
+      if (cu || m.host !== host || site.chat.test(location.pathname)) return;
       chrome.storage.local.remove('matTomTat');
       let lan = 0;
       const h = setInterval(() => {

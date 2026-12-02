@@ -3,7 +3,7 @@
     "message": "Mắt Agent — chat web"
   },
   "extDesc": {
-    "message": "Nhắc khi chat với AI quá dài, quá nhiều tệp hoặc dán quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi."
+    "message": "Lệnh /, gợi ý câu hỏi tiếp, cảnh báo chat AI quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi."
   },
   "actionTitle": {
     "message": "Mắt Agent: bấm để chỉnh ngưỡng"

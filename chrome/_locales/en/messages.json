@@ -3,7 +3,7 @@
     "message": "Mắt Agent — web chat"
   },
   "extDesc": {
-    "message": "Warns when an AI chat gets too long, has too many files or a huge paste, on Claude, ChatGPT, Gemini. Runs locally, sends no data."
+    "message": "Slash commands, follow-up suggestions and long-chat warnings for Claude, ChatGPT, Gemini. Runs locally, sends no data."
   },
   "actionTitle": {
     "message": "Mắt Agent: click to adjust thresholds"
