@@ -1,19 +1,24 @@
 <!doctype html><meta charset="utf-8"><title>Thử gợi ý thông minh - Gemini</title>
-<!-- Trang giả kiểu Gemini. Kịch bản gợi ý thông minh: câu trả lời có dòng "» a | b | c" (AI của trang viết nhờ câu dặn) → dòng bị ẩn,
+<!-- Trang giả kiểu Gemini. Kịch bản gợi ý thông minh (kiểu chữ mờ trong ô nhập, mặc định): câu trả lời có dòng "» a | b | c" (AI của trang viết nhờ câu dặn) → dòng bị ẩn,
      chip = 3 câu đó, Tab điền câu đầu; dòng "»" trong khối code thì không tính (chip theo luật); sau /tomtat, dòng "»" trong trích dẫn
      bị ẩn cả khối và không dính vào bản tóm tắt chuyển sang chat mới. Kết quả ghi vào window.__kq. -->
 <script src="/thu/gia.js"></script>
 <main></main>
-<input-area-v2 style="display:block;margin-top:400px;width:600px"><rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></rich-textarea></input-area-v2>
+<style>.ql-editor.ql-blank::before{content:attr(data-placeholder);color:rgb(120, 120, 120)}</style>
+<input-area-v2 style="display:block;margin-top:400px;width:600px;background:#fff"><rich-textarea><div class="ql-editor ql-blank" data-placeholder="Hỏi Gemini" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></rich-textarea></input-area-v2>
 <script>
   window.__kq = { buoc: {} };
   window.open = (u) => { window.__kq.moTab = u; return null; };
   const o = document.querySelector('.ql-editor');
   const lop = () => { const g = document.querySelector('mat-agent-goi-y'); return g && g.style.display !== 'none' ? g.shadowRoot : null; };
   const an = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display === 'none' : null; };
-  const ghi = (ten, them) => { const sh = lop(); window.__kq.buoc[ten] = {
+  // Kiểu chữ mờ (mặc định): đọc lớp phủ trong ô nhập + chữ giữ chỗ của trang có bị làm trong suốt không.
+  const ghi = (ten, them) => { const sh = lop(), m = document.querySelector('mat-agent-chu-mo'), hien = m && m.style.display !== 'none';
+    window.__kq.buoc[ten] = {
     chips: sh ? [...sh.querySelectorAll('.chip')].map((b) => b.textContent) : [],
-    tab: sh && sh.querySelector('.chip[data-phim="Tab"]') ? sh.querySelector('.chip[data-phim="Tab"]').textContent : null,
+    mo: hien ? m.shadowRoot.querySelector('.t').textContent : null,
+    moTrongO: hien ? (() => { const a = m.getBoundingClientRect(), b = o.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right + 1 && a.top >= b.top && a.top < b.bottom; })() : null,
+    giuCho: getComputedStyle(o, '::before').color,
     o: o.innerText.trim(), ...(them || {}) }; };
   const themTinGia = (hoi, dapHtml) => {
     const q = document.createElement('user-query'); q.innerHTML = `<div class="query-text"></div>`; q.firstChild.textContent = hoi;
@@ -26,6 +31,7 @@
     ghi('chipAi', { anD1: an('#d1') });
     o.focus(); o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
     ghi('sauTab');
+    ghi('sauTabGo');   // ô đã có chữ: chữ mờ phải biến mất, chữ giữ chỗ trả lại như cũ
     o.textContent = ''; o.dispatchEvent(new InputEvent('input', { bubbles: true }));
   }, 6500);
   setTimeout(() => themTinGia('Cho ví dụ dòng gợi ý',
@@ -35,7 +41,7 @@
     '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul><blockquote id="b3"><p>» Mở chat mới | Làm tiếp bước 2</p></blockquote>'), 13000);
   setTimeout(() => {
     ghi('chipTomTat', { anB3: an('#b3') });
-    const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    o.focus(); o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
     window.__kq.tomTat = (window.__local && window.__local.matTomTat || {}).chu || null;
     window.__kq.thay = Object.keys((window.__local && window.__local.thayGoiY) || {});
   }, 18500);

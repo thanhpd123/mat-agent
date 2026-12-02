@@ -29,7 +29,7 @@ document.getElementById('xoa').onclick = async () => { await chrome.storage.loca
 
 // ---- Gợi ý khi chat: bật/tắt (storage.sync 'goiY') + lệnh riêng (storage.local 'lenhRieng') ----
 const G = globalThis.MatGoiY, g = document.getElementById('g'), tt2 = document.getElementById('tt2'), hopRieng = document.getElementById('rieng');
-const GY_MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true };
+const GY_MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true, kieu: 'mo' };
 const CONG_TAC = ['lenh', 'nhac', 'chip', 'thongMinh', 'anDong'];
 const ngUi = M('uiLang') === 'en' ? 'en' : 'vi';
 const baoG = (t, loi) => { tt2.style.color = loi ? '#e77' : ''; tt2.textContent = t; setTimeout(() => { tt2.textContent = ''; }, loi ? 5000 : 2000); };
@@ -55,6 +55,7 @@ chrome.storage.sync.get('goiY').then((r) => {
   const c = { ...GY_MAC_DINH, ...(r.goiY || {}) };
   for (const k of CONG_TAC) g.elements[k].checked = !!c[k];
   g.elements.kichHoat.value = c.kichHoat;
+  g.elements.kieu.value = c.kieu === 'chip' ? 'chip' : 'mo';
 });
 chrome.storage.local.get('lenhRieng').then((r) => { for (const l of r.lenhRieng || []) themDong(l); });
 g.addEventListener('submit', async (e) => {
@@ -67,7 +68,7 @@ g.addEventListener('submit', async (e) => {
     if (!G.TEN_HOP_LE.test(l.ten) || !l.chu) return baoG(M('optBadName', l.ten || '—'), true);
     ds.push(l);
   }
-  const c = { kichHoat: ['', '/', '//'].includes(g.elements.kichHoat.value) ? g.elements.kichHoat.value : '' };
+  const c = { kichHoat: ['', '/', '//'].includes(g.elements.kichHoat.value) ? g.elements.kichHoat.value : '', kieu: g.elements.kieu.value === 'chip' ? 'chip' : 'mo' };
   for (const k of CONG_TAC) c[k] = g.elements[k].checked;
   await chrome.storage.sync.set({ goiY: c });
   await chrome.storage.local.set({ lenhRieng: ds.slice(0, 30) });

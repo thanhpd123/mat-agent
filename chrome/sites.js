@@ -16,6 +16,8 @@
       dangTraLoi: ['[data-is-streaming="true"]'],  // có phần tử này = AI đang viết (chưa hiện chip gợi ý)
       moi: 'https://claude.ai/new',             // trang chat mới (nút "Mở chat mới với bản tóm tắt")
       kichHoat: '//',                            // claude.ai đã có menu "/" riêng (thử 2/12/2026): tiện ích dùng "//"
+      // chữ giữ chỗ của ô nhập (làm trong suốt khi tiện ích hiện gợi ý chữ mờ trong ô)
+      giuCho: ['.ProseMirror p.is-empty::before', '.ProseMirror p.is-editor-empty::before', '.ProseMirror [data-placeholder]::before'],
     },
     'chatgpt.com': {
       ten: 'ChatGPT', kho: 'Project',
@@ -29,6 +31,7 @@
       khung: ['form', '[data-composer-body]', '[data-type="unified-composer"]'],
       dangTraLoi: ['[data-testid="stop-button"]', 'button[aria-label*="Stop" i]', 'button[aria-label*="Dừng" i]', '[data-talvt-turn-state="in_progress"]'],
       moi: 'https://chatgpt.com/',
+      giuCho: ['.ProseMirror p.placeholder::before', '.ProseMirror [data-placeholder]::before', '#prompt-textarea::placeholder'],
     },
     'gemini.google.com': {
       ten: 'Gemini', kho: 'Gem',
@@ -40,6 +43,7 @@
       khung: ['input-area-v2', '.input-area-container', 'form'],
       dangTraLoi: ['button.stop', 'button[aria-label*="Stop" i]', 'button[aria-label*="Dừng" i]'],
       moi: 'https://gemini.google.com/app',
+      giuCho: ['.ql-editor.ql-blank::before'],
     },
   };
   g.MatSites['chat.openai.com'] = g.MatSites['chatgpt.com'];

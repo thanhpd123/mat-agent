@@ -408,6 +408,18 @@
   "btnReloadTip": {
     "message": "Mắt Agent was updated or reloaded: reload this page to run the new version. Click to reload."
   },
+  "optStyle": {
+    "message": "How to show follow-up suggestions"
+  },
+  "optStyleHint": {
+    "message": "Ghost text: one suggestion inside the input box, Tab to accept, keep typing to dismiss."
+  },
+  "optStyleGhost": {
+    "message": "Ghost text in the input"
+  },
+  "optStyleChips": {
+    "message": "Chips above the input"
+  },
   "uiLang": {
     "message": "en"
   }

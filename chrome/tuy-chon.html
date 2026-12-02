@@ -6,7 +6,7 @@
 <style>
   body{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#161616;color:#ddd;max-width:620px;margin:24px auto;padding:0 16px}
   h1{font-size:18px;color:#fff}
-  label{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2a2a}
+  label{display:grid;grid-template-columns:1fr 190px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #2a2a2a}
   label.hop{grid-template-columns:24px 1fr}
   input[type=number]{background:#222;color:#fff;border:1px solid #444;border-radius:4px;padding:4px 6px;font:inherit}
   small{color:#888;display:block}
@@ -47,6 +47,8 @@
   <label class="hop"><input type="checkbox" name="lenh"><span><span data-i18n="optCmd"></span><small data-i18n="optCmdHint"></small></span></label>
   <label class="hop"><input type="checkbox" name="nhac"><span data-i18n="optHints"></span></label>
   <label class="hop"><input type="checkbox" name="chip"><span><span data-i18n="optChips"></span><small data-i18n="optChipsHint"></small></span></label>
+  <label><span><span data-i18n="optStyle"></span><small data-i18n="optStyleHint"></small></span>
+    <select name="kieu"><option value="mo" data-i18n="optStyleGhost"></option><option value="chip" data-i18n="optStyleChips"></option></select></label>
   <label><span><span data-i18n="optTrigger"></span><small data-i18n="optTriggerHint"></small></span>
     <select name="kichHoat"><option value="" data-i18n="optTriggerAuto"></option><option value="/">/</option><option value="//">//</option></select></label>
   <p><span data-i18n="optBuiltin"></span></p>

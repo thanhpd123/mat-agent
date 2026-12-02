@@ -16,7 +16,8 @@
   // kichHoat '' = theo trang (sites.js), không có thì "/"
   // Bật/tắt ở storage.sync 'goiY'; lệnh riêng ở storage.local 'lenhRieng' (có thể dài, sync chỉ cho 8 KB/mục).
   // thongMinh: dùng dòng "»" của AI làm chip; anDong: ẩn dòng đó khỏi câu trả lời.
-  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true };
+  // kieu: 'mo' = 1 gợi ý chữ mờ ngay trong ô nhập (như Claude Code), 'chip' = hàng chip trên ô nhập.
+  const MAC_DINH = { lenh: true, nhac: true, chip: true, kichHoat: '', thongMinh: true, anDong: true, kieu: 'mo' };
   let gy = { ...MAC_DINH }, rieng = [], ds = G.dsLenh(), nguong = { ...L.MAC_DINH }, s = null;
   const chromeOk = () => { try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch { return false; } };
   const apDung = (v) => { gy = { ...MAC_DINH, ...(v || {}) }; if (!gy.thongMinh || !gy.anDong) hienLaiDong(); chipKhoa = traTruoc = ''; };
@@ -201,7 +202,14 @@
   // Tab trong ô nhập trống khi đang hiện chip: điền chip đánh dấu Tab (chip điền chữ đầu tiên; không dùng Tab để mở tab mới).
   // Shift/Ctrl/Alt+Tab và Tab lúc không có chip: để trang xử lý như thường.
   let chipHien = false;
-  const chipTab = () => chips.findIndex((c) => c.hanhDong !== 'moChatMoi');
+  // Kiểu chip: Tab điền chip đầu (không áp cho nút mở chat mới). Kiểu chữ mờ: gợi ý đang hiện mờ, ưu tiên gợi ý theo nội dung
+  // hơn "Tóm tắt & mở chat mới"; sau /tomtat thì chữ mờ là "Mở chat mới với bản tóm tắt", Tab mở luôn.
+  const kieuMo = () => gy.kieu !== 'chip';
+  const chipTab = () => {
+    if (!kieuMo()) return chips.findIndex((c) => c.hanhDong !== 'moChatMoi');
+    const i = chips.findIndex((c) => c.loai !== 'tomTat');
+    return i >= 0 ? i : chips.length ? 0 : -1;
+  };
   function tabChip(e) {
     if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !chipHien) return;
     const el = timO(); if (!el || !(e.target === el || el.contains(e.target)) || norm(chuO(el))) return;
@@ -285,17 +293,73 @@
   const AN = 'all:initial;display:none';
   function datCss(css) { if (css !== cssTruoc) { goc.style.cssText = css; cssTruoc = css; } }
   function an() { if (goc) datCss(AN); }
-  const dangHien = () => !!goc && cssTruoc !== AN && goc.isConnected;
+  const dangHien = () => (!!goc && cssTruoc !== AN && goc.isConnected) || moHien();
+
+  // ---- Chữ mờ trong ô nhập (như Claude Code) ----
+  // Lớp phủ không nhận chuột, đặt đúng chỗ chữ đầu tiên của ô, cùng phông/màu, mờ đi; gõ bất kỳ chữ nào là ẩn (ô không còn trống).
+  // Chữ giữ chỗ của trang ("Hỏi Gemini", "Reply to Claude…") bị làm trong suốt bằng CSS theo sites.js (giuCho), chỉ khi đang hiện chữ mờ;
+  // selector trượt thì lớp phủ có nền cùng màu ô nhập che đi (chừa 2px bên trái cho con trỏ nhấp nháy).
+  let mo = null, moCss = '', moChu = '', moStyle = null;
+  const MO_AN = 'all:initial;display:none';
+  const moHien = () => !!mo && moCss !== MO_AN && mo.isConnected;
+  function datGiuCho(bat) {
+    const h = document.documentElement;
+    if (bat === h.hasAttribute('data-mat-chu-mo')) return;
+    if (bat) {
+      if (!moStyle || !moStyle.isConnected) {
+        moStyle = document.createElement('style');
+        moStyle.textContent = [...(site.giuCho || []), 'textarea::placeholder'].map((sel) => `html[data-mat-chu-mo] ${sel}`).join(',\n') + '{color:transparent!important}';
+        (document.head || h).appendChild(moStyle);
+      }
+      h.setAttribute('data-mat-chu-mo', '');
+    } else h.removeAttribute('data-mat-chu-mo');
+  }
+  function nenCua(e) {
+    for (let x = e; x && x.nodeType === 1; x = x.parentElement) {
+      const b = getComputedStyle(x).backgroundColor;
+      if (b && b !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(b)) return b;
+    }
+    return 'transparent';
+  }
+  function anMo() { if (mo && moCss !== MO_AN) { mo.style.cssText = moCss = MO_AN; } datGiuCho(false); }
+  function veMo(el, c) {
+    if (!mo || !mo.isConnected) {
+      mo = document.createElement('mat-agent-chu-mo');
+      const sh = mo.attachShadow({ mode: 'open' });
+      sh.innerHTML = `<style>
+        .g{display:flex;align-items:center;gap:8px;height:100%;white-space:nowrap;overflow:hidden}
+        .t{overflow:hidden;text-overflow:ellipsis;opacity:.5}
+        .k{flex:none;font:600 10px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 5px;border:1px solid currentColor;border-radius:4px;opacity:.4}
+      </style><div class="g"><span class="t"></span><span class="k">Tab</span></div>`;
+      document.documentElement.appendChild(mo);
+      moCss = moChu = '';
+    }
+    const dich = el.tagName === 'TEXTAREA' ? el : el.querySelector('p') || el;
+    const r = dich.getBoundingClientRect(), ro = el.getBoundingClientRect(), cs = getComputedStyle(dich);
+    const trai = r.left + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + 2;
+    const tren = r.top + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.borderTopWidth) || 0);
+    const cao = cs.lineHeight === 'normal' ? Math.round(parseFloat(cs.fontSize) * 1.4) + 'px' : cs.lineHeight;
+    const rong = Math.max(80, Math.min(ro.right, innerWidth) - trai - 8);
+    const css = `all:initial;position:fixed;z-index:2147483645;pointer-events:none;left:${trai}px;top:${tren}px;width:${rong}px;height:${cao};` +
+      `font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize}/${cao} ${cs.fontFamily};color:${cs.color};background:${nenCua(el)}`;
+    if (css !== moCss) { mo.style.cssText = moCss = css; }
+    const chu = c.hanhDong === 'moChatMoi' ? c.nhan : (c.chu || c.nhan).replace(/\s+/g, ' ').trim();
+    if (chu !== moChu) { mo.shadowRoot.querySelector('.t').textContent = moChu = chu; mo.shadowRoot.querySelector('.g').title = chu; }
+    datGiuCho(true);
+  }
+
   function ve() {
     chipHien = false;
-    if (!chromeOk()) return an();
+    if (!chromeOk()) { anMo(); return an(); }
     const el = timO();
-    if (!el) return an();
+    if (!el) { anMo(); return an(); }
     const t = chuO(el), trong = !norm(t);
     const conTam = tam && Date.now() < tam.het ? tam : null;
     const nhac = !menu && !conTam ? nhacHienTai(t) : null;
     const coChip = !menu && !conTam && trong && gy.chip && chips.length && chipAn !== chipKhoa;
-    if (!menu && !conTam && !nhac && !coChip) return an();
+    const iMo = coChip && kieuMo() ? chipTab() : -1;
+    if (iMo >= 0) { chipHien = true; veMo(el, chips[iMo]); } else anMo();
+    if (!menu && !conTam && !nhac && !(coChip && !kieuMo())) return an();
     if (!goc || !goc.isConnected) tao();
     const r = khungCua(el).getBoundingClientRect();
     const w = Math.max(260, Math.min(r.width, innerWidth - 16));

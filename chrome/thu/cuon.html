@@ -14,7 +14,7 @@
   theoDoi(document.documentElement);
   // Bộ ghi phiên cũng đọc vào Shadow DOM: theo dõi thêm shadowRoot của phần tử tiện ích khi chúng xuất hiện.
   const daTheo = new Set();
-  setInterval(() => { for (const t of ['mat-agent-web', 'mat-agent-goi-y']) for (const e of document.querySelectorAll(t)) if (e.shadowRoot && !daTheo.has(e)) { daTheo.add(e); theoDoi(e.shadowRoot); } }, 100);
+  setInterval(() => { for (const t of ['mat-agent-web', 'mat-agent-goi-y', 'mat-agent-chu-mo']) for (const e of document.querySelectorAll(t)) if (e.shadowRoot && !daTheo.has(e)) { daTheo.add(e); theoDoi(e.shadowRoot); } }, 100);
   const cuon = document.getElementById('cuon'), main = document.querySelector('main');
   let chieu = 1;
   // trang tự cuộn ~50 lần/giây (headless ảo thời gian không tự bắn scroll nên bắn tay)
@@ -28,12 +28,14 @@
   const stream = setInterval(() => { if (a.isConnected) a.firstChild.textContent += 'chữ '; }, 50);
   setTimeout(() => { clearInterval(stream); stop.remove(); a.insertAdjacentHTML('beforeend', '<div data-code-block="true"><div class="cm-editor"><div class="cm-content" contenteditable="true">const cong = (a, b) => a + b;</div></div></div>'); }, 3500);
   setTimeout(() => giaiDoan('stream'), 3600);   // gồm cả thay đổi do chính trang stream
-  // Chờ chip hiện (cần 2 lần đo đứng yên, mỗi lần 2 giây), rồi đếm thay đổi DOM trong 6 giây trang chỉ cuộn, không đổi gì.
+  // Chờ gợi ý (chữ mờ trong ô) hiện (cần 2 lần đo đứng yên, mỗi lần 2 giây), rồi đếm thay đổi DOM trong 6 giây trang chỉ cuộn, không đổi gì.
   setTimeout(() => { dem = 0; }, 9000);
   setTimeout(() => {
     giaiDoan('dungYen');
     const g = document.querySelector('mat-agent-goi-y');
     window.__kq.chips = g && g.style.display !== 'none' ? [...g.shadowRoot.querySelectorAll('.chip')].map((b) => b.textContent) : [];
+    const m = document.querySelector('mat-agent-chu-mo');   // kiểu chữ mờ (mặc định)
+    window.__kq.mo = m && m.style.display !== 'none' ? m.shadowRoot.querySelector('.t').textContent : null;
     clearInterval(cuonLien); ghiKetQua();
   }, 15000);
 </script>

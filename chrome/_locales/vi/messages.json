@@ -408,6 +408,18 @@
   "btnReloadTip": {
     "message": "Mắt Agent vừa được cập nhật hoặc nạp lại: tải lại trang để chạy bản mới. Bấm để tải lại."
   },
+  "optStyle": {
+    "message": "Cách hiện gợi ý câu hỏi tiếp"
+  },
+  "optStyleHint": {
+    "message": "Chữ mờ: 1 gợi ý ngay trong ô nhập, Tab để nhận, gõ chữ khác là biến mất."
+  },
+  "optStyleGhost": {
+    "message": "Chữ mờ trong ô nhập"
+  },
+  "optStyleChips": {
+    "message": "Hàng chip trên ô nhập"
+  },
   "uiLang": {
     "message": "vi"
   }

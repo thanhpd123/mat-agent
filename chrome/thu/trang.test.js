@@ -87,25 +87,30 @@ test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc 
   assert.equal(kq.moTab, 'https://gemini.google.com/app');
 });
 
-test('gợi ý thông minh: dòng "»" của AI bị ẩn và thành chip (Tab điền câu đầu); dòng trong code không tính; không dính vào bản tóm tắt', { skip, timeout: 90000 }, async () => {
+test('gợi ý thông minh: dòng "»" của AI bị ẩn, câu đầu hiện chữ mờ trong ô nhập (Tab nhận, che chữ giữ chỗ); dòng trong code không tính; không dính vào bản tóm tắt', { skip, timeout: 90000 }, async () => {
   const { kq } = await moTrang('thong-minh');
   const b = kq.buoc;
-  assert.deepEqual(b.chipAi.chips, ['Viết test cho hàm cộng', 'Thêm kiểm tra kiểu số', 'Làm hàm cộng nhiều số một lúc, nhận vào một mảng bất kỳ và…'], JSON.stringify(b.chipAi));
+  assert.equal(b.chipAi.mo, 'Viết test cho hàm cộng', JSON.stringify(b.chipAi));
+  assert.deepEqual(b.chipAi.chips, [], 'kiểu chữ mờ: không có hàng chip');
+  assert.equal(b.chipAi.moTrongO, true, 'chữ mờ nằm trong ô nhập');
+  assert.equal(b.chipAi.giuCho, 'rgba(0, 0, 0, 0)', 'chữ giữ chỗ "Hỏi Gemini" trong suốt khi hiện chữ mờ');
   assert.equal(b.chipAi.anD1, true, 'dòng » bị ẩn');
-  assert.equal(b.chipAi.tab, 'Viết test cho hàm cộng');
   assert.equal(b.sauTab.o, 'Viết test cho hàm cộng', 'Tab điền nguyên câu, không gửi');
-  assert.deepEqual(b.chipCode.chips, ['Viết test', 'Giải thích từng phần'], 'dòng » trong khối code: chip theo luật');
+  assert.equal(b.sauTabGo.mo, null, 'ô có chữ: chữ mờ biến mất');
+  assert.equal(b.sauTabGo.giuCho, 'rgb(120, 120, 120)', 'chữ giữ chỗ trả lại');
+  assert.match(b.chipCode.mo || '', /^Viết test cho đoạn code trên/, 'dòng » trong khối code: gợi ý theo luật');
   assert.equal(b.chipCode.anP2, false, 'không ẩn khối code');
   assert.equal(b.chipCode.anD1, true, 'câu trả lời cũ vẫn ẩn');
-  assert.deepEqual(b.chipTomTat.chips, ['Mở chat mới với bản tóm tắt']);
+  assert.equal(b.chipTomTat.mo, 'Mở chat mới với bản tóm tắt');
   assert.equal(b.chipTomTat.anB3, true, 'ẩn cả khối trích dẫn chỉ chứa dòng »');
+  assert.equal(kq.moTab, 'https://gemini.google.com/app', 'Tab mở chat mới');
   assert.ok(kq.tomTat && kq.tomTat.includes('Mục tiêu: hàm cộng') && !kq.tomTat.includes('»'), String(kq.tomTat));
   assert.deepEqual(kq.thay, ['Gemini'], 'ghi trang đã thấy dòng » (cho trang Tuỳ chọn)');
 });
 
 test('trang tự cuộn liên tục (ChatGPT): tiện ích không ghi DOM khi không có gì đổi (lỗi treo CPU/RAM 2/12)', { skip, timeout: 90000 }, async () => {
   const { kq } = await moTrang('cuon', '?host=chatgpt.com');
-  console.log('# số thay đổi DOM:', JSON.stringify(kq.dem), 'chip:', JSON.stringify(kq.chips));
-  assert.deepEqual(kq.chips, ['Viết test', 'Giải thích từng phần'], 'chip vẫn hiện sau khi trả lời xong');
+  console.log('# số thay đổi DOM:', JSON.stringify(kq.dem), 'chữ mờ:', JSON.stringify(kq.mo));
+  assert.match(kq.mo || '', /^Viết test cho đoạn code trên/, 'chữ mờ vẫn hiện sau khi trả lời xong');
   assert.ok(kq.dem.dungYen <= 6, `6 giây trang chỉ cuộn mà tiện ích ghi DOM ${kq.dem.dungYen} lần`);
 });
