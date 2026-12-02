@@ -146,3 +146,13 @@ test('chip từ dòng "»": thay chip theo luật, nhãn dài được cắt, ch
 test('câu dặn vi/en: nhắc đúng ký hiệu » và dấu ngăn |', () => {
   for (const t of Object.values(G.CAU_DAN)) { assert.match(t, /»/); assert.match(t, /" \| "/); }
 });
+
+test('AI đang hỏi lại (câu cuối không có "?") → không gợi ý theo luật; dòng "»" của AI thì vẫn dùng', () => {
+  const hoi = 'Dự án của bạn hiện đang dùng thư viện test nào để mình viết đúng cú pháp? Ví dụ:\nJest\nVitest\nMocha (kèm Chai hoặc assert)\nNode.js test runner (node:test)\nBạn cũng cho mình biết thêm dự án dùng ES Modules (import/export) hay CommonJS (require/module.exports) nếu cần nhé.';
+  assert.ok(G.aiDangHoi(hoi));
+  assert.deepEqual(G.goiYTiep({ chu: hoi, code: 1, buoc: 4 }, {}), []);
+  assert.ok(G.aiDangHoi('Which one do you prefer: A or B.'));
+  assert.ok(!G.aiDangHoi('Đây là hàm cộng hai số. Gọi cong(1, 2) sẽ ra 3.'));
+  assert.ok(!G.aiDangHoi('x'.repeat(1500) + ' Tại sao? Vì regex chặt.\n' + 'y'.repeat(400)), 'bài dài có câu hỏi tu từ ở giữa: không tính');
+  assert.deepEqual(G.goiYTiep({ chu: hoi, ai: ['Dùng Vitest, ES Modules'] }, {}).map((c) => c.chu), ['Dùng Vitest, ES Modules']);
+});

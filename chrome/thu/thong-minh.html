@@ -10,6 +10,8 @@
   window.__kq = { buoc: {} };
   window.open = (u) => { window.__kq.moTab = u; return null; };
   const o = document.querySelector('.ql-editor');
+  // Giống Quill của Gemini: nhận sự kiện dán (preventDefault) nhưng chèn chữ sau 1 nhịp → tiện ích không được chèn thêm lần nữa.
+  o.addEventListener('paste', (e) => { const t = e.clipboardData.getData('text/plain'); e.preventDefault(); setTimeout(() => { o.textContent += t; }, 120); });   // chèn vào chỗ con trỏ (cuối ô), không thay cả ô
   const lop = () => { const g = document.querySelector('mat-agent-goi-y'); return g && g.style.display !== 'none' ? g.shadowRoot : null; };
   const an = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display === 'none' : null; };
   // Kiểu chữ mờ (mặc định): đọc lớp phủ trong ô nhập + chữ giữ chỗ của trang có bị làm trong suốt không.
@@ -30,21 +32,24 @@
   setTimeout(() => {
     ghi('chipAi', { anD1: an('#d1') });
     o.focus(); o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
-    ghi('sauTab');
+  }, 6500);
+  setTimeout(() => {
+    o.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    ghi('sauTab');     // sau khi "Quill" dán xong (chậm 120 ms) và tiện ích chờ xong: chữ chỉ có 1 lần
     ghi('sauTabGo');   // ô đã có chữ: chữ mờ phải biến mất, chữ giữ chỗ trả lại như cũ
     o.textContent = ''; o.dispatchEvent(new InputEvent('input', { bubbles: true }));
-  }, 6500);
+  }, 7300);
   setTimeout(() => themTinGia('Cho ví dụ dòng gợi ý',
-    '<p>Ví dụ trong code:</p><pre id="p2"><code>» a | b</code></pre>'), 7000);
-  setTimeout(() => ghi('chipCode', { anP2: an('#p2'), anD1: an('#d1') }), 12500);
+    '<p>Ví dụ trong code:</p><pre id="p2"><code>» a | b</code></pre>'), 7500);
+  setTimeout(() => ghi('chipCode', { anP2: an('#p2'), anD1: an('#d1') }), 13000);
   setTimeout(() => themTinGia('Tóm tắt cuộc trò chuyện này để mình mở chat mới và làm tiếp. Gồm: mục tiêu; những gì đã chốt',
-    '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul><blockquote id="b3"><p>» Mở chat mới | Làm tiếp bước 2</p></blockquote>'), 13000);
+    '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul><blockquote id="b3"><p>» Mở chat mới | Làm tiếp bước 2</p></blockquote>'), 13500);
   setTimeout(() => {
     ghi('chipTomTat', { anB3: an('#b3') });
     o.focus(); o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
     window.__kq.tomTat = (window.__local && window.__local.matTomTat || {}).chu || null;
     window.__kq.thay = Object.keys((window.__local && window.__local.thayGoiY) || {});
-  }, 18500);
-  setTimeout(ghiKetQua, 19000);
+  }, 19000);
+  setTimeout(ghiKetQua, 19500);
 </script>
 <script src="/luat.js"></script><script src="/sites.js"></script><script src="/do.js"></script><script src="/goi-y.js"></script><script src="/goi-y-ui.js"></script>

@@ -138,8 +138,8 @@
     }
     if (!String(tra.chu || '').trim()) return [];
     const chu = String(tra.chu).trim();
-    // AI đang hỏi lại người dùng → để người dùng trả lời, không chen gợi ý.
-    if (/[?？]\s*$/.test(chu.slice(-160).replace(/[)\]*_`\s]+$/, ''))) return [];
+    // AI đang hỏi lại người dùng → để người dùng trả lời, không chen gợi ý theo luật (gợi ý của chính AI qua dòng "»" thì vẫn dùng).
+    if (aiDangHoi(chu)) return [];
     const out = [];
     if (ctx && ctx.token > c.daiVang) out.push(chip('tomTat', { hanhDong: 'tomTat' }));
     if (tra.code > 0) out.push(chip('test'), chip('giaiCode'));
@@ -148,6 +148,16 @@
     if (L.uocToken(chu) > 700) out.push(chip('tomLai'));
     if (!out.length || (out.length === 1 && out[0].loai === 'tomTat')) out.push(chip('phanBien'));
     return out.slice(0, 3);
+  }
+
+  // AI hỏi lại: câu cuối có "?"; câu trả lời ngắn mà có câu hỏi (vd "Dự án dùng thư viện test nào? Ví dụ: Jest, Vitest… cho mình biết nhé.");
+  // hoặc đoạn cuối nhờ người dùng cho biết/chọn.
+  const NHO_TRA_LOI = /(cho (mình|tôi|em|anh|chị) biết|bạn (muốn|có muốn|chọn|thích|đang dùng|dùng) .*(nào|gì|không)|bạn chọn|let me know|which (one|option|do you)|do you (want|prefer)|would you like)/iu;
+  function aiDangHoi(chu) {
+    const t = String(chu || '').trim();
+    if (/[?？]\s*$/.test(t.slice(-160).replace(/[)\]*_`\s]+$/, ''))) return true;
+    if (t.length < 1200 && /[?？](\s|$)/.test(t)) return true;
+    return NHO_TRA_LOI.test(t.slice(-300));
   }
 
   // Đếm mục danh sách đánh số trong chữ thuần (khi trang không dùng <ol>): "1. …", "2) …", "Bước 3: …"
@@ -194,7 +204,7 @@
     return null;
   }
 
-  const api = { LENH, dsLenh, noiDung, khopLenh, doanNgonNgu, nhacKhiGo, goiYTiep, demBuoc, TEN_HOP_LE, CAU_DAN, laDongGoiY, tachCau, tachDongGoiY };
+  const api = { LENH, dsLenh, noiDung, khopLenh, doanNgonNgu, nhacKhiGo, goiYTiep, demBuoc, aiDangHoi, TEN_HOP_LE, CAU_DAN, laDongGoiY, tachCau, tachDongGoiY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.MatGoiY = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

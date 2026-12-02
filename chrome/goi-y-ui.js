@@ -68,27 +68,37 @@
   const ngHoiThoai = () => { const h = cuoi(site.hoi); return G.doanNgonNgu(h ? h.textContent : '', ngMacDinh()); };
 
   // ---- Điền ô nhập: dán giả (ProseMirror/Quill tự xử lý, giữ xuống dòng) → execCommand → chép clipboard ----
+  // Trình soạn thảo nhận sự kiện dán (preventDefault) nhưng chèn chữ SAU một nhịp (Quill của Gemini): phải chờ nó xong, không thì
+  // đường lùi execCommand chèn thêm lần nữa → chữ bị lặp đôi (lỗi thử thật 2/12/2026). Chờ tối đa ~600 ms rồi mới lùi.
   function dien(el, chu) {
     el.focus();
     if (el.tagName === 'TEXTAREA') {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, chu);
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      return true;
+      return;
     }
     const dung = () => norm(chuO(el)) === norm(chu);
     const chonHet = () => { const r = document.createRange(); r.selectNodeContents(el); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); };
+    const lui = () => {
+      if (dung()) return;
+      chonHet();   // chọn hết rồi chèn: thay toàn bộ ô (kể cả phần trình soạn thảo đã dán dở), không cộng dồn
+      try { document.execCommand('insertText', false, chu); } catch {}
+      if (dung()) return;
+      try { navigator.clipboard.writeText(chu); } catch {}
+      baoTam(M('fillCopied'));
+    };
     chonHet();
+    let nhan = false;
     try {
       const dt = new DataTransfer(); dt.setData('text/plain', chu);
-      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      el.dispatchEvent(ev);
+      nhan = ev.defaultPrevented;
     } catch {}
-    if (dung()) return true;
-    chonHet();
-    try { document.execCommand('insertText', false, chu); } catch {}
-    if (dung()) return true;
-    try { navigator.clipboard.writeText(chu); } catch {}
-    baoTam(M('fillCopied'));
-    return false;
+    if (dung()) return;
+    if (!nhan) return lui();
+    let lan = 0;
+    const cho = setInterval(() => { if (dung() || ++lan >= 12) { clearInterval(cho); lui(); } }, 50);
   }
   let tam = null;   // thông báo ngắn trên lớp gợi ý
   function baoTam(chu) { tam = { chu, het: Date.now() + 7000 }; ve(); setTimeout(ve, 7100); }
