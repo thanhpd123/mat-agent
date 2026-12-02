@@ -402,6 +402,12 @@
   "optWhereGemini": {
     "message": "Saved info → Add"
   },
+  "btnReload": {
+    "message": "👁 ↻ Reload page (F5)"
+  },
+  "btnReloadTip": {
+    "message": "Mắt Agent was updated or reloaded: reload this page to run the new version. Click to reload."
+  },
   "uiLang": {
     "message": "en"
   }

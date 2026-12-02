@@ -402,6 +402,12 @@
   "optWhereGemini": {
     "message": "Saved info (Thông tin đã lưu) → Thêm"
   },
+  "btnReload": {
+    "message": "👁 ↻ Tải lại trang (F5)"
+  },
+  "btnReloadTip": {
+    "message": "Mắt Agent vừa được cập nhật hoặc nạp lại: tải lại trang để chạy bản mới. Bấm để tải lại."
+  },
   "uiLang": {
     "message": "vi"
   }

@@ -14,6 +14,17 @@
   let daGui = new Set(), badgeTruoc = '', moBang = false, ketQua = null;
 
   const chromeOk = () => { try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch { return false; } };
+  // Nạp lại/cập nhật tiện ích thì script cũ trên tab đang mở mất kết nối (Chrome không tự nạp script mới vào tab cũ).
+  // Lấy sẵn chữ lúc còn kết nối (sau đó chrome.i18n hỏng), để nút báo "tải lại trang" thay vì đứng im ở số cũ.
+  const CHU_F5 = L.M('btnReload'), TIP_F5 = L.M('btnReloadTip');
+  let hetKetNoi = false;
+  function baoTaiLai() {
+    hetKetNoi = true;
+    if (!nut) return;
+    nut.textContent = CHU_F5; nut.title = TIP_F5; nut.style.background = MAU.loi; nut.dataset.muc = 'loi';
+    if (goc) goc.style.display = '';
+    if (bang) bang.hidden = true;
+  }
   const gui = (m) => { if (!chromeOk()) return; try { chrome.runtime.sendMessage(m).catch(() => {}); } catch {} };
 
   try {
@@ -55,7 +66,7 @@
   }
 
   function tick() {
-    if (!chromeOk()) { clearInterval(hen); return; }
+    if (!chromeOk()) { clearInterval(hen); baoTaiLai(); return; }
     if (location.pathname !== duongDan) {               // đổi hội thoại (trang 1 khung, không tải lại)
       duongDan = location.pathname; batDau = Date.now(); mocTruoc = ''; nen = null; daGui = new Set();
     }
@@ -107,7 +118,7 @@
     </style><div class="bang" hidden></div><div class="nut"></div>`;
     sh.querySelector('.nut').title = L.M('btnTitle');
     nut = sh.querySelector('.nut'); bang = sh.querySelector('.bang');
-    nut.addEventListener('click', () => { moBang = !moBang; ve(); });
+    nut.addEventListener('click', () => { if (hetKetNoi) return location.reload(); moBang = !moBang; ve(); });
     bang.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.l === 'tuy') gui({ loai: 'tuyChon' });
