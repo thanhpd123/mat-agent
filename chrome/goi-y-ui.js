@@ -172,7 +172,9 @@
   } catch {}
 
   // ---- Giao diện (Shadow DOM) ----
-  let goc = null, hop = null;
+  // Chỉ ghi DOM khi nội dung/vị trí thật sự đổi: trang chat thật (ChatGPT) có bộ ghi phiên ghi lại MỌI thay đổi DOM,
+  // mà ve() chạy theo từng sự kiện scroll (~50 lần/giây lúc AI đang trả lời) → ghi lặp làm tab treo CPU, RAM tăng dần.
+  let goc = null, hop = null, cssTruoc = '', htmlTruoc = '';
   function tao() {
     goc = document.createElement('mat-agent-goi-y');
     const sh = goc.attachShadow({ mode: 'open' });
@@ -205,8 +207,12 @@
       else if (t.dataset.tat) { chipAn = chipKhoa; tam = null; ve(); }
     });
     document.documentElement.appendChild(goc);
+    cssTruoc = htmlTruoc = '';
   }
-  function an() { if (goc) goc.style.display = 'none'; }
+  const AN = 'all:initial;display:none';
+  function datCss(css) { if (css !== cssTruoc) { goc.style.cssText = css; cssTruoc = css; } }
+  function an() { if (goc) datCss(AN); }
+  const dangHien = () => !!goc && cssTruoc !== AN && goc.isConnected;
   function ve() {
     if (!chromeOk()) return an();
     const el = timO();
@@ -219,22 +225,27 @@
     if (!goc || !goc.isConnected) tao();
     const r = khungCua(el).getBoundingClientRect();
     const w = Math.max(260, Math.min(r.width, innerWidth - 16));
-    goc.style.cssText = `all:initial;position:fixed;z-index:2147483645;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;bottom:${Math.max(8, innerHeight - r.top + 6)}px;width:${w}px`;
+    datCss(`all:initial;position:fixed;z-index:2147483645;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;bottom:${Math.max(8, innerHeight - r.top + 6)}px;width:${w}px`);
+    let html;
     if (menu) {
       const tenUi = (l) => kichHoat() + (uiNg() === 'en' ? l.en : l.ten);
-      hop.innerHTML = `<div class="menu">${menu.ds.map((l, i) => `<div class="muc${i === menu.chon ? ' chon' : ''}" data-i="${i}"><b>${esc(tenUi(l))}</b><span>${esc(G.noiDung(l, uiNg()).mo || '')}</span></div>`).join('')
+      html = `<div class="menu">${menu.ds.map((l, i) => `<div class="muc${i === menu.chon ? ' chon' : ''}" data-i="${i}"><b>${esc(tenUi(l))}</b><span>${esc(G.noiDung(l, uiNg()).mo || '')}</span></div>`).join('')
         }<div class="goi">${esc(menu.ds.length ? M('menuKeys') : M('menuNone'))}</div></div>`;
+      if (html === htmlTruoc) return;
+      hop.innerHTML = htmlTruoc = html;
       // Tự cuộn trong menu (không dùng scrollIntoView: nó cuộn cả trang chat)
       const c = hop.querySelector('.chon'), m = hop.querySelector('.menu');
       if (c && m) { if (c.offsetTop < m.scrollTop) m.scrollTop = c.offsetTop; else if (c.offsetTop + c.offsetHeight > m.scrollTop + m.clientHeight) m.scrollTop = c.offsetTop + c.offsetHeight - m.clientHeight; }
+      return;
     } else if (conTam) {
-      hop.innerHTML = `<div class="nhac"><span>${esc(conTam.chu)}</span><button class="x" data-tat="1">✕</button></div>`;
+      html = `<div class="nhac"><span>${esc(conTam.chu)}</span><button class="x" data-tat="1">✕</button></div>`;
     } else if (nhac) {
-      hop.innerHTML = `<div class="nhac"><span>💡 ${esc(nhac.chu)}</span><button class="x" data-an="${esc(nhac.loai)}" title="${esc(M('hintHide'))}">✕</button></div>`;
+      html = `<div class="nhac"><span>💡 ${esc(nhac.chu)}</span><button class="x" data-an="${esc(nhac.loai)}" title="${esc(M('hintHide'))}">✕</button></div>`;
     } else {
-      hop.innerHTML = `<div class="chips">${chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c.nhan)}</button>`).join('')
+      html = `<div class="chips">${chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c.nhan)}</button>`).join('')
         }<button class="x" data-tat="1" title="${esc(M('chipHide'))}">✕</button></div>`;
     }
+    if (html !== htmlTruoc) hop.innerHTML = htmlTruoc = html;
   }
 
   // ---- Nhịp ----
@@ -243,7 +254,7 @@
   document.addEventListener('input', () => { xetMenu(); veSau(); }, true);
   document.addEventListener('paste', () => setTimeout(() => { xetMenu(); ve(); }, 50), true);
   addEventListener('resize', veSau);
-  addEventListener('scroll', veSau, true);
+  addEventListener('scroll', () => { if (dangHien()) veSau(); }, true);   // đang ẩn thì cuộn không đổi gì: khỏi đo lại
   (globalThis.__matNghe = globalThis.__matNghe || []).push((kq) => {   // do.js gọi mỗi 2 giây
     s = kq;
     if (location.pathname !== duong) { duong = location.pathname; anNhac = new Set(); chips = []; traTruoc = ''; chipKhoa = ''; chipAn = ''; menu = null; }

@@ -49,8 +49,7 @@
     const s = { site, token, hoi: hoi.els.length, dap: dap.els.length, tep: tep.els.length, dan: L.uocToken(oNhap()),
       sel: { hoi: hoi.sel, dap: dap.sel, tep: tep.sel } };
     const laChat = site.chat.test(location.pathname);
-    const coChu = (document.querySelector('main') || document.body).textContent.length > 800;
-    s.loiDoc = laChat && !s.hoi && !s.dap && coChu && Date.now() - batDau > 15000;
+    s.loiDoc = laChat && !s.hoi && !s.dap && Date.now() - batDau > 15000 && (document.querySelector('main') || document.body).textContent.length > 800;
     s.canhBao = s.loiDoc ? [] : L.danhGia(s, cfg);
     return s;
   }
@@ -87,7 +86,7 @@
   }
 
   // ---- Giao diện trên trang (Shadow DOM để không lẫn CSS của trang) ----
-  let goc = null, nut = null, bang = null;
+  let goc = null, nut = null, bang = null, bangTruoc = '';
   function taoGiaoDien() {
     goc = document.createElement('mat-agent-web');
     goc.style.cssText = 'all:initial;position:fixed;right:10px;bottom:96px;z-index:2147483646';
@@ -126,24 +125,27 @@
     const khoaBadge = chuBadge + muc;
     if (khoaBadge !== badgeTruoc) { badgeTruoc = khoaBadge; gui({ loai: 'badge', text: chuBadge, mau: MAU[muc] }); }
 
-    if (!cfg.huyHieu) { if (goc) goc.style.display = 'none'; return; }
+    // Chỉ ghi DOM khi đổi (trang có bộ ghi phiên ghi lại mọi thay đổi DOM, xem goi-y-ui.js).
+    const dat = (o, k, v) => { if (o[k] !== v) o[k] = v; };
+    if (!cfg.huyHieu) { if (goc) dat(goc.style, 'display', 'none'); return; }
     if (!s) return;
-    if (!goc || !goc.isConnected) taoGiaoDien();
-    goc.style.display = '';
-    nut.style.background = MAU[muc];
-    nut.textContent = s.loiDoc ? L.M('btnUnreadable') :
-      `👁 ≈${L.k(s.token)} · ${L.M('btnAsks', s.hoi)}${s.tep ? ` · ${L.M(s.tep === 1 ? 'btnFiles1' : 'btnFilesN', s.tep)}` : ''}${s.canhBao.length ? ` · ⚠${s.canhBao.length}` : ''}`;
-    bang.hidden = !moBang;
+    if (!goc || !goc.isConnected) { taoGiaoDien(); bangTruoc = ''; }
+    dat(goc.style, 'display', '');
+    if (nut.dataset.muc !== muc) { nut.dataset.muc = muc; nut.style.background = MAU[muc]; }   // style.background đọc lại ra rgb(), không so được
+    dat(nut, 'textContent', s.loiDoc ? L.M('btnUnreadable') :
+      `👁 ≈${L.k(s.token)} · ${L.M('btnAsks', s.hoi)}${s.tep ? ` · ${L.M(s.tep === 1 ? 'btnFiles1' : 'btnFilesN', s.tep)}` : ''}${s.canhBao.length ? ` · ⚠${s.canhBao.length}` : ''}`);
+    dat(bang, 'hidden', !moBang);
     if (!moBang) return;
     const cb = s.canhBao.map((c) => `<div class="cb" style="border-color:${MAU[c.muc]}">${esc(c.chu)}</div>`).join('');
     const loi = s.loiDoc ? `<div class="cb" style="border-color:${MAU.loi}">${L.M('panelNoRead', esc(site.ten))}</div>` : '';
-    bang.innerHTML = `<h4>Mắt Agent · ${esc(site.ten)}</h4>
+    const html = `<h4>Mắt Agent · ${esc(site.ten)}</h4>
       <div class="so"><span>${L.M('panelLen')}</span><b>${L.M('panelTokens', L.k(s.token))}</b><span>${L.M('panelAsks')}</span><b>${s.hoi}</b>
       <span>${L.M('panelReplies')}</span><b>${s.dap}</b><span>${L.M('panelFiles')}</span><b>${s.tep}</b>${s.dan ? `<span>${L.M('panelInput')}</span><b>${L.M('panelTokens', L.k(s.dan))}</b>` : ''}</div>
       ${loi}${cb || (s.loiDoc ? '' : `<div class="ghi">${L.M('panelNothing')}</div>`)}
       <div class="ghi">${L.M('panelNote')}</div>
       <div class="ghi">${L.M('panelRead')} ${esc(s.sel.hoi || '—')} · ${esc(s.sel.dap || '—')} · ${esc(s.sel.tep || '—')}</div>
       <div class="dong"><button data-l="tuy">${L.M('btnOptions')}</button><button data-l="bao" title="${esc(L.M('btnReportTitle'))}">${L.M('btnReport')}</button><button data-l="an">${L.M('btnClose')}</button></div>`;
+    if (html !== bangTruoc) bang.innerHTML = bangTruoc = html;
   }
 
   let henGo = 0;

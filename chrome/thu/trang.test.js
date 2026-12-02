@@ -85,3 +85,10 @@ test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc 
   assert.deepEqual(b.chipTomTat.chips, ['Mở chat mới với bản tóm tắt'], JSON.stringify(b.chipTomTat));
   assert.equal(kq.moTab, 'https://gemini.google.com/app');
 });
+
+test('trang tự cuộn liên tục (ChatGPT): tiện ích không ghi DOM khi không có gì đổi (lỗi treo CPU/RAM 2/12)', { skip, timeout: 90000 }, async () => {
+  const { kq } = await moTrang('cuon', '?host=chatgpt.com');
+  console.log('# số thay đổi DOM:', JSON.stringify(kq.dem), 'chip:', JSON.stringify(kq.chips));
+  assert.deepEqual(kq.chips, ['Viết test', 'Giải thích từng phần'], 'chip vẫn hiện sau khi trả lời xong');
+  assert.ok(kq.dem.dungYen <= 6, `6 giây trang chỉ cuộn mà tiện ích ghi DOM ${kq.dem.dungYen} lần`);
+});
