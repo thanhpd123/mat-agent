@@ -24,7 +24,7 @@ const DEFAULTS = {
   ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
   docLai: 3,               // cùng 1 file bị Read đọc lặp lại bấy nhiêu lần
   docTo: 30000,            // Read đọc nguyên file (không offset/limit) dài hơn bấy nhiêu ký tự (~7.5k token)
-  xoaLieu: true,           // cảnh báo lệnh nguy hiểm (rm -rf, curl | sh, diff | head ngay trước lệnh xoá)
+  xoaLieu: true,           // cảnh báo lệnh nguy hiểm (rm -rf, curl/wget | sh, diff | head ngay trước lệnh xoá)
   khongGoiYHaModel: false, // true = luật tongToken không gợi ý hạ model (Sonnet/model nhẹ) hay /effort
 };
 const notes = () => ({ _ghi_chu: t('cfgNote') });
@@ -45,7 +45,7 @@ function loadConfig(confDir) {
 const k = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
 const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playwright|puppeteer/i;
 const RM_RF_RE = /(?:^|[;&|\n(]\s*)(?:sudo\s+)?rm\s+(?:-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-[a-zA-Z]*r\b[^;&|\n]*-[a-zA-Z]*f|-[a-zA-Z]*f\b[^;&|\n]*-[a-zA-Z]*r|--recursive\b[^;&|\n]*--force|--force\b[^;&|\n]*--recursive)\b/;
-const CURL_PIPE_RE = /(?:^|[;&|\n(]\s*)curl\b[^;&\n]*\|\s*(?:sudo\s+)?(?:\/(?:usr\/)?bin\/)?(?:ba)?sh\b/;
+const CURL_PIPE_RE = /(?:^|[;&|\n(]\s*)(?:curl|wget)\b[^;&\n]*(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:\/(?:usr\/)?bin\/)?(?:ba)?sh\b/;
 const DIFF_HEAD_RE = /(?:^|[;&|\n(]\s*)diff\b[^;&\n]*\|\s*head\b/;
 const DEL_CMD_RE = /(?:^|[;&|\n(]\s*)(?:sudo\s+)?(?:rm\b|(?:gio\s+)?trash(?:-put)?\b|rmtrash\b)/;
 
