@@ -18,10 +18,10 @@
     },
     'chatgpt.com': {
       ten: 'ChatGPT', kho: 'Project',
-      chat: /\/c\/./,
-      hoi: ['[data-message-author-role="user"]'],
-      dap: ['[data-message-author-role="assistant"]'],
-      tep: ['[data-message-author-role="user"] img', '[data-testid*="attachment"]', '[data-message-author-role="user"] a[download]'],
+      chat: /\/u?c\/./,                          // /c/… (đã đăng nhập), /uc/… (chưa đăng nhập, 12/2026)
+      hoi: ['[data-message-author-role="user"]', '[data-message-role="user"]'],
+      dap: ['[data-message-author-role="assistant"]', '[data-message-role="assistant"]'],
+      tep: ['[data-message-author-role="user"] img', '[data-message-role="user"] img', '[data-testid*="attachment"]', '[data-message-author-role="user"] a[download]'],
       o: ['#prompt-textarea', '[contenteditable="true"]', 'textarea'],
       khung: ['form', '[data-type="unified-composer"]'],
       dangTraLoi: ['[data-testid="stop-button"]', 'button[aria-label*="Stop" i]'],

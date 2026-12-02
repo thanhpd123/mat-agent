@@ -58,7 +58,10 @@
     return null;
   }
   const dangTraLoi = () => (site.dangTraLoi || []).some((sel) => { try { return !!document.querySelector(sel); } catch { return false; } });
-  const ngHoiThoai = () => { const h = cuoi(site.hoi); return G.doanNgonNgu(h ? h.textContent : '', uiNg()); };
+  // Ngôn ngữ câu lệnh: theo tin hỏi cuối; chat trống thì theo ngôn ngữ trang web ưu tiên của trình duyệt (navigator.language),
+  // vì nhiều người để giao diện Chrome tiếng Anh mà vẫn chat tiếng Việt.
+  const ngMacDinh = () => /^vi/i.test(navigator.language || '') ? 'vi' : uiNg();
+  const ngHoiThoai = () => { const h = cuoi(site.hoi); return G.doanNgonNgu(h ? h.textContent : '', ngMacDinh()); };
 
   // ---- Điền ô nhập: dán giả (ProseMirror/Quill tự xử lý, giữ xuống dòng) → execCommand → chép clipboard ----
   function dien(el, chu) {
@@ -133,7 +136,7 @@
     const sauTomTat = G.LENH.filter((l) => l.tomTat).some((l) => [l.vi.chu, l.enT.chu].some((t) => hoiCuoi.startsWith(norm(t).slice(0, 40))));
     const buocOl = Math.max(0, ...[...dap.querySelectorAll('ol')].map((o) => o.querySelectorAll(':scope > li').length));
     chips = G.goiYTiep({ chu, code: dap.querySelectorAll('pre').length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
-      { token: s ? s.token : 0, cfg: nguong, ngonNgu: G.doanNgonNgu(hoiCuoi, uiNg()), sauTomTat });
+      { token: s ? s.token : 0, cfg: nguong, ngonNgu: G.doanNgonNgu(hoiCuoi, ngMacDinh()), sauTomTat });
     chipKhoa = khoa; traCuoi = chu;
   }
   function bamChip(c) {
@@ -176,7 +179,7 @@
     sh.innerHTML = `<style>
       .hop{font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#e8e8e8}
       .menu,.nhac{background:#1f1f1f;border:1px solid #444;border-radius:10px;box-shadow:0 4px 16px #0006;overflow:hidden}
-      .menu{max-height:260px;overflow:auto;padding:4px}
+      .menu{position:relative;max-height:260px;overflow:auto;padding:4px}   /* relative: offsetTop của mục tính trong menu */
       .muc{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:7px;cursor:pointer}
       .muc b{font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#9cf;min-width:90px}
       .muc span{color:#ccc}
@@ -221,7 +224,9 @@
       const tenUi = (l) => kichHoat() + (uiNg() === 'en' ? l.en : l.ten);
       hop.innerHTML = `<div class="menu">${menu.ds.map((l, i) => `<div class="muc${i === menu.chon ? ' chon' : ''}" data-i="${i}"><b>${esc(tenUi(l))}</b><span>${esc(G.noiDung(l, uiNg()).mo || '')}</span></div>`).join('')
         }<div class="goi">${esc(menu.ds.length ? M('menuKeys') : M('menuNone'))}</div></div>`;
-      const c = hop.querySelector('.chon'); if (c) c.scrollIntoView({ block: 'nearest' });
+      // Tự cuộn trong menu (không dùng scrollIntoView: nó cuộn cả trang chat)
+      const c = hop.querySelector('.chon'), m = hop.querySelector('.menu');
+      if (c && m) { if (c.offsetTop < m.scrollTop) m.scrollTop = c.offsetTop; else if (c.offsetTop + c.offsetHeight > m.scrollTop + m.clientHeight) m.scrollTop = c.offsetTop + c.offsetHeight - m.clientHeight; }
     } else if (conTam) {
       hop.innerHTML = `<div class="nhac"><span>${esc(conTam.chu)}</span><button class="x" data-tat="1">✕</button></div>`;
     } else if (nhac) {
