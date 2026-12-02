@@ -122,8 +122,8 @@ Mắt Agent còn có bản cho máy tính, xem agent Claude Code / Antigravity C
   - EN: `Help users write clearer prompts and save usage quota on claude.ai, ChatGPT, and Gemini by warning when chats get too long and offering local rule-based slash commands, prompt tips, and follow-up suggestions.`
   - VI (tham khảo): `Giúp người dùng hỏi AI rõ hơn và tiết kiệm lượt dùng trên claude.ai, ChatGPT, Gemini bằng cảnh báo hội thoại dài và gợi ý chạy trong máy (lệnh /, nhắc khi gõ, chip câu hỏi tiếp).`
 - **storage:**
-  - EN: `Stores user-configured warning thresholds and suggestion toggles (chrome.storage.sync), user-defined custom slash commands and already-shown warning keys without chat content (chrome.storage.local), and briefly passes a summary to a new chat tab when the user clicks "Open new chat with this summary" (cleared immediately after pasting or after 2 minutes).`
-  - VI (tham khảo): `Lưu ngưỡng cảnh báo và bật/tắt gợi ý (storage.sync), lệnh riêng do người dùng tự thêm và danh sách cảnh báo đã hiện không kèm nội dung chat (storage.local), và giữ tạm bản tóm tắt khi người dùng bấm "Mở chat mới với bản tóm tắt" (xoá ngay khi dán hoặc tối đa 2 phút).`
+  - EN: `Stores user-configured warning thresholds and suggestion toggles (chrome.storage.sync), user-defined custom slash commands and already-shown warning keys without chat content (chrome.storage.local), and briefly passes a summary to a new chat tab when the user clicks "Open new chat with this summary" (the new chat tab reads it once and deletes it; anything older than 2 minutes is discarded unused).`
+  - VI (tham khảo): `Lưu ngưỡng cảnh báo và bật/tắt gợi ý (storage.sync), lệnh riêng do người dùng tự thêm và danh sách cảnh báo đã hiện không kèm nội dung chat (storage.local), và giữ tạm bản tóm tắt khi người dùng bấm "Mở chat mới với bản tóm tắt" (trang chat mới đọc 1 lần rồi xoá; cũ hơn 2 phút thì xoá, không dùng).`
 - **notifications:**
   - EN: `Show desktop notifications when a conversation crosses a configured warning threshold.`
   - VI (tham khảo): `Hiện thông báo khi cuộc chat vượt ngưỡng cảnh báo.`
