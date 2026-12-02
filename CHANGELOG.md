@@ -17,6 +17,9 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 - Tiện ích Chrome: tên và mô tả theo ngôn ngữ trình duyệt (`default_locale` = en); chuỗi trên trang chat, bảng chi tiết, trang tuỳ chọn, Issue "Báo đọc sai" đều có tiếng Anh.
 - Tiện ích Chrome 0.2.1: rút gọn mô tả còn 128 ký tự (Chrome Web Store nhận tối đa 132). Thêm ảnh + mô tả cho cửa hàng (`cua-hang/`).
 ### Sửa
+- Tiện ích Chrome 0.4.0 trên Gemini: nhấn Tab/chọn lệnh bị điền chữ 2 lần (Quill chèn chậm sau sự kiện dán).
+- Tiện ích Chrome 0.4.0: không gợi ý theo luật khi AI đang hỏi lại người dùng (kể cả khi câu cuối không có dấu `?`).
+- Tiện ích Chrome 0.4.0: nút trên trang báo "Tải lại trang (F5)" khi tiện ích vừa nạp lại/cập nhật, thay vì đứng im ở số cũ.
 - Tiện ích Chrome: nút và bảng trên trang chat hiện đúng phông chữ đơn cách (trước bị phông có chân do `all:initial`).
 
 ## [0.5.0] — 2026-12-02
@@ -28,10 +31,6 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 - Luật cảnh báo `docLai` (đọc lại cùng một file, cùng một đoạn ≥ 3 lần bằng Read; đọc lần lượt các đoạn khác nhau không tính) và `docTo` (Read đọc nguyên file lớn không có `offset`/`limit`, ngưỡng chỉnh trong `canh-bao.json`), hỗ trợ cả Claude Code và agy.
 - Luật cảnh báo `xoaLieu`: phát hiện lệnh Bash `rm -rf`, `curl`/`wget … | sh`/`| bash`, hoặc `diff … | head` ngay trước lệnh xoá (`rm`/`trash`) trong cùng phiên.
 - Tuỳ chọn `khongGoiYHaModel: true` trong `canh-bao.json` để luật `tongToken` bỏ gợi ý hạ model / `/effort` (mặc định `false`, giữ như cũ).
-### Sửa (tiện ích 0.4.0)
-- Gemini: nhấn Tab/chọn lệnh bị điền chữ 2 lần (Quill chèn chậm sau sự kiện dán).
-- Không gợi ý theo luật khi AI đang hỏi lại người dùng (kể cả khi câu cuối không có dấu `?`).
-- Nút trên trang báo "Tải lại trang (F5)" khi tiện ích vừa nạp lại/cập nhật, thay vì đứng im ở số cũ.
 ### Đổi
 - Tài liệu `docs/dung-ai-dung-cach.md`: bổ sung 3 dòng vào bảng nguồn lời khuyên cho `docLai`/`docTo`, `xoaLieu` và `khongGoiYHaModel`.
 ### Sửa
