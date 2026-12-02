@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Thử gợi ý - Gemini</title>
+<!-- Trang giả kiểu Gemini có ô nhập contenteditable. Kịch bản: menu "/" (Enter điền, không gửi), Enter thường vẫn gửi, Esc đóng menu,
+     nhắc khi gõ, chip gợi ý sau câu trả lời có code, chip "Mở chat mới với bản tóm tắt" sau /tomtat. Kết quả ghi vào window.__kq. -->
+<script src="/thu/gia.js"></script>
+<main></main>
+<input-area-v2 style="display:block;margin-top:400px;width:600px"><rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></rich-textarea></input-area-v2>
+<script>
+  window.__kq = { gui: [], buoc: {} };
+  window.open = (u) => { window.__kq.moTab = u; return null; };
+  const o = document.querySelector('.ql-editor');
+  // "Trang" tự gửi tin khi bấm Enter (giống trang chat thật): ghi lại chữ đã gửi rồi xoá ô.
+  o.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.__kq.gui.push(o.innerText.trim()); o.textContent = ''; } });
+  const lop = () => { const g = document.querySelector('mat-agent-goi-y'); return g && g.style.display !== 'none' ? g.shadowRoot : null; };
+  const go = (t) => { o.focus(); o.textContent = t; const r = document.createRange(); r.selectNodeContents(o); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); o.dispatchEvent(new InputEvent('input', { bubbles: true })); };
+  const phim = (k) => o.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  const ghi = (ten) => { const sh = lop(); window.__kq.buoc[ten] = {
+    menu: sh ? [...sh.querySelectorAll('.muc b')].map((b) => b.textContent) : [],
+    nhac: sh && sh.querySelector('.nhac span') ? sh.querySelector('.nhac span').textContent : null,
+    chips: sh ? [...sh.querySelectorAll('.chip')].map((b) => b.textContent) : [],
+    o: o.innerText.trim() }; };
+  const themTinGia = (hoi, dapHtml) => {
+    const main = document.querySelector('main');
+    const q = document.createElement('user-query'); q.innerHTML = `<div class="query-text"></div>`; q.firstChild.textContent = hoi;
+    const a = document.createElement('model-response'); a.innerHTML = `<message-content>${dapHtml}</message-content>`;
+    main.append(q, a);
+  };
+  setTimeout(() => { go('/tom'); }, 1000);
+  setTimeout(() => { ghi('menuTom'); phim('Enter'); ghi('sauEnter'); }, 1300);
+  setTimeout(() => { go('/'); }, 1600);
+  setTimeout(() => { ghi('menuTatCa'); phim('ArrowDown'); phim('Tab'); ghi('sauTab'); }, 1900);
+  setTimeout(() => { go('xin chào'); }, 2200);
+  setTimeout(() => { ghi('chuThuong'); phim('Enter'); }, 2500);
+  setTimeout(() => { go('/te'); }, 2800);
+  setTimeout(() => { phim('Escape'); ghi('sauEsc'); phim('Enter'); }, 3100);
+  setTimeout(() => { go('sửa đi'); }, 3400);
+  setTimeout(() => { ghi('nhacMoHo'); go(''); }, 3700);
+  setTimeout(() => { themTinGia('Viết hàm cộng hai số giúp mình', '<p>Đây là hàm:</p><pre><code>const cong = (a, b) => a + b;</code></pre>'); }, 4000);
+  setTimeout(() => { ghi('chipCode'); const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }, 9500);
+  setTimeout(() => { ghi('sauChip'); go(''); }, 9800);
+  setTimeout(() => { themTinGia('Tóm tắt cuộc trò chuyện này để mình mở chat mới và làm tiếp. Gồm: mục tiêu; những gì đã chốt', '<ul><li>Mục tiêu: hàm cộng</li><li>Đã chốt: dùng arrow function</li></ul>'); }, 10000);
+  setTimeout(() => { ghi('chipTomTat'); const c = lop() && lop().querySelector('.chip'); if (c) c.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }, 15500);
+  setTimeout(ghiKetQua, 16000);
+</script>
+<script src="/luat.js"></script><script src="/sites.js"></script><script src="/do.js"></script><script src="/goi-y.js"></script><script src="/goi-y-ui.js"></script>

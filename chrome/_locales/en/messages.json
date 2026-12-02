@@ -274,5 +274,20 @@
         "content": "$1"
       }
     }
+  },
+  "menuKeys": {
+    "message": "↑↓ select · Enter fills the box (does not send) · Esc close · add your own in Options"
+  },
+  "menuNone": {
+    "message": "No matching command. Add your own in Mắt Agent Options."
+  },
+  "hintHide": {
+    "message": "Hide this tip in this chat"
+  },
+  "chipHide": {
+    "message": "Hide suggestions"
+  },
+  "fillCopied": {
+    "message": "Could not fill the chat box; copied to clipboard instead: press Ctrl+V to paste."
   }
 }

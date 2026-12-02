@@ -274,5 +274,20 @@
         "content": "$1"
       }
     }
+  },
+  "menuKeys": {
+    "message": "↑↓ chọn · Enter điền vào ô (không gửi) · Esc đóng · thêm lệnh riêng ở Tuỳ chọn"
+  },
+  "menuNone": {
+    "message": "Không có lệnh khớp. Thêm lệnh riêng ở Tuỳ chọn của Mắt Agent."
+  },
+  "hintHide": {
+    "message": "Ẩn nhắc này trong chat này"
+  },
+  "chipHide": {
+    "message": "Ẩn gợi ý"
+  },
+  "fillCopied": {
+    "message": "Không điền được vào ô chat, đã chép vào bộ nhớ tạm: bấm Ctrl+V để dán."
   }
 }

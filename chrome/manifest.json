@@ -11,7 +11,7 @@
   "permissions": ["storage", "notifications"],
   "content_scripts": [{
     "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://chat.openai.com/*", "https://gemini.google.com/*"],
-    "js": ["luat.js", "sites.js", "do.js"],
+    "js": ["luat.js", "sites.js", "do.js", "goi-y.js", "goi-y-ui.js"],
     "run_at": "document_idle"
   }]
 }

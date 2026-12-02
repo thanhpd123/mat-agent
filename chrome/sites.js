@@ -1,6 +1,7 @@
 // Bộ đọc từng trang chat. MỌI selector nằm ở đây: trang đổi giao diện thì chỉ sửa file này.
 // Mỗi mục là danh sách thử lần lượt, lấy selector ĐẦU TIÊN tìm thấy phần tử (cái sau là dự phòng).
 // Trang không đọc được thì nút trên trang hiện "?" và ghi selector nào đang trượt.
+// kichHoat (tuỳ chọn): phím mở menu lệnh trên trang đó, mặc định "/"; trang đã có menu "/" riêng thì đặt "//".
 (function (g) {
   'use strict';
   g.MatSites = {
@@ -11,6 +12,9 @@
       dap: ['.font-claude-response', '.font-claude-message', '[data-is-streaming]'],
       tep: ['[data-testid="file-thumbnail"]', '[data-testid*="attachment"]'],
       o: ['div.ProseMirror[contenteditable="true"]', '[contenteditable="true"]', 'textarea'],
+      khung: ['fieldset', 'form'],               // khung ô nhập: lớp gợi ý nằm ngay trên khung này
+      dangTraLoi: ['[data-is-streaming="true"]'],  // có phần tử này = AI đang viết (chưa hiện chip gợi ý)
+      moi: 'https://claude.ai/new',             // trang chat mới (nút "Mở chat mới với bản tóm tắt")
     },
     'chatgpt.com': {
       ten: 'ChatGPT', kho: 'Project',
@@ -19,6 +23,9 @@
       dap: ['[data-message-author-role="assistant"]'],
       tep: ['[data-message-author-role="user"] img', '[data-testid*="attachment"]', '[data-message-author-role="user"] a[download]'],
       o: ['#prompt-textarea', '[contenteditable="true"]', 'textarea'],
+      khung: ['form', '[data-type="unified-composer"]'],
+      dangTraLoi: ['[data-testid="stop-button"]', 'button[aria-label*="Stop" i]'],
+      moi: 'https://chatgpt.com/',
     },
     'gemini.google.com': {
       ten: 'Gemini', kho: 'Gem',
@@ -27,6 +34,9 @@
       dap: ['model-response message-content', 'model-response'],
       tep: ['user-query img', 'user-query uploader-file-preview', 'user-query [data-test-id*="file"]'],
       o: ['rich-textarea .ql-editor', '[contenteditable="true"]', 'textarea'],
+      khung: ['input-area-v2', '.input-area-container', 'form'],
+      dangTraLoi: ['button.stop', 'button[aria-label*="Stop" i]', 'button[aria-label*="Dừng" i]'],
+      moi: 'https://gemini.google.com/app',
     },
   };
   g.MatSites['chat.openai.com'] = g.MatSites['chatgpt.com'];

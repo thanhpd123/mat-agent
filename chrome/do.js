@@ -63,6 +63,7 @@
     if (document.hidden && ketQua) return;
     const s = doTrang();
     ketQua = s;
+    for (const f of globalThis.__matNghe || []) { try { f(s, cfg); } catch {} }   // goi-y-ui.js nghe kết quả đo
     // Mốc nền: lúc trang vừa tải xong (số liệu đứng yên 2 lần đo, sau ≥3 giây). Luật đúng sẵn lúc đó không thông báo.
     const moc = `${s.hoi}|${s.dap}|${s.tep}|${s.token}`;
     if (!nen && Date.now() - batDau > 3000 && moc === mocTruoc) nen = new Set(s.canhBao.map((c) => c.loai));
