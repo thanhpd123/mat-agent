@@ -10,6 +10,17 @@
   const L = g.MatLuat || (typeof require === 'function' ? require('./luat.js') : null);
   const M = (...a) => L.M(...a);
 
+  // ---- Câu dặn cho "gợi ý thông minh" ----
+  // Người dùng dán 1 lần vào cài đặt của trang (Claude: Settings → Profile; ChatGPT: Personalization; Gemini: Saved info),
+  // hoặc gửi trong 1 chat bằng lệnh /goiy (Gemini hay bỏ qua Saved info). AI viết thêm dòng "» a | b | c" cuối mỗi câu trả lời.
+  // Viết "như chính tôi gõ" để điền vào là gửi được ngay; câu 1/2/3 có vai trò riêng để 3 gợi ý không na ná nhau;
+  // AI vừa hỏi lại thì 3 câu là các cách trả lời (vd "Dùng Vitest", "Dùng Jest").
+  const CAU_DAN = {
+    vi: 'Cuối mỗi câu trả lời, cách 1 dòng trống, thêm đúng 1 dòng bắt đầu bằng » gồm 3 tin nhắn tôi có thể gửi tiếp cho bạn, ngăn nhau bằng " | ". Viết như chính tôi gõ (ngắn, dưới 15 từ, cùng ngôn ngữ tôi đang dùng), cụ thể theo đúng nội dung vừa nói (nêu tên hàm, bước, lựa chọn…), không chung chung. Câu 1: bước tiếp theo nên làm nhất; câu 2: đào sâu hoặc kiểm tra lại điều vừa nói; câu 3: một hướng khác đáng cân nhắc. Nếu bạn vừa hỏi tôi, 3 câu là các cách tôi có thể trả lời. Không đặt dòng đó trong khối code, không giải thích nó.',
+    en: 'At the end of every reply, after a blank line, add exactly one line starting with » containing 3 messages I might send you next, separated by " | ". Write them as I would type them (short, under 15 words, in the language I am using) and specific to what was just said (name the function, step, option…), never generic. Message 1: the most useful next step; message 2: dig deeper into or double-check what was just said; message 3: another direction worth considering. If you just asked me something, the 3 messages are my possible answers. Never put that line in a code block and never explain it.',
+  };
+  const DAN_TRONG_CHAT = { vi: 'Từ giờ trong cuộc trò chuyện này: ', en: 'From now on in this conversation: ' };
+
   // ---- Lệnh mẫu ----
   // ten: gõ sau "/" (vi), en: tên tiếng Anh (gõ được cả hai). tomTat: AI trả lời xong thì hiện chip "Mở chat mới với bản tóm tắt".
   const LENH = [
@@ -34,6 +45,10 @@
     { ten: 'dich', en: 'translate',
       vi: { mo: 'Dịch sang tiếng Anh', chu: 'Dịch đoạn sau sang tiếng Anh, giữ nguyên định dạng và thuật ngữ kỹ thuật:\n' },
       enT: { mo: 'Translate to Vietnamese', chu: 'Translate the following into Vietnamese, keeping the formatting and technical terms:\n' } },
+    // Bật gợi ý thông minh cho riêng chat này (trang chưa dán câu dặn vào cài đặt, hoặc AI bỏ qua cài đặt như Gemini). Gõ câu hỏi ngay sau.
+    { ten: 'goiy', en: 'suggest',
+      vi: { mo: 'Bật gợi ý câu hỏi tiếp trong chat này', chu: DAN_TRONG_CHAT.vi + CAU_DAN.vi.replace(/^C/, 'c') + '\n\n' },
+      enT: { mo: 'Turn on follow-up suggestions in this chat', chu: DAN_TRONG_CHAT.en + CAU_DAN.en.replace(/^A/, 'a') + '\n\n' } },
   ];
 
   const TEN_HOP_LE = /^[\p{L}\p{N}_-]{1,24}$/u;
@@ -166,12 +181,6 @@
   }
 
   // ---- Gợi ý thông minh: dòng "»" do AI của trang viết ----
-  // Câu dặn người dùng dán 1 lần vào cài đặt của trang (Claude: Settings → Profile; ChatGPT: Personalization; Gemini: Saved info).
-  // Viết "như chính tôi gõ" để mỗi câu điền vào là gửi được ngay, không phải sửa ngôi.
-  const CAU_DAN = {
-    vi: 'Cuối mỗi câu trả lời, cách 1 dòng trống, thêm đúng 1 dòng bắt đầu bằng » gồm 3 tin nhắn ngắn tôi có thể gửi tiếp cho bạn (viết như chính tôi gõ, sát với việc đang làm, câu đầu là bước nên làm nhất), ngăn nhau bằng " | ", cùng ngôn ngữ tôi đang dùng. Không đặt dòng đó trong khối code, không giải thích nó.',
-    en: 'At the end of every reply, after a blank line, add exactly one line starting with » containing 3 short messages I might send you next (written as I would type them, specific to what we are doing, the most useful next step first), separated by " | ", in the language I am using. Never put that line in a code block and never explain it.',
-  };
   // "»" có thể bị bọc trong in đậm / nghiêng / trích dẫn / gạch đầu dòng.
   const DAU_DONG = /^[\s>*_~#•-]*»\s*/;
   const laDongGoiY = (dong) => DAU_DONG.test(String(dong || ''));

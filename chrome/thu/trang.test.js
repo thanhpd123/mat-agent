@@ -74,7 +74,7 @@ test('gợi ý: menu "/" điền không gửi, Enter thường vẫn gửi, Esc 
   const b = kq.buoc;
   assert.deepEqual(b.menuTom.menu, ['/tomtat'], JSON.stringify(b.menuTom));
   assert.match(b.sauEnter.o, /^Tóm tắt cuộc trò chuyện này/, 'Enter trong menu: điền câu lệnh');
-  assert.equal(b.menuTatCa.menu.length, 7);
+  assert.equal(b.menuTatCa.menu.length, 8);
   assert.match(b.sauTab.o, /^Trả lời ngắn gọn/, '↓ rồi Tab: chọn lệnh thứ 2');
   assert.deepEqual(b.chuThuong.menu, []);
   assert.deepEqual(kq.gui, ['xin chào', '/te'], 'chỉ 2 lần trang tự gửi: chữ thường và "/te" sau Esc; Enter/Tab trong menu không gửi');

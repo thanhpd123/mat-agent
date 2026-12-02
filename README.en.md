@@ -62,9 +62,10 @@ Folder [`chrome/`](chrome/): warnings while you chat on **claude.ai, chatgpt.com
 - Warnings: long conversation (>40k tokens yellow, >100k red, estimated), >30 prompts, ≥5 files/images, an over-long paste in the input box (shown on the page only).
   Desktop notifications once per kind per conversation; an old conversation that is already long when opened only changes colour, with no notification.
 - **Chat suggestions** (since 0.3.0; they only fill the input box, never send):
-  - Type `/` in the chat box (`//` on Claude, which has its own `/` menu) → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
+  - Type `/` in the chat box (`//` on Claude, which has its own `/` menu) → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`, `/suggest`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
   - While typing: tips for an over-long log paste, a too-vague prompt ("fix it"), several questions in one message, a topic switch in an already long chat.
-  - When the AI finishes → 2–3 follow-up chips based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Click a chip or press **Tab** in the empty input box to fill it in. Rule-based, no AI.
+  - **Smart follow-up suggestions** (0.4.0): Options → **Copy instruction**, paste it once into the site's settings (Claude: Settings → Profile; ChatGPT: Personalization → Custom instructions; Gemini: Saved info), or type `/suggest` at the start of a chat (Gemini often ignores Saved info). The AI then adds a `» … | … | …` line with 3 follow-ups that fit the whole chat; the extension hides it and shows the first one as **ghost text in the input box**: press **Tab** to accept (switch to chips in Options). The extension calls no AI, it only reads the line the site's AI wrote. Mobile apps still show the `»` line, and the site's Copy button copies it too.
+  - Not set up: rule-based ideas based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Nothing is suggested while the AI is asking you a question.
   - After `/summary`: **Open new chat with this summary** opens a new chat with the summary pasted in.
 - Thresholds / off: click the extension icon.
 - It only reads the text visible on the page, **on your computer**, and sends nothing anywhere. Token counts are estimates (≈ 4 characters/token, accented text counts double), not real numbers.

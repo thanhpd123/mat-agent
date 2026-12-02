@@ -52,8 +52,8 @@ const ANH = {
     p: 'Hỏi quá cụt, dán hàng trăm dòng log, dồn nhiều câu hỏi hay đổi chủ đề ở chat dài: nhắc nhẹ ngay trên ô nhập.',
     li: [['vang', 'Gợi ý bổ sung ngữ cảnh khi câu quá ngắn'], ['vang', 'Nhắc mở chat mới khi đổi chủ đề ở chat dài'], ['', 'Bấm ✕ để ẩn, mỗi loại 1 lần mỗi hội thoại']] },
   6: { src: 'chat.html?kieu=6', h1: 'Gợi ý <em>câu hỏi tiếp</em>',
-    p: 'Khi AI trả lời xong, hiện 2–3 nút gợi ý bám theo câu trả lời. Tính bằng luật ngay trong máy, không dùng AI.',
-    li: [['', 'Có code: "Viết test", "Giải thích từng phần"'], ['', 'Có các bước: "Làm bước 1 trước", "Bước nào rủi ro nhất?"'], ['', 'Sau /tomtat: mở chat mới và dán sẵn bản tóm tắt']] },
+    p: 'AI của trang tự gợi ý 3 câu hỏi tiếp sát nội dung (dặn 1 lần ở cài đặt hoặc gõ /goiy). Câu đầu hiện mờ ngay trong ô, nhấn Tab để nhận.',
+    li: [['', 'Hiểu cả cuộc trò chuyện, không chung chung'], ['', 'Chỉ điền vào ô, không tự gửi, không gửi dữ liệu đi'], ['', 'Chưa dặn AI: vẫn gợi ý theo nội dung (có code, có các bước…)']] },
 };
 // Bản tiếng Anh (?lang=en): cho Store khi người xem dùng tiếng Anh (default_locale = en).
 const ANH_EN = {
@@ -73,8 +73,8 @@ const ANH_EN = {
     p: 'Too vague, hundreds of pasted log lines, many questions at once, or a new topic in a long chat: a gentle hint right above the input.',
     li: [['vang', 'Asks for context when a prompt is too short'], ['vang', 'Suggests a new chat when you switch topics'], ['', 'Click ✕ to hide, once per type per chat']] },
   6: { h1: 'Suggested <em>follow-up questions</em>',
-    p: 'When the AI finishes, 2–3 buttons suggest what to ask next, based on the answer. Computed by rules on your device, no AI involved.',
-    li: [['', 'Code: "Write tests", "Explain each part"'], ['', 'Steps: "Do step 1 first", "Which step is riskiest?"'], ['', 'After /summary: open a new chat with the summary']] },
+    p: 'The site\'s own AI suggests 3 follow-ups that fit the conversation (set once in settings, or type /suggest). The first appears as ghost text in the input: press Tab to accept.',
+    li: [['', 'Understands the whole chat, never generic'], ['', 'Only fills the input, never sends, no data leaves your browser'], ['', 'Not set up yet: rule-based ideas still appear (code, steps…)']] },
 };
 const so = new URLSearchParams(location.search).get('so') || '1';
 const EN = new URLSearchParams(location.search).get('lang') === 'en';

@@ -40,7 +40,7 @@
 <script>
 'use strict';
 // Các cảnh: 1 = hội thoại rất dài (đỏ); 2 = vừa dài + 5 tệp + dán log (vàng);
-// 4 = menu lệnh "/"; 5 = thanh nhắc khi gõ; 6 = chip gợi ý câu hỏi tiếp. ?lang=en: nội dung chat tiếng Anh.
+// 4 = menu lệnh "/"; 5 = thanh nhắc khi gõ; 6 = gợi ý câu hỏi tiếp (AI viết dòng "»", tiện ích ẩn đi và hiện chữ mờ trong ô nhập, Tab nhận). ?lang=en: nội dung chat tiếng Anh.
 const kieu = new URLSearchParams(location.search).get('kieu') || '1';
 const EN = new URLSearchParams(location.search).get('lang') === 'en';
 const t = (vi, en) => (EN ? en : vi);
@@ -113,10 +113,12 @@ if (kieu === '1') {
     'Here is a short function (strips spaces and dashes, checks for a 10-digit number):',
     '<pre><code>function isValidPhone(s) {\n  const clean = String(s || "").replace(/[\\s().-]+/g, "");\n  return /^(\\+1)?[2-9]\\d{2}[2-9]\\d{6}$/.test(clean);\n}</code></pre>',
     '<ol><li>Call the function when the user leaves the field (the <code>blur</code> event) to show errors early.</li><li>Validate once more before submitting the form to the server.</li><li>Run the same check on the server to reject malformed data.</li></ol>',
+    '» Write tests for isValidPhone with a few sample numbers | Does +1 with spaces still pass? | Show the error while typing instead of on blur',
   ] : [
     'Bạn có thể dùng hàm ngắn gọn sau (bỏ khoảng trắng, kiểm tra đầu số 10 chữ số):',
     '<pre><code>function hopLeSdt(s) {\n  const sach = String(s || "").replace(/[\\s.-]+/g, "");\n  return /^(0|\\+84)(3|5|7|8|9)\\d{8}$/.test(sach);\n}</code></pre>',
     '<ol><li>Gọi hàm khi người dùng rời ô nhập (sự kiện <code>blur</code>) để báo lỗi sớm.</li><li>Kiểm tra lại một lần nữa trước khi gửi biểu mẫu lên máy chủ.</li><li>Kiểm tra tương tự ở phía máy chủ để tránh dữ liệu sai định dạng.</li></ol>',
+    '» Viết test cho hopLeSdt với vài số mẫu | Số +84 có khoảng trắng có qua không? | Báo lỗi ngay khi đang gõ thay vì lúc blur',
   ]);
 }
 // Tiện ích đọc lại trang mỗi 2 giây; cuộn xuống cuối như đang đọc tin mới nhất.

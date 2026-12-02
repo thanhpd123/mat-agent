@@ -72,9 +72,10 @@ Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt
 - Cảnh báo: hội thoại dài (>40k token vàng, >100k đỏ, ước lượng), >30 lượt hỏi, ≥5 tệp/ảnh, ô nhập dán quá dài (chỉ hiện trên trang).
   Thông báo màn hình mỗi loại 1 lần/hội thoại; hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu, không thông báo.
 - **Gợi ý khi chat** (từ 0.3.0, chỉ điền vào ô nhập, không bao giờ tự gửi):
-  - Gõ `/` trong ô chat (trên Claude gõ `//`, vì Claude đã có menu `/` riêng) → menu câu lệnh mẫu: `/tomtat`, `/ngangon`, `/tungbuoc`, `/phanbien`, `/test`, `/giaithich`, `/dich` (gõ tên tiếng Anh cũng được). ↑↓ chọn, Enter điền, Esc đóng. Thêm lệnh riêng ở Tuỳ chọn.
+  - Gõ `/` trong ô chat (trên Claude gõ `//`, vì Claude đã có menu `/` riêng) → menu câu lệnh mẫu: `/tomtat`, `/ngangon`, `/tungbuoc`, `/phanbien`, `/test`, `/giaithich`, `/dich`, `/goiy` (gõ tên tiếng Anh cũng được). ↑↓ chọn, Enter điền, Esc đóng. Thêm lệnh riêng ở Tuỳ chọn.
   - Đang gõ thì nhắc: dán log quá dài, câu quá cụt ("sửa đi"), nhiều câu hỏi trong 1 tin, chat đã dài mà sang chuyện khác.
-  - AI trả lời xong → 2–3 chip gợi ý câu hỏi tiếp theo nội dung (có code: "Viết test"; có các bước: "Làm bước 1 trước"…). Bấm chip hoặc nhấn **Tab** trong ô nhập trống để điền. Theo luật, không dùng AI.
+  - **Gợi ý câu hỏi tiếp thông minh** (0.4.0): Tuỳ chọn → **Chép câu dặn**, dán 1 lần vào cài đặt của trang (Claude: Settings → Profile; ChatGPT: Personalization → Custom instructions; Gemini: Thông tin đã lưu), hoặc gõ `/goiy` đầu 1 chat (Gemini hay bỏ qua Thông tin đã lưu). AI sẽ viết thêm dòng `» … | … | …` gồm 3 câu hỏi tiếp sát cả cuộc trò chuyện; tiện ích ẩn dòng đó và hiện câu đầu thành **chữ mờ trong ô nhập**, nhấn **Tab** để nhận (đổi sang hàng chip ở Tuỳ chọn). Tiện ích không gọi AI nào, chỉ đọc dòng AI của trang đã viết. App điện thoại vẫn thấy dòng `»`, nút Copy của trang cũng chép cả dòng.
+  - Chưa dặn AI: vẫn gợi ý theo luật dựa trên câu trả lời (có code: "Viết test"; có các bước: "Làm bước 1 trước"…). AI đang hỏi lại bạn thì không chen gợi ý.
   - Sau `/tomtat`: nút **Mở chat mới với bản tóm tắt** mở chat mới và dán sẵn bản tóm tắt.
 - Ngưỡng / tắt: bấm biểu tượng tiện ích.
 - Chỉ đọc chữ đang hiện trên trang, **trong máy**, không gửi đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số thật.
