@@ -46,7 +46,8 @@ Mỗi cảnh báo kèm lệnh nên làm (`/clear`, `/compact`, `/context`, `/mcp
 
 ## Tiện ích Chrome cho chat web (thử nghiệm)
 Thư mục [`chrome/`](chrome/): cảnh báo khi chat trên **claude.ai, chatgpt.com, gemini.google.com**. Không cần trạm chạy.
-- Cài: mở `chrome://extensions` → bật **Chế độ nhà phát triển** → **Tải tiện ích đã giải nén** → chọn thư mục `chrome/`.
+- Cài: **[Mắt Agent trên Chrome Web Store](https://chromewebstore.google.com/detail/eiipbgdmffmmekipmkadlohidbhclijn)** → **Thêm vào Chrome**.
+- Cài từ mã nguồn (bản mới nhất, chưa lên Store): mở `chrome://extensions` → bật **Chế độ nhà phát triển** → **Tải tiện ích đã giải nén** → chọn thư mục `chrome/`.
 - Góc phải trang chat có nút nhỏ `👁 ≈45k · 23 hỏi`. Bấm nút xem chi tiết + lời khuyên.
 - Cảnh báo: hội thoại dài (>40k token vàng, >100k đỏ, ước lượng), >30 lượt hỏi, ≥5 tệp/ảnh, ô nhập dán quá dài (chỉ hiện trên trang).
   Thông báo màn hình mỗi loại 1 lần/hội thoại; hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu, không thông báo.
