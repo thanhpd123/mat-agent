@@ -56,7 +56,7 @@ Chuỗi giao diện web, câu cảnh báo, `--help` và thông báo của lệnh
 ## Cảnh báo dùng AI sai cách
 Trạm theo dõi mọi phiên Claude/agy ghi trong 30 phút gần đây và bắn thông báo màn hình (Linux: `notify-send`, Windows: thông báo hệ thống) khi:
 context quá lớn (>150k vàng, >250k đỏ), quá nhiều lượt gọi model, lượt đầu nạp thừa (MCP/skill), cùng một lệnh/file lỗi lặp lại,
-dùng trình duyệt hoặc chụp màn hình nhiều, mở quá nhiều sub-agent (sub-agent được khuyên dùng để giữ context gọn, nên chỉ báo khi ≥8), kết quả công cụ quá dài, tổng token phiên quá cao.
+dùng trình duyệt hoặc chụp màn hình nhiều, mở quá nhiều sub-agent (sub-agent được khuyên dùng để giữ context gọn, nên chỉ báo khi ≥8), kết quả công cụ quá dài, đọc lặp cùng một file nhiều lần hoặc đọc nguyên file lớn, tổng token phiên quá cao.
 Mỗi loại chỉ báo 1 lần mỗi phiên. Bấm **Xem phiên** trên thông báo để mở đúng phiên đó.
 Mỗi cảnh báo kèm lệnh nên làm (`/clear`, `/compact`, `/context`, `/mcp`…), lấy từ tài liệu chính thức của Anthropic, OpenAI, Google: xem [docs/dung-ai-dung-cach.md](docs/dung-ai-dung-cach.md).
 

@@ -6,7 +6,7 @@ const fsp = fs.promises;
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const agy = require('./agy');
-const { che, dbg } = require('./nhat-ky');
+const { che, dbg, rel } = require('./nhat-ky');
 const { t } = require('./i18n');
 
 // Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
@@ -22,6 +22,8 @@ const DEFAULTS = {
   anh: 8,                  // số ảnh chụp màn hình trả về
   subagent: 8,             // số sub-agent đã mở. Sub-agent được khuyên dùng để giữ context gọn, chỉ báo khi quá nhiều
   ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
+  docLai: 3,               // cùng 1 file bị Read đọc lặp lại bấy nhiêu lần
+  docTo: 30000,            // Read đọc nguyên file (không offset/limit) dài hơn bấy nhiêu ký tự (~7.5k token)
 };
 const notes = () => ({ _ghi_chu: t('cfgNote') });
 
@@ -54,12 +56,34 @@ const RULES = [
   { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && t('rule.anh', { n: s.imgs }) },
   { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && t('rule.subagent', { n: s.sub, agy: s.agy }) },
   { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && t('rule.ketQuaLon', { chars: k(s.maxRes), tokens: k(Math.round(s.maxRes / 4)) }) },
+  { kind: 'docLai', level: 'vang', test: (s, c) => s.worstRead.n >= c.docLai && t('rule.docLai', { n: s.worstRead.n, file: shortPath(s.worstRead.file) }) },
+  { kind: 'docTo', level: 'vang', test: (s, c) => s.worstBigRead.len > c.docTo && t('rule.docTo', { file: shortPath(s.worstBigRead.file), chars: k(s.worstBigRead.len), tokens: k(Math.round(s.worstBigRead.len / 4)) }) },
 ];
 
 function newStats() {
   return { pos: 0, carry: '', seen: new Set(), toolKey: new Map(), errCount: new Map(),
+    readCount: new Map(), readFull: new Map(),
     calls: 0, prompts: 0, first: 0, ctx: 0, peak: 0, total: 0, sub: 0, browser: 0, imgs: 0, maxRes: 0, errors: 0,
-    worstErr: { n: 0, key: '' }, alerts: [], fired: new Set(), ver: 0 };
+    worstErr: { n: 0, key: '' }, worstRead: { n: 0, file: '' }, worstBigRead: { len: 0, file: '' },
+    alerts: [], fired: new Set(), ver: 0 };
+}
+const shortPath = (p) => rel(p).replace(/\s+/g, ' ').trim().slice(0, 80);
+function trackRead(s, id, input, agyArgs) {
+  const fp = String(input?.file_path || '').trim();
+  if (!fp) return;
+  const n = (s.readCount.get(fp) || 0) + 1;
+  s.readCount.set(fp, n);
+  if (n > s.worstRead.n) s.worstRead = { n, file: fp };
+  // Claude dùng offset/limit; agy (read_file) dùng StartLine (-> offset), EndLine, ByteOffset.
+  const hasRange = input.offset != null || input.limit != null ||
+    (agyArgs && (agyArgs.EndLine != null || agyArgs.ByteOffset != null));
+  if (!hasRange && id) s.readFull.set(id, fp);
+}
+function finishRead(s, id, len, isErr) {
+  const fp = s.readFull.get(id);
+  if (!fp) return;
+  s.readFull.delete(id);
+  if (!isErr && len > s.worstBigRead.len) s.worstBigRead = { len, file: fp };
 }
 function toolKeyOf(c) {
   const i = c.input || {};
@@ -89,6 +113,7 @@ function eat(s, o) {
       if (c.type !== 'tool_use') continue;
       if (c.name === 'Agent' || c.name === 'Task') s.sub++;
       if (BROWSER_RE.test(c.name)) s.browser++;
+      if (c.name === 'Read') trackRead(s, c.id, c.input);
       s.toolKey.set(c.id, toolKeyOf(c));
     }
   } else if (o.type === 'user') {
@@ -97,7 +122,9 @@ function eat(s, o) {
     if (!o.isMeta && content.some((x) => x.type === 'text' && !String(x.text).startsWith('<'))) s.prompts++;
     for (const c of content) {
       if (c.type !== 'tool_result') continue;
-      s.maxRes = Math.max(s.maxRes, textLen(c.content));
+      const len = textLen(c.content);
+      s.maxRes = Math.max(s.maxRes, len);
+      finishRead(s, c.tool_use_id, len, c.is_error);
       if (Array.isArray(c.content)) s.imgs += c.content.filter((x) => x.type === 'image').length;
       const key = s.toolKey.get(c.tool_use_id);
       s.toolKey.delete(c.tool_use_id);
@@ -121,12 +148,15 @@ function eatAgy(s, st) {
       const c = agy.asClaude(call);
       if (c.name === 'Agent') s.sub++;
       if (BROWSER_RE.test(c.name) || /browser/i.test(call.name)) s.browser++;
+      // agy đổi read_file -> Read (file_path = Path, offset = StartLine); thiếu Path thì trackRead bỏ qua.
+      if (c.name === 'Read') trackRead(s, c.id, c.input, call.args);
       s.toolKey.set(c.id, toolKeyOf(c));
     }
     return;
   }
   if (st.type === 132) {
     s.maxRes = Math.max(s.maxRes, st.result.length);
+    finishRead(s, st.call.id, st.result.length, st.error);
     const key = s.toolKey.get(st.call.id);
     s.toolKey.delete(st.call.id);
     if (st.error && key && st.result !== t('agy.cancelled')) {

@@ -108,6 +108,64 @@ test('agy: đếm token, lỗi lặp từ file .db', { skip: !DatabaseSync && 'k
   assert.equal(v.errors, 3);
 });
 
+test('docLai và docTo (Claude): đọc lặp 1 file ≥ 3 lần, đọc nguyên file lớn; có offset/limit không báo docTo', async () => {
+  const conf = thuMuc(), f1 = path.join(TMP, 'doc-lai.jsonl'), f2 = path.join(TMP, 'doc-doan.jsonl');
+  const ghi = (file, reads) => {
+    const L = [{ type: 'user', message: { content: 'đọc code' } }];
+    reads.forEach((r, i) => {
+      L.push({ type: 'assistant', message: { id: 'r' + i, content: [{ type: 'tool_use', id: 'u' + i, name: 'Read', input: r.input }] } });
+      L.push({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'u' + i, content: r.out || 'ngắn', is_error: !!r.err }] } });
+    });
+    fs.writeFileSync(file, L.map((x) => JSON.stringify(x)).join('\n') + '\n');
+  };
+  // Đọc cùng 1 file 3 lần, trong đó 1 lần đọc nguyên file kết quả > docTo
+  ghi(f1, [
+    { input: { file_path: '/tmp/du-an/lon.js' }, out: 'a'.repeat(DEFAULTS.docTo + 500) },
+    { input: { file_path: '/tmp/du-an/lon.js', offset: 1, limit: 50 } },
+    { input: { file_path: '/tmp/du-an/lon.js', offset: 51, limit: 50 } },
+  ]);
+  const t = new Tracker(conf);
+  const a1 = await t.update('r1', f1);
+  assert.deepEqual(a1.map((x) => x.kind).sort(), ['docLai', 'docTo']);
+  assert.match(a1.find((x) => x.kind === 'docLai').text, /\/tmp\/du-an\/lon\.js.*3 lần.*offset\/limit/);
+  assert.match(a1.find((x) => x.kind === 'docTo').text, /nguyên file \/tmp\/du-an\/lon\.js.*offset\/limit/);
+
+  // 2 file khác nhau (mỗi file 2 lần) và đọc lớn có offset/limit hoặc bị lỗi → không báo
+  ghi(f2, [
+    { input: { file_path: '/tmp/du-an/a.js', offset: 1, limit: 500 }, out: 'b'.repeat(DEFAULTS.docTo + 500) },
+    { input: { file_path: '/tmp/du-an/a.js' }, out: 'c'.repeat(DEFAULTS.docTo + 500), err: true },
+    { input: { file_path: '/tmp/du-an/b.js' }, out: 'ngắn' },
+    { input: { file_path: '/tmp/du-an/b.js' }, out: 'ngắn' },
+  ]);
+  assert.deepEqual(await t.update('r2', f2), []);
+
+  // Tuỳ chỉnh ngưỡng docTo trong canh-bao.json
+  const conf2 = thuMuc();
+  fs.writeFileSync(path.join(conf2, 'canh-bao.json'), JSON.stringify({ docTo: 100 }));
+  const f3 = path.join(TMP, 'doc-to-nguong.jsonl');
+  ghi(f3, [{ input: { file_path: '/tmp/du-an/nho.js' }, out: 'x'.repeat(150) }]);
+  const t2 = new Tracker(conf2);
+  assert.deepEqual((await t2.update('r3', f3)).map((x) => x.kind), ['docTo']);
+});
+
+test('docLai và docTo (agy): đọc lặp và đọc nguyên file lớn từ read_file', { skip: !DatabaseSync && 'không có node:sqlite' }, async () => {
+  const conf = thuMuc(), file = path.join(TMP, 'agy-doc.db');
+  const steps = [buoc.user('đọc')];
+  const calls = [
+    { args: { Path: '/tmp/du-an/x.js' }, out: 'z'.repeat(DEFAULTS.docTo + 100) },
+    { args: { Path: '/tmp/du-an/x.js', StartLine: 1, EndLine: 50 }, out: 'ngắn' },
+    { args: { Path: '/tmp/du-an/x.js', EndLine: 100 }, out: 'z'.repeat(DEFAULTS.docTo + 100) },
+  ];
+  calls.forEach((r, i) => {
+    steps.push(buoc.model({ calls: [{ id: 'd' + i, name: 'read_file', args: r.args }], usage: [100, 60000, 10] }));
+    steps.push(buoc.result({ id: 'd' + i, name: 'read_file', args: r.args, out: r.out }));
+  });
+  taoPhien(file, steps);
+  fs.utimesSync(file, new Date(Date.now() - 3600e3), new Date(Date.now() - 3600e3));
+  const t = new Tracker(conf);
+  assert.deepEqual((await t.update('agydoc', file)).map((a) => a.kind).sort(), ['docLai', 'docTo']);
+});
+
 // ---------- chat web ----------
 const GEMINI = { ten: 'Gemini', kho: 'Gem' }, CLAUDE = { ten: 'Claude', kho: 'Project' };
 const loai = (s) => luat.danhGia({ site: CLAUDE, token: 0, hoi: 0, dap: 0, tep: 0, dan: 0, ...s }, luat.MAC_DINH).map((c) => c.loai);
