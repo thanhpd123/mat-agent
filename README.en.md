@@ -62,7 +62,7 @@ Folder [`chrome/`](chrome/): warnings while you chat on **claude.ai, chatgpt.com
 - Warnings: long conversation (>40k tokens yellow, >100k red, estimated), >30 prompts, ≥5 files/images, an over-long paste in the input box (shown on the page only).
   Desktop notifications once per kind per conversation; an old conversation that is already long when opened only changes colour, with no notification.
 - **Chat suggestions** (since 0.3.0; they only fill the input box, never send):
-  - Type `/` in the chat box → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
+  - Type `/` in the chat box (`//` on Claude, which has its own `/` menu) → a menu of prompt templates: `/summary`, `/short`, `/steps`, `/critique`, `/test`, `/explain`, `/translate`. ↑↓ select, Enter fill, Esc close. Add your own in Options.
   - While typing: tips for an over-long log paste, a too-vague prompt ("fix it"), several questions in one message, a topic switch in an already long chat.
   - When the AI finishes → 2–3 follow-up chips based on the answer (code: "Write tests"; steps: "Do step 1 first"…). Rule-based, no AI.
   - After `/summary`: **Open new chat with this summary** opens a new chat with the summary pasted in.

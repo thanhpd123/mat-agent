@@ -15,6 +15,7 @@
       khung: ['fieldset', 'form'],               // khung ô nhập: lớp gợi ý nằm ngay trên khung này
       dangTraLoi: ['[data-is-streaming="true"]'],  // có phần tử này = AI đang viết (chưa hiện chip gợi ý)
       moi: 'https://claude.ai/new',             // trang chat mới (nút "Mở chat mới với bản tóm tắt")
+      kichHoat: '//',                            // claude.ai đã có menu "/" riêng (thử 2/12/2026): tiện ích dùng "//"
     },
     'chatgpt.com': {
       ten: 'ChatGPT', kho: 'Project',
