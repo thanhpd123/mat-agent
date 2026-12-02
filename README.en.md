@@ -50,7 +50,7 @@ heavy browser or screenshot use, too many sub-agents (they are recommended for k
 Each kind is reported once per session. Click **View session** on the notification to open that exact session.
 Every warning comes with the command to run (`/clear`, `/compact`, `/context`, `/mcp`…), taken from the official Anthropic, OpenAI and Google documentation: see [docs/dung-ai-dung-cach.md](docs/dung-ai-dung-cach.md) (Vietnamese).
 
-- Thresholds: `~/.config/mat-agent/canh-bao.json` (created on first run; the station reloads it after you save). `"bat": false` turns the notifications off.
+- Thresholds: `~/.config/mat-agent/canh-bao.json` (created on first run; the station reloads it after you save). `"bat": false` turns the notifications off; `"khongGoiYHaModel": true` omits the lower-model/`/effort` suggestion in `tongToken`.
 - In the UI: a health line under the session picker (context, calls, tokens, number of warnings; click for details).
 - Test a notification: `mat-agent --thu-thong-bao`. Run without warnings: `mat-agent --khong-canh-bao`.
 

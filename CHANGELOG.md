@@ -10,6 +10,7 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
   Chú ý: máy đặt `LANG=en_US.UTF-8` sẽ thấy tiếng Anh; muốn giữ tiếng Việt thì đặt `MAT_AGENT_LANG=vi` hoặc chạy `--lang vi`.
 - Luật cảnh báo `docLai` (đọc cùng một file ≥ 3 lần bằng Read) và `docTo` (Read đọc nguyên file lớn không có `offset`/`limit`, ngưỡng chỉnh trong `canh-bao.json`), hỗ trợ cả Claude Code và agy.
 - Luật cảnh báo `xoaLieu`: phát hiện lệnh Bash `rm -rf`, `curl … | sh`/`| bash`, hoặc `diff … | head` ngay trước lệnh xoá (`rm`/`trash`) trong cùng phiên.
+- Tuỳ chọn `khongGoiYHaModel: true` trong `canh-bao.json` để luật `tongToken` bỏ gợi ý hạ model / `/effort` (mặc định `false`, giữ như cũ).
 ### Đổi
 - Tiện ích Chrome: tên và mô tả theo ngôn ngữ trình duyệt (`default_locale` = en); chuỗi trên trang chat, bảng chi tiết, trang tuỳ chọn, Issue "Báo đọc sai" đều có tiếng Anh.
 - Tiện ích Chrome 0.2.1: rút gọn mô tả còn 128 ký tự (Chrome Web Store nhận tối đa 132). Thêm ảnh + mô tả cho cửa hàng (`cua-hang/`).

@@ -60,7 +60,7 @@ dùng trình duyệt hoặc chụp màn hình nhiều, mở quá nhiều sub-age
 Mỗi loại chỉ báo 1 lần mỗi phiên. Bấm **Xem phiên** trên thông báo để mở đúng phiên đó.
 Mỗi cảnh báo kèm lệnh nên làm (`/clear`, `/compact`, `/context`, `/mcp`…), lấy từ tài liệu chính thức của Anthropic, OpenAI, Google: xem [docs/dung-ai-dung-cach.md](docs/dung-ai-dung-cach.md).
 
-- Ngưỡng: `~/.config/mat-agent/canh-bao.json` (tự tạo lần đầu, sửa xong trạm tự đọc lại). `"bat": false` để tắt thông báo.
+- Ngưỡng: `~/.config/mat-agent/canh-bao.json` (tự tạo lần đầu, sửa xong trạm tự đọc lại). `"bat": false` để tắt thông báo; `"khongGoiYHaModel": true` để bỏ gợi ý hạ model/`/effort` ở luật `tongToken`.
 - Trên giao diện: dòng sức khoẻ dưới thanh chọn phiên (context, lượt, token, số cảnh báo; bấm để xem chi tiết).
 - Thử thông báo: `mat-agent --thu-thong-bao`. Chạy mà không cảnh báo: `mat-agent --khong-canh-bao`.
 

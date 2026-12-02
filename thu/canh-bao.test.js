@@ -226,6 +226,26 @@ test('xoaLieu (agy): phát hiện rm -rf từ run_command', { skip: !DatabaseSyn
   assert.deepEqual((await new Tracker(conf).update('agyxoa', file)).map((a) => a.kind), ['xoaLieu']);
 });
 
+test('khongGoiYHaModel: mặc định giữ gợi ý Sonnet/effort; bật true thì tongToken bỏ câu gợi ý hạ model', async () => {
+  const file = path.join(TMP, 'tong-token.jsonl');
+  phien(file, { ctxs: [60000, 60000] });
+
+  const confMacDinh = thuMuc();
+  fs.writeFileSync(path.join(confMacDinh, 'canh-bao.json'), JSON.stringify({ tongToken: 100000 }));
+  const a1 = (await new Tracker(confMacDinh).update('tt1', file)).find((a) => a.kind === 'tongToken');
+  assert.ok(a1);
+  assert.match(a1.text, /Sonnet/);
+  assert.match(a1.text, /\/effort/);
+
+  const confTat = thuMuc();
+  fs.writeFileSync(path.join(confTat, 'canh-bao.json'), JSON.stringify({ tongToken: 100000, khongGoiYHaModel: true }));
+  const a2 = (await new Tracker(confTat).update('tt2', file)).find((a) => a.kind === 'tongToken');
+  assert.ok(a2);
+  assert.match(a2.text, /\/usage/);
+  assert.match(a2.text, /tách việc ra phiên mới/);
+  assert.doesNotMatch(a2.text, /Sonnet|\/effort|model nhẹ/i);
+});
+
 // ---------- chat web ----------
 const GEMINI = { ten: 'Gemini', kho: 'Gem' }, CLAUDE = { ten: 'Claude', kho: 'Project' };
 const loai = (s) => luat.danhGia({ site: CLAUDE, token: 0, hoi: 0, dap: 0, tep: 0, dan: 0, ...s }, luat.MAC_DINH).map((c) => c.loai);

@@ -25,6 +25,7 @@ const DEFAULTS = {
   docLai: 3,               // cùng 1 file bị Read đọc lặp lại bấy nhiêu lần
   docTo: 30000,            // Read đọc nguyên file (không offset/limit) dài hơn bấy nhiêu ký tự (~7.5k token)
   xoaLieu: true,           // cảnh báo lệnh nguy hiểm (rm -rf, curl | sh, diff | head ngay trước lệnh xoá)
+  khongGoiYHaModel: false, // true = luật tongToken không gợi ý hạ model (Sonnet/model nhẹ) hay /effort
 };
 const notes = () => ({ _ghi_chu: t('cfgNote') });
 
@@ -55,7 +56,7 @@ const RULES = [
   { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && t('rule.ctxVang', { ctx: k(s.ctx) }) },
   { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && t('rule.luotDau', { first: k(s.first), agy: s.agy }) },
   { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && t('rule.luotGoi', { calls: s.calls, agy: s.agy }) },
-  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && t('rule.tongToken', { total: k(s.total), agy: s.agy }) },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && t('rule.tongToken', { total: k(s.total), agy: s.agy, giuModel: c.khongGoiYHaModel }) },
   { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && t('rule.loiLap', { n: s.worstErr.n, key: s.worstErr.key }) },
   { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && t('rule.trinhDuyet', { n: s.browser }) },
   { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && t('rule.anh', { n: s.imgs }) },
