@@ -34,6 +34,7 @@ gh release upload vX.Y.Z dong-goi/aur/mat-agent-bin-X.Y.Z-1-x86_64.pkg.tar.zst
 ```
 Người dùng: `sudo pacman -U https://github.com/thanhpd123/mat-agent/releases/download/vX.Y.Z/mat-agent-bin-X.Y.Z-1-x86_64.pkg.tar.zst`
 rồi `mat-agent cai-dat`. Không tự cập nhật như AUR: có bản mới thì chạy lại lệnh với link mới.
+Link ghi cứng trong `README.md` + `docs/index.html`: bản mới nhớ sửa cả hai.
 
 ## AUR (Arch, Omarchy) — cần tài khoản AUR
 1. Tạo tài khoản ở https://aur.archlinux.org, thêm khoá SSH công khai vào hồ sơ.

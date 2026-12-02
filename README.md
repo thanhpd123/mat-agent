@@ -23,6 +23,12 @@ tar -xzf mat-agent-*-linux-x64.tar.gz
 ./mat-agent/mat-agent cai-dat      # chép vào ~/.local/bin, bật systemd user, in link
 ```
 
+**Arch / Omarchy** (gói pacman, chưa có trên AUR):
+```
+sudo pacman -U https://github.com/thanhpd123/mat-agent/releases/download/v0.4.0/mat-agent-bin-0.4.0-1-x86_64.pkg.tar.zst
+mat-agent cai-dat
+```
+
 Qua trình quản lý gói (từ bản 1.0): Windows `scoop bucket add mat-agent https://github.com/thanhpd123/mat-agent` rồi `scoop install mat-agent/mat-agent`; Arch/Omarchy `yay -S mat-agent-bin`. Sau đó `mat-agent cai-dat`. Chi tiết: [dong-goi/README.md](dong-goi/README.md).
 
 Gỡ: `mat-agent go-cai-dat` (Windows: mở cmd ở `%LOCALAPPDATA%\Programs\mat-agent`, gõ `mat-agent go-cai-dat`).
