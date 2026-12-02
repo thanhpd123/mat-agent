@@ -36,7 +36,7 @@
     for (const sel of site.o) {
       let els;
       try { els = document.querySelectorAll(sel); } catch { continue; }
-      for (const e of els) if (e.offsetParent !== null) return e.value != null && e.tagName === 'TEXTAREA' ? e.value : e.innerText || '';
+      for (const e of els) if (e.offsetParent !== null && !e.closest('pre, .cm-editor, [data-code-block]')) return e.value != null && e.tagName === 'TEXTAREA' ? e.value : e.innerText || '';
     }
     return '';
   }

@@ -4,7 +4,8 @@
      tiện ích ghi DOM khi không có gì đổi thì trang thật phải ghi lại từng lần → treo CPU, RAM tăng (lỗi 2/12/2026). -->
 <script src="/thu/gia.js"></script>
 <div id="cuon" style="height:300px;overflow:auto"><main></main><div style="height:2000px"></div></div>
-<form style="width:600px"><div id="prompt-textarea" class="ProseMirror" contenteditable="true" style="min-height:40px;border:1px solid #888"></div></form>
+<!-- Bố cục ChatGPT 12/2026 (đăng nhập): không có form/#prompt-textarea; khối code trong câu trả lời là ô CodeMirror sửa được. -->
+<div data-composer-body style="width:600px"><div data-composer-input><div class="ProseMirror" data-composer-markdown contenteditable="true" style="min-height:40px;border:1px solid #888"></div></div></div>
 <script>
   window.__kq = { dem: {} };
   let dem = 0;
@@ -20,12 +21,12 @@
   const cuonLien = setInterval(() => { cuon.scrollTop += chieu; chieu = -chieu; cuon.dispatchEvent(new Event('scroll')); }, 20);
   const giaiDoan = (ten) => { window.__kq.dem[ten] = dem; dem = 0; };
   // Tin hỏi + câu trả lời có code đang stream 3 giây (có nút Stop), rồi xong.
-  const q = document.createElement('div'); q.dataset.messageAuthorRole = 'user'; q.textContent = 'Viết hàm cộng hai số giúp mình';
-  const a = document.createElement('div'); a.dataset.messageAuthorRole = 'assistant'; a.innerHTML = '<p></p>';
+  const q = document.createElement('div'); q.dataset.userMessageBubble = 'true'; q.textContent = 'Viết hàm cộng hai số giúp mình';
+  const a = document.createElement('div'); a.dataset.chatgptAssistantResponse = ''; a.innerHTML = '<p></p>';
   const stop = document.createElement('button'); stop.dataset.testid = 'stop-button'; stop.textContent = 'Stop';
-  setTimeout(() => { main.append(q, a); document.querySelector('form').append(stop); dem = 0; }, 500);
+  setTimeout(() => { main.append(q, a); document.querySelector('[data-composer-body]').append(stop); dem = 0; }, 500);
   const stream = setInterval(() => { if (a.isConnected) a.firstChild.textContent += 'chữ '; }, 50);
-  setTimeout(() => { clearInterval(stream); stop.remove(); a.insertAdjacentHTML('beforeend', '<pre><code>const cong = (a, b) => a + b;</code></pre>'); }, 3500);
+  setTimeout(() => { clearInterval(stream); stop.remove(); a.insertAdjacentHTML('beforeend', '<div data-code-block="true"><div class="cm-editor"><div class="cm-content" contenteditable="true">const cong = (a, b) => a + b;</div></div></div>'); }, 3500);
   setTimeout(() => giaiDoan('stream'), 3600);   // gồm cả thay đổi do chính trang stream
   // Chờ chip hiện (cần 2 lần đo đứng yên, mỗi lần 2 giây), rồi đếm thay đổi DOM trong 6 giây trang chỉ cuộn, không đổi gì.
   setTimeout(() => { dem = 0; }, 9000);

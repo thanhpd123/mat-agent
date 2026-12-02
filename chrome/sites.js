@@ -19,12 +19,14 @@
     'chatgpt.com': {
       ten: 'ChatGPT', kho: 'Project',
       chat: /\/u?c\/./,                          // /c/… (đã đăng nhập), /uc/… (chưa đăng nhập, 12/2026)
-      hoi: ['[data-message-author-role="user"]', '[data-message-role="user"]'],
-      dap: ['[data-message-author-role="assistant"]', '[data-message-role="assistant"]'],
-      tep: ['[data-message-author-role="user"] img', '[data-message-role="user"] img', '[data-testid*="attachment"]', '[data-message-author-role="user"] a[download]'],
-      o: ['#prompt-textarea', '[contenteditable="true"]', 'textarea'],
-      khung: ['form', '[data-type="unified-composer"]'],
-      dangTraLoi: ['[data-testid="stop-button"]', 'button[aria-label*="Stop" i]'],
+      // 12/2026 bản đăng nhập: data-user-message-bubble / data-chatgpt-assistant-response, ô nhập ProseMirror không còn id,
+      // khối code là ô CodeMirror sửa được (do.js/goi-y-ui.js bỏ qua ô nhập nằm trong khối code).
+      hoi: ['[data-message-author-role="user"]', '[data-message-role="user"]', '[data-user-message-bubble]'],
+      dap: ['[data-message-author-role="assistant"]', '[data-message-role="assistant"]', '[data-chatgpt-assistant-response]', '[data-dil-response]'],
+      tep: ['[data-message-author-role="user"] img', '[data-message-role="user"] img', '[data-testid*="attachment"]', '[data-message-author-role="user"] a[download]', '[data-chatgpt-search-unit-key$=":user"] img'],
+      o: ['#prompt-textarea', 'div.ProseMirror[data-composer-markdown]', '[data-composer-input] [contenteditable="true"]', '[contenteditable="true"]', 'textarea'],
+      khung: ['form', '[data-composer-body]', '[data-type="unified-composer"]'],
+      dangTraLoi: ['[data-testid="stop-button"]', 'button[aria-label*="Stop" i]', 'button[aria-label*="Dừng" i]', '[data-talvt-turn-state="in_progress"]'],
       moi: 'https://chatgpt.com/',
     },
     'gemini.google.com': {

@@ -36,11 +36,12 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---- Đọc trang ----
+  const KHOI_CODE = 'pre, .cm-editor, [data-code-block]';
   function timO() {
     for (const sel of site.o) {
       let els;
       try { els = document.querySelectorAll(sel); } catch { continue; }
-      for (const e of els) if (e.offsetParent !== null) return e;
+      for (const e of els) if (e.offsetParent !== null && !e.closest(KHOI_CODE)) return e;   // bỏ khối code sửa được trong câu trả lời (ChatGPT 12/2026)
     }
     return null;
   }
@@ -135,7 +136,7 @@
     const h = cuoi(site.hoi), hoiCuoi = norm(h ? h.textContent : '');
     const sauTomTat = G.LENH.filter((l) => l.tomTat).some((l) => [l.vi.chu, l.enT.chu].some((t) => hoiCuoi.startsWith(norm(t).slice(0, 40))));
     const buocOl = Math.max(0, ...[...dap.querySelectorAll('ol')].map((o) => o.querySelectorAll(':scope > li').length));
-    chips = G.goiYTiep({ chu, code: dap.querySelectorAll('pre').length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
+    chips = G.goiYTiep({ chu, code: dap.querySelectorAll(KHOI_CODE).length, buoc: Math.max(buocOl, G.demBuoc(chu)), bang: dap.querySelectorAll('table').length },
       { token: s ? s.token : 0, cfg: nguong, ngonNgu: G.doanNgonNgu(hoiCuoi, ngMacDinh()), sauTomTat });
     chipKhoa = khoa; traCuoi = chu;
   }
