@@ -1,5 +1,6 @@
 // Bài thử luật cảnh báo: canh-bao.js (Claude Code, agy) và chrome/luat.js (chat web).
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

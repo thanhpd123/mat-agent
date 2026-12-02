@@ -1,5 +1,6 @@
 // Bài thử đọc nhật ký Claude Code (nhat-ky.js). Mẫu: thu/mau/claude-phien.jsonl (tự viết tay, không phải nhật ký thật).
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -77,9 +78,23 @@ test('che: các dạng khoá hay gặp', () => {
     'xoxb-1234567890-abcdefghij': 'xoxb-•••',
     'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U': 'eyJ•••',
     '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk\n-----END OPENSSH PRIVATE KEY-----': '-----BEGIN OPENSSH PRIVATE KEY----- ••• -----END-----',
+    'sk_live_51Habcdefghijklmnop1234': 'sk_live_•••',
+    'npm_abcdefghijklmnopqrstuvwxyz0123456789': 'npm_•••',
+    'hf_abcdefghijklmnopqrstuvwxyz0123456789': 'hf_•••',
+    'glpat-abcdefghij0123456789': 'glpat-•••',
+    'sbp_abcdefghijklmnopqrstuvwxyz0123456789': 'sbp_•••',
+    'vcp_abcdefghij0123456789xyz': 'vcp_•••',
+    'DB_PASSWORD=hunter2hunter2': 'DB_PASSWORD=•••',
+    'export GH_TOKEN="abcdef123456"': 'export GH_TOKEN="•••"',
+    'aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY': 'aws_secret_access_key = •••',
+    'postgres://admin:s3cretpw@db.example.com/app': 'postgres://admin:•••@db.example.com/app',
+    'https://api.example.com/v1?api_key=abcdef123456&x=1': 'https://api.example.com/v1?api_key=•••&x=1',
   };
   for (const [raw, want] of Object.entries(cases)) assert.equal(nk.che(raw), want, raw);
-  for (const ok of ['task-manager-dashboard-component', 'npm run build', 'risk-assessment-framework-v2', 'eyJ ngắn']) assert.equal(nk.che(ok), ok);
+  for (const ok of ['task-manager-dashboard-component', 'npm run build', 'risk-assessment-framework-v2', 'eyJ ngắn',
+    'const password = getPassword()', 'token: string', 'http://localhost:4321/?t=', 'git@github.com:a/b.git', 'TOKEN_TTL=60']) assert.equal(nk.che(ok), ok);
+  assert.doesNotThrow(() => nk.toolEvent({ name: 'WebFetch', input: {} }));
+  assert.doesNotThrow(() => nk.toolEvent({}));
   const e = nk.cheEvent({ kind: 'edit', main: 'a', diff: { old: 'x', new: 'TOKEN=ghp_0123456789abcdefghijABCDEFGHIJ012345' } });
   assert.equal(e.diff.new, 'TOKEN=ghp_•••');
 });

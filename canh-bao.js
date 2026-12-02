@@ -7,6 +7,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const agy = require('./agy');
 const { che, dbg } = require('./nhat-ky');
+const { t } = require('./i18n');
 
 // Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
 const DEFAULTS = {
@@ -22,17 +23,15 @@ const DEFAULTS = {
   subagent: 8,             // số sub-agent đã mở. Sub-agent được khuyên dùng để giữ context gọn, chỉ báo khi quá nhiều
   ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
 };
-const NOTES = {
-  _ghi_chu: 'Ngưỡng cảnh báo của Mắt Agent. Sửa số rồi lưu, trạm tự đọc lại trong vài giây. "bat": false để tắt thông báo màn hình.',
-};
+const notes = () => ({ _ghi_chu: t('cfgNote') });
 
 function loadConfig(confDir) {
   const f = path.join(confDir, 'canh-bao.json');
   let user = {};
   try { user = JSON.parse(fs.readFileSync(f, 'utf8')); }
   catch (e) {
-    if (e.code === 'ENOENT') { try { fs.mkdirSync(confDir, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ ...NOTES, ...DEFAULTS }, null, 2) + '\n'); } catch {} }
-    else console.error(`  canh-bao.json lỗi (${e.message}), dùng ngưỡng mặc định`);
+    if (e.code === 'ENOENT') { try { fs.mkdirSync(confDir, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ ...notes(), ...DEFAULTS }, null, 2) + '\n'); } catch {} }
+    else console.error(t('cfgBad', e.message));
   }
   const cfg = { ...DEFAULTS };
   for (const k of Object.keys(DEFAULTS)) if (typeof user[k] === typeof DEFAULTS[k]) cfg[k] = user[k];
@@ -45,16 +44,16 @@ const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playw
 // Luật cảnh báo: mỗi luật 1 lần/phiên. test(s, cfg) trả về chữ cảnh báo hoặc rỗng.
 // Lời khuyên lấy từ tài liệu chính thức, xem docs/dung-ai-dung-cach.md (bảng cuối trang).
 const RULES = [
-  { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && `Context ${k(s.ctx)} token, mỗi lượt đọc lại hết. Ghi "bước tiếp theo" ra file rồi /clear (miễn phí). /compact lúc này cũng là 1 lượt rất lớn.` },
-  { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && `Context ${k(s.ctx)} token. Đổi việc thì /clear; còn việc cũ thì /compact <trọng tâm cần giữ>. /context xem cái gì chiếm chỗ.` },
-  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && `Lượt đầu đã ${k(s.first)} token (bình thường ~60k). /context xem phần nạp sẵn, /mcp tắt server không dùng, ${s.agy ? 'GEMINI.md' : 'CLAUDE.md'} dưới 200 dòng (quy trình dài chuyển sang skill).` },
-  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && `${s.calls} lần gọi model trong phiên. Nhiều việc khác nhau thì ${s.agy ? '' : '/rename rồi '}/clear giữa các việc, cần quay lại thì /resume.` },
-  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && `Phiên đã xử lý ~${k(s.total)} token. /usage xem mức dùng; việc thường ${s.agy ? 'chọn model nhẹ hơn (/model)' : 'dùng Sonnet'}, hạ /effort; tách việc ra phiên mới.` },
-  { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && `${s.worstErr.n} lần lỗi lặp lại: ${s.worstErr.key}. Agent đang loay hoay: Esc để dừng; sửa 2 lần không được thì /clear và viết yêu cầu rõ hơn.` },
-  { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && `${s.browser} lần dùng trình duyệt, mỗi bước thêm ảnh/trang vào context. Ưu tiên đọc code, curl, công cụ dòng lệnh.` },
-  { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && `${s.imgs} ảnh chụp màn hình nằm lại trong context. Xong phần giao diện thì /compact hoặc /clear.` },
-  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && `Đã mở ${s.sub} sub-agent. Dùng để tra cứu là đúng (giữ context chính gọn), nhưng mỗi cái tốn token riêng: việc đơn giản ${s.agy ? 'giao cho model nhẹ' : 'đặt model: haiku'}, xin tóm tắt ngắn, xem /usage.` },
-  { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && `1 kết quả công cụ dài ${k(s.maxRes)} ký tự (~${k(Math.round(s.maxRes / 4))} token). Lọc trước (grep, tail) hoặc giao sub-agent đọc rồi tóm tắt.` },
+  { kind: 'ctxDo', level: 'do', test: (s, c) => s.ctx > c.ctxDo && t('rule.ctxDo', { ctx: k(s.ctx) }) },
+  { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && t('rule.ctxVang', { ctx: k(s.ctx) }) },
+  { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && t('rule.luotDau', { first: k(s.first), agy: s.agy }) },
+  { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && t('rule.luotGoi', { calls: s.calls, agy: s.agy }) },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && t('rule.tongToken', { total: k(s.total), agy: s.agy }) },
+  { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && t('rule.loiLap', { n: s.worstErr.n, key: s.worstErr.key }) },
+  { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && t('rule.trinhDuyet', { n: s.browser }) },
+  { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && t('rule.anh', { n: s.imgs }) },
+  { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && t('rule.subagent', { n: s.sub, agy: s.agy }) },
+  { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && t('rule.ketQuaLon', { chars: k(s.maxRes), tokens: k(Math.round(s.maxRes / 4)) }) },
 ];
 
 function newStats() {
@@ -130,7 +129,7 @@ function eatAgy(s, st) {
     s.maxRes = Math.max(s.maxRes, st.result.length);
     const key = s.toolKey.get(st.call.id);
     s.toolKey.delete(st.call.id);
-    if (st.error && key && st.result !== '(đã huỷ)') {
+    if (st.error && key && st.result !== t('agy.cancelled')) {
       s.errors++;
       const n = (s.errCount.get(key) || 0) + 1;
       s.errCount.set(key, n);
@@ -202,9 +201,9 @@ class Tracker {
     const fresh = [];
     for (const r of RULES) {
       if (s.alerts.some((a) => a.kind === r.kind)) continue;
-      const t = r.test(s, this.cfg);
-      if (!t) continue;
-      const text = che(t);   // "3 lần lỗi lặp lại: Bash: curl … sk-…" → che khoá
+      const txt = r.test(s, this.cfg);
+      if (!txt) continue;
+      const text = che(txt);   // "3 lần lỗi lặp lại: Bash: curl … sk-…" → che khoá
       const a = { kind: r.kind, level: r.level, text, ts: Date.now() };
       s.alerts.push(a); s.ver++;
       if (!s.fired.has(r.kind)) fresh.push(a);
@@ -238,7 +237,7 @@ function notifyWindows({ title, body, critical, openUrl }) {
   const url = escXml(openUrl || '');
   const xml = `<toast activationType="protocol" launch="${url}"${critical ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">` +
     `<text>${escXml(title)}</text><text>${escXml(body)}</text></binding></visual>` +
-    (url ? `<actions><action content="Xem phiên" activationType="protocol" arguments="${url}"/></actions>` : '') + '</toast>';
+    (url ? `<actions><action content="${escXml(t('viewSession'))}" activationType="protocol" arguments="${url}"/></actions>` : '') + '</toast>';
   const ps = [
     '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
     '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
@@ -248,12 +247,12 @@ function notifyWindows({ title, body, critical, openUrl }) {
     "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show($t)",
   ].join('\n');
   const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { stdio: 'ignore', windowsHide: true });
-  p.on('error', () => console.log(`  [cảnh báo] ${title}: ${body}`));
+  p.on('error', () => console.log(t('alertLog', title, body)));
 }
 function notify({ title, body, critical, icon, openUrl }) {
   if (process.platform === 'win32') return notifyWindows({ title, body, critical, openUrl });
-  if (!HAS_NOTIFY) { console.log(`  [cảnh báo] ${title}: ${body}`); return; }
-  const a = ['-a', 'Mắt Agent', '-u', critical ? 'critical' : 'normal', '--action=mo=Xem phiên'];
+  if (!HAS_NOTIFY) { console.log(t('alertLog', title, body)); return; }
+  const a = ['-a', 'Mắt Agent', '-u', critical ? 'critical' : 'normal', `--action=mo=${t('viewSession')}`];
   if (icon) a.push('-i', icon);
   a.push(title, escMarkup(body));
   const p = spawn('notify-send', a, { stdio: ['ignore', 'pipe', 'ignore'] });
@@ -287,7 +286,7 @@ function startWatcher({ tracker, listSessions, urlFor, icon }) {
           icon, openUrl: urlFor(s.id),
         });
       }
-    } catch (e) { console.error('  theo dõi lỗi:', e.message); }
+    } catch (e) { console.error(t('watchErr'), e.message); }
     first = false; busy = false;
   }
   tick();

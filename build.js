@@ -18,8 +18,8 @@ const TARGETS = [
   { id: 'linux-x64', archive: `node-${VER}-linux-x64.tar.xz`, inner: `node-${VER}-linux-x64/bin/node`, exe: 'mat-agent', out: `mat-agent-${APP_VER}-linux-x64.tar.gz` },
   { id: 'win-x64', archive: `node-${VER}-win-x64.zip`, inner: `node-${VER}-win-x64/node.exe`, exe: 'mat-agent.exe', out: `mat-agent-${APP_VER}-windows-x64.zip` },
 ];
-const MODULES = ['./nhat-ky', './canh-bao', './cai-dat', './agy', './ban-moi'];
-const ASSETS = ['index.html', 'app.js', 'style.css', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const MODULES = ['./i18n', './nhat-ky', './canh-bao', './cai-dat', './agy', './ban-moi'];
+const ASSETS = ['index.html', 'app.js', 'style.css', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'i18n.js'];
 
 const sh = (cmd, args, opts = {}) => { const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts }); if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} lỗi`); };
 async function download(url, file) {
@@ -83,6 +83,7 @@ function bundle() {
     sh(process.execPath, ['--build-sea', cfg], { stdio: ['ignore', 'ignore', 'inherit'] });
     fs.chmodSync(exe, 0o755);
     fs.copyFileSync(path.join(ROOT, 'README.md'), path.join(dir, 'README.md'));
+    fs.copyFileSync(path.join(ROOT, 'README.en.md'), path.join(dir, 'README.en.md'));
     fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(dir, 'LICENSE'));
     const out = path.join(DIST, t.out);
     if (t.out.endsWith('.zip')) sh('zip', ['-q', '-r', '-9', out, 'mat-agent'], { cwd: path.dirname(dir) });

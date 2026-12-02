@@ -1,6 +1,7 @@
 // Bài thử content script tiện ích trên trang chat giả, chạy bằng Chromium/Chrome ẩn (--dump-dom, không chụp ảnh).
 // Không có Chromium thì bỏ qua. Đặt CHROME=/đường/dẫn để chọn trình duyệt.
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -22,7 +23,7 @@ test.before(async () => {
   srv = http.createServer((req, res) => {
     const p = new URL(req.url, 'http://x').pathname;
     const m = p.match(/^\/app\/([a-z-]+)$/);
-    const file = m ? path.join(__dirname, m[1] + '.html') : p === '/thu/gia.js' ? path.join(__dirname, 'gia.js') : /^\/[a-z-]+\.js$/.test(p) ? path.join(DIR, p) : null;
+    const file = m ? path.join(__dirname, m[1] + '.html') : p === '/thu/gia.js' ? path.join(__dirname, 'gia.js') : /^\/_locales\/(vi|en)\/messages\.json$/.test(p) ? path.join(DIR, p) : /^\/[a-z-]+\.js$/.test(p) ? path.join(DIR, p) : null;
     if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': file.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8' });
     fs.createReadStream(file).pipe(res);
@@ -32,10 +33,10 @@ test.before(async () => {
 });
 test.after(() => { if (srv) srv.close(); if (profile) fs.rmSync(profile, { recursive: true, force: true }); });
 
-function moTrang(ten) {
+function moTrang(ten, query = '') {
   return new Promise((ok, fail) => {
     execFile(CHROME, ['--headless', '--disable-gpu', ...(process.env.CI ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`,
-      '--virtual-time-budget=25000', '--dump-dom', `http://127.0.0.1:${port}/app/${ten}`], { timeout: 60000, maxBuffer: 64 << 20 }, (err, out) => {
+      '--virtual-time-budget=25000', '--dump-dom', `http://127.0.0.1:${port}/app/${ten}${query}`], { timeout: 60000, maxBuffer: 64 << 20 }, (err, out) => {
       if (err) return fail(err);
       const m = out.match(/<pre id="kq">([\s\S]*?)<\/pre>/);
       if (!m) return fail(new Error('trang không ghi kết quả'));
@@ -59,4 +60,11 @@ test('trang đổi giao diện (không khớp selector): nút hiện "?"', { ski
   assert.match(kq.nut, /\? không đọc được trang/);
   assert.ok(!kq.gui.some((g) => g.loai === 'bao'));
   assert.ok(kq.gui.some((g) => g.loai === 'badge' && g.text === '?'));
+});
+
+test('tiện ích có bản tiếng Anh: nút và thông báo ra chữ Anh', { skip, timeout: 90000 }, async () => {
+  const kq = await moTrang('nhieu-tin', '?lang=en');
+  assert.match(kq.nut, /35 prompts/);
+  const bao = kq.gui.find((g) => g.loai === 'bao');
+  assert.match(bao.chu, /^35 prompts in one chat\./);
 });

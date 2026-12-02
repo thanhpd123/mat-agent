@@ -1,5 +1,6 @@
 // Bài thử đọc phiên agy (agy.js): file SQLite + protobuf tự tạo (thu/mau/agy-mau.js), không dùng phiên thật.
 'use strict';
+process.env.MAT_AGENT_LANG = 'vi';   // các bài thử kiểm chuỗi tiếng Việt, không phụ thuộc LANG của máy (chạy cả trạm con)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

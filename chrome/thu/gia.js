@@ -6,6 +6,17 @@ Object.defineProperty(window, 'chrome', { configurable: true, writable: true, va
   runtime: { id: 'thu', sendMessage(m) { window.__gui.push(m); return Promise.resolve(); } },
   storage: { sync: { get: () => Promise.resolve({}) }, onChanged: { addListener() {} } },
 } });
+// chrome.i18n giả: đọc _locales/<ngôn ngữ>/messages.json bằng XHR đồng bộ (trang thử luôn tiếng Việt, đổi bằng ?lang=en).
+const ngonNgu = new URLSearchParams(location.search).get('lang') || 'vi';
+const bangChuoi = (() => { const x = new XMLHttpRequest(); x.open('GET', `/_locales/${ngonNgu}/messages.json`, false); x.send(); return JSON.parse(x.responseText); })();
+window.chrome.i18n = {
+  getUILanguage: () => ngonNgu,
+  getMessage(k, a = []) {
+    const e = bangChuoi[k]; if (!e) return '';
+    const ph = e.placeholders || {};
+    return e.message.replace(/\$(\w+)\$/g, (_, n) => (ph[n.toLowerCase()] || { content: '' }).content).replace(/\$(\d)/g, (_, d) => a[d - 1] ?? '');
+  },
+};
 window.__matHost = new URLSearchParams(location.search).get('host') || 'gemini.google.com';
 const chuDai = (n) => 'Đây là một đoạn hội thoại khá dài để thử ước lượng token. '.repeat(n);
 function themTin(n, dai = 1) {

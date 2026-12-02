@@ -104,7 +104,8 @@
       .dong{display:flex;gap:8px;margin-top:8px}
       button{all:unset;cursor:pointer;color:#9cf;font-size:11px}
       h4{margin:0;font-size:12px;color:#fff}
-    </style><div class="bang" hidden></div><div class="nut" title="Mắt Agent: độ dài hội thoại (ước lượng)"></div>`;
+    </style><div class="bang" hidden></div><div class="nut"></div>`;
+    sh.querySelector('.nut').title = L.M('btnTitle');
     nut = sh.querySelector('.nut'); bang = sh.querySelector('.bang');
     nut.addEventListener('click', () => { moBang = !moBang; ve(); });
     bang.addEventListener('click', (e) => {
@@ -129,19 +130,19 @@
     if (!goc || !goc.isConnected) taoGiaoDien();
     goc.style.display = '';
     nut.style.background = MAU[muc];
-    nut.textContent = s.loiDoc ? '👁 ? không đọc được trang' :
-      `👁 ≈${L.k(s.token)} · ${s.hoi} hỏi${s.tep ? ` · ${s.tep} tệp` : ''}${s.canhBao.length ? ` · ⚠${s.canhBao.length}` : ''}`;
+    nut.textContent = s.loiDoc ? L.M('btnUnreadable') :
+      `👁 ≈${L.k(s.token)} · ${L.M('btnAsks', s.hoi)}${s.tep ? ` · ${L.M(s.tep === 1 ? 'btnFiles1' : 'btnFilesN', s.tep)}` : ''}${s.canhBao.length ? ` · ⚠${s.canhBao.length}` : ''}`;
     bang.hidden = !moBang;
     if (!moBang) return;
     const cb = s.canhBao.map((c) => `<div class="cb" style="border-color:${MAU[c.muc]}">${esc(c.chu)}</div>`).join('');
-    const loi = s.loiDoc ? `<div class="cb" style="border-color:${MAU.loi}">Không tìm thấy tin nhắn nào trên trang ${esc(site.ten)}. Có thể trang vừa đổi giao diện: cần sửa selector trong <b>chrome/sites.js</b>.</div>` : '';
+    const loi = s.loiDoc ? `<div class="cb" style="border-color:${MAU.loi}">${L.M('panelNoRead', esc(site.ten))}</div>` : '';
     bang.innerHTML = `<h4>Mắt Agent · ${esc(site.ten)}</h4>
-      <div class="so"><span>Độ dài</span><b>≈ ${L.k(s.token)} token</b><span>Bạn hỏi</span><b>${s.hoi}</b>
-      <span>AI đáp</span><b>${s.dap}</b><span>Tệp/ảnh</span><b>${s.tep}</b>${s.dan ? `<span>Ô nhập</span><b>≈ ${L.k(s.dan)} token</b>` : ''}</div>
-      ${loi}${cb || (s.loiDoc ? '' : '<div class="ghi">Chưa có gì đáng lo.</div>')}
-      <div class="ghi">Ước lượng từ chữ đang hiện trên trang (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số token thật; ảnh/tệp không tính. Trang chỉ tải 1 phần lịch sử thì số thấp hơn thực tế. Không gửi dữ liệu đi đâu.</div>
-      <div class="ghi">Đọc bằng: ${esc(s.sel.hoi || '—')} · ${esc(s.sel.dap || '—')} · ${esc(s.sel.tep || '—')}</div>
-      <div class="dong"><button data-l="tuy">Ngưỡng / tắt</button><button data-l="bao" title="Mở Issue trên GitHub, chỉ kèm số đếm + selector, không kèm nội dung chat">Báo đọc sai</button><button data-l="an">Đóng</button></div>`;
+      <div class="so"><span>${L.M('panelLen')}</span><b>${L.M('panelTokens', L.k(s.token))}</b><span>${L.M('panelAsks')}</span><b>${s.hoi}</b>
+      <span>${L.M('panelReplies')}</span><b>${s.dap}</b><span>${L.M('panelFiles')}</span><b>${s.tep}</b>${s.dan ? `<span>${L.M('panelInput')}</span><b>${L.M('panelTokens', L.k(s.dan))}</b>` : ''}</div>
+      ${loi}${cb || (s.loiDoc ? '' : `<div class="ghi">${L.M('panelNothing')}</div>`)}
+      <div class="ghi">${L.M('panelNote')}</div>
+      <div class="ghi">${L.M('panelRead')} ${esc(s.sel.hoi || '—')} · ${esc(s.sel.dap || '—')} · ${esc(s.sel.tep || '—')}</div>
+      <div class="dong"><button data-l="tuy">${L.M('btnOptions')}</button><button data-l="bao" title="${esc(L.M('btnReportTitle'))}">${L.M('btnReport')}</button><button data-l="an">${L.M('btnClose')}</button></div>`;
   }
 
   let henGo = 0;

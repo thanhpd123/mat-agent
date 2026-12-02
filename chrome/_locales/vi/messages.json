@@ -1,0 +1,253 @@
+{
+  "extName": {
+    "message": "Mắt Agent — chat web"
+  },
+  "extDesc": {
+    "message": "Nhắc khi chat với AI quá dài, quá nhiều tệp hoặc dán quá dài trên Claude, ChatGPT, Gemini. Chạy trong máy, không gửi dữ liệu đi."
+  },
+  "actionTitle": {
+    "message": "Mắt Agent: bấm để chỉnh ngưỡng"
+  },
+  "ruleDaiDo": {
+    "message": "Hội thoại ~$P1$ token. Mỗi tin mới, AI đọc lại cả hội thoại: tốn lượt dùng nhanh, dễ quên/lẫn ý đầu. Nhờ AI tóm tắt các ý đã chốt, mở chat mới và dán bản tóm tắt.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleDaiVang": {
+    "message": "Hội thoại ~$P1$ token. Đổi chủ đề thì mở chat mới (lịch sử dài tốn lượt dùng).",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleGemini": {
+    "message": " Gemini không đăng ký gói chỉ nhớ ~32k token, AI Plus 128k."
+  },
+  "ruleTin": {
+    "message": "$P1$ lượt hỏi trong 1 chat. Mỗi việc nên 1 chat riêng; việc cũ cần giữ thì tóm tắt rồi sang chat mới.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ruleTep": {
+    "message": "$P1$ tệp/ảnh đính kèm, nằm lại trong hội thoại và được đọc lại mỗi tin. Chỉ gửi phần cần; tài liệu dùng nhiều lần thì cho vào $P2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ruleDan": {
+    "message": "Ô nhập đang có ~$P1$ token. Chỉ dán đoạn liên quan (log thì lấy phần lỗi cuối), tài liệu dài thì đính kèm tệp.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitle": {
+    "message": "Đọc sai trang $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueNone": {
+    "message": "không đọc được tin nào"
+  },
+  "issueCounts": {
+    "message": "≈$P1$ token · $P2$ hỏi · $P3$ đáp · $P4$ tệp",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "issueBody": {
+    "message": "**Trang:** $P1$\n**Tiện ích đọc được:** $P2$\n**Selector đang dùng:** hỏi `$P3$` · đáp `$P4$` · tệp `$P5$`\n**Phiên bản tiện ích:** $P6$\n**Trình duyệt:** $P7$\n\n**Thực tế trên trang là bao nhiêu / sai chỗ nào?** (đừng dán nội dung chat)\n",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      },
+      "p5": {
+        "content": "$5"
+      },
+      "p6": {
+        "content": "$6"
+      },
+      "p7": {
+        "content": "$7"
+      }
+    }
+  },
+  "browserUnknown": {
+    "message": "không rõ"
+  },
+  "btnTitle": {
+    "message": "Mắt Agent: độ dài hội thoại (ước lượng)"
+  },
+  "btnUnreadable": {
+    "message": "👁 ? không đọc được trang"
+  },
+  "btnAsks": {
+    "message": "$P1$ hỏi",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnFiles1": {
+    "message": "$P1$ tệp",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnFilesN": {
+    "message": "$P1$ tệp",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelLen": {
+    "message": "Độ dài"
+  },
+  "panelTokens": {
+    "message": "≈ $P1$ token",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelAsks": {
+    "message": "Bạn hỏi"
+  },
+  "panelReplies": {
+    "message": "AI đáp"
+  },
+  "panelFiles": {
+    "message": "Tệp/ảnh"
+  },
+  "panelInput": {
+    "message": "Ô nhập"
+  },
+  "panelNoRead": {
+    "message": "Không tìm thấy tin nhắn nào trên trang $P1$. Có thể trang vừa đổi giao diện: cần sửa selector trong <b>chrome/sites.js</b>.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "panelNothing": {
+    "message": "Chưa có gì đáng lo."
+  },
+  "panelNote": {
+    "message": "Ước lượng từ chữ đang hiện trên trang (≈ 4 ký tự/token, chữ có dấu tính gấp đôi), không phải số token thật; ảnh/tệp không tính. Trang chỉ tải 1 phần lịch sử thì số thấp hơn thực tế. Không gửi dữ liệu đi đâu."
+  },
+  "panelRead": {
+    "message": "Đọc bằng:"
+  },
+  "btnOptions": {
+    "message": "Ngưỡng / tắt"
+  },
+  "btnReport": {
+    "message": "Báo đọc sai"
+  },
+  "btnReportTitle": {
+    "message": "Mở Issue trên GitHub, chỉ kèm số đếm + selector, không kèm nội dung chat"
+  },
+  "btnClose": {
+    "message": "Đóng"
+  },
+  "optTitle": {
+    "message": "👁 Mắt Agent — chat web"
+  },
+  "optIntro": {
+    "message": "Đọc chữ trên trang Claude, ChatGPT, Gemini <b>ngay trong máy</b> để ước lượng độ dài hội thoại. Không gửi dữ liệu đi đâu. Số token là ước lượng (≈ 4 ký tự/token, chữ có dấu tính gấp đôi)."
+  },
+  "optNotify": {
+    "message": "Thông báo màn hình"
+  },
+  "optNotifyHint": {
+    "message": "Mỗi loại cảnh báo 1 lần/hội thoại. Hội thoại cũ đã dài sẵn khi mở thì chỉ đổi màu nút, không thông báo."
+  },
+  "optBadge": {
+    "message": "Nút nhỏ góc phải trang chat"
+  },
+  "optYellow": {
+    "message": "Hội thoại dài (vàng), token"
+  },
+  "optYellowHint": {
+    "message": "Nên mở chat mới khi đổi chủ đề"
+  },
+  "optRed": {
+    "message": "Hội thoại rất dài (đỏ), token"
+  },
+  "optRedHint": {
+    "message": "Tóm tắt rồi sang chat mới"
+  },
+  "optAsks": {
+    "message": "Số lượt hỏi trong 1 chat"
+  },
+  "optFiles": {
+    "message": "Số tệp/ảnh đính kèm"
+  },
+  "optPaste": {
+    "message": "Ô nhập dán quá dài, token"
+  },
+  "optPasteHint": {
+    "message": "Chỉ hiện trên trang, không thông báo"
+  },
+  "optSave": {
+    "message": "Lưu"
+  },
+  "optDefault": {
+    "message": "Về mặc định"
+  },
+  "optForget": {
+    "message": "Quên các cảnh báo đã báo"
+  },
+  "optSaved": {
+    "message": "Đã lưu, trang chat tự áp dụng."
+  },
+  "optReset": {
+    "message": "Đã về mặc định."
+  },
+  "optForgotten": {
+    "message": "Đã quên, cảnh báo sẽ báo lại."
+  }
+}

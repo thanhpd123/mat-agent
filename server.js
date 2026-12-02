@@ -8,19 +8,22 @@ const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { StringDecoder } = require('string_decoder');
 const { spawn, spawnSync } = require('child_process');
 const { Tracker, startWatcher, notify } = require('./canh-bao');
 const caiDat = require('./cai-dat');
 const agy = require('./agy');
 const banMoi = require('./ban-moi');
 const nk = require('./nhat-ky');
+const { t, forced: forcedLang } = require('./i18n');
 const { dbg, clip, rel, flatten, toolEvent, cheEvent, che } = nk;
 let sea = null; try { sea = require('node:sea'); } catch {}
 const IS_SEA = !!(sea && sea.isSea());   // bản 1 file (Node SEA): giao diện nằm trong file chạy
 
 const VERSION = '0.4.0';
 const args = process.argv.slice(2);
-const CMD = args[0] && !args[0].startsWith('-') ? args[0] : '';
+const rest = args.filter((a, i) => a !== '--lang' && args[i - 1] !== '--lang' && !a.startsWith('--lang='));   // --lang vi|en có thể đứng trước lệnh
+const CMD = rest[0] && !rest[0].startsWith('-') ? rest[0] : '';
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const LAN = args.includes('--lan');
 const NO_WATCH = args.includes('--khong-canh-bao');
@@ -176,18 +179,22 @@ async function streamAgy(req, res, session) {
       await tracker.update(session.id, session.file);
       const h = tracker.view(session.id);
       if (h && h.ver !== lastVer) { lastVer = h.ver; send({ health: h }); }
-    } catch (e) { dbg('stream agy', e); send({ error: 'Không đọc được phiên agy: ' + e.message }); }
+    } catch (e) { dbg('stream agy', e); send({ error: t('err.agyRead', e.message) }); }
     busy = false;
   }
+  // Gắn 'close' trước lần đọc đầu: client ngắt sớm thì không tạo interval chạy mãi.
+  let tick, ping;
+  res.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
   await pump(true);
-  const tick = setInterval(() => pump(false), 700);
-  const ping = setInterval(() => res.write(': ping\n\n'), 15000);
-  req.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
+  if (closed) return;
+  tick = setInterval(() => pump(false), 700);
+  ping = setInterval(() => res.write(': ping\n\n'), 15000);
 }
 async function stream(req, res, session) {
   if (session.agent !== 'claude') return streamAgy(req, res, session);
   const send = sseStart(res);
   let pos = 0, carry = '', busy = false, closed = false, lastVer = -1, lastWarn = '';
+  let dec = new StringDecoder('utf8'); // ký tự UTF-8 bị cắt giữa 2 lần đọc thì ghép lại đúng
   let f = nk.newFormat();
   try { const st = await fsp.stat(session.file); pos = Math.max(0, st.size - TAIL_BYTES); } catch (e) { dbg('stat ' + session.file, e); }
   const skipFirst = pos > 0;
@@ -195,13 +202,13 @@ async function stream(req, res, session) {
     if (busy || closed) return; busy = true;
     try {
       const st = await fsp.stat(session.file);
-      if (st.size < pos) { pos = 0; carry = ''; f = nk.newFormat(); send({ reset: true }); }
+      if (st.size < pos) { pos = 0; carry = ''; dec = new StringDecoder('utf8'); f = nk.newFormat(); send({ reset: true }); }
       if (st.size > pos) {
         const fh = await fsp.open(session.file, 'r');
         const len = st.size - pos, buf = Buffer.alloc(len);
-        await fh.read(buf, 0, len, pos); await fh.close();
+        try { await fh.read(buf, 0, len, pos); } finally { await fh.close(); }
         pos = st.size;
-        const lines = (carry + buf.toString('utf8')).split('\n');
+        const lines = (carry + dec.write(buf)).split('\n');
         carry = lines.pop();
         if (first && skipFirst) lines.shift(); // dòng đầu bị cắt dở
         const events = [];
@@ -214,17 +221,20 @@ async function stream(req, res, session) {
       await tracker.update(session.id, session.file);
       const h = tracker.view(session.id);
       if (h && h.ver !== lastVer) { lastVer = h.ver; send({ health: h }); }
-    } catch (e) { dbg('stream', e); send({ error: 'Không đọc được nhật ký: ' + e.message }); }
+    } catch (e) { dbg('stream', e); send({ error: t('err.logRead', e.message) }); }
     busy = false;
   }
+  // Gắn 'close' trước lần đọc đầu: client ngắt sớm thì không tạo interval chạy mãi.
+  let tick, ping;
+  res.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
   await pump(true);
-  const tick = setInterval(() => pump(false), 400);
-  const ping = setInterval(() => res.write(': ping\n\n'), 15000);
-  req.on('close', () => { closed = true; clearInterval(tick); clearInterval(ping); });
+  if (closed) return;
+  tick = setInterval(() => pump(false), 400);
+  ping = setInterval(() => res.write(': ping\n\n'), 15000);
 }
 
 // ---------- Máy chủ ----------
-const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/sw.js': 'sw.js', '/manifest.webmanifest': 'manifest.webmanifest', '/icon.svg': 'icon.svg', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png' };
+const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/sw.js': 'sw.js', '/manifest.webmanifest': 'manifest.webmanifest', '/icon.svg': 'icon.svg', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/i18n.js': 'i18n.js' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 function readStatic(name, cb) {
   if (!IS_SEA) return fs.readFile(path.join(PUBLIC, name), cb);
@@ -243,30 +253,34 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', CSP);
   res.setHeader('X-Frame-Options', 'DENY');
-  if (!hostOk(req)) return json(res, 403, { error: 'Host không hợp lệ' });
+  if (!hostOk(req)) return json(res, 403, { error: t('err.host') });
   let url;
-  try { url = new URL(req.url, 'http://x'); } catch { return json(res, 400, { error: 'URL sai' }); }
+  try { url = new URL(req.url, 'http://x'); } catch { return json(res, 400, { error: t('err.url') }); }
+  if (url.pathname === '/lang.js') {   // ngôn ngữ ép bằng --lang / MAT_AGENT_LANG cho giao diện web (không ép thì web theo trình duyệt)
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(`window.MAT_LANG = ${JSON.stringify(forcedLang())};\n`);
+  }
   if (STATIC[url.pathname]) {
     const name = STATIC[url.pathname];
     readStatic(name, (err, data) => {
-      if (err) return json(res, 404, { error: 'không có' });
+      if (err) return json(res, 404, { error: t('err.notFound') });
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(name)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
       res.end(data);
     });
     return;
   }
-  if (!url.pathname.startsWith('/api/')) return json(res, 404, { error: 'không có' });
-  if (!authed(req, url)) return json(res, 401, { error: 'Sai mã truy cập' });
+  if (!url.pathname.startsWith('/api/')) return json(res, 404, { error: t('err.notFound') });
+  if (!authed(req, url)) return json(res, 401, { error: t('err.token') });
   if (url.pathname === '/api/info') return json(res, 200, { version: VERSION, lan: LAN, host: os.hostname(), banMoi: BAN_MOI });
   if (url.pathname === '/api/sessions') return json(res, 200, (await listSessions()).map(({ file, ...s }) => ({ ...s, warn: tracker.count(s.id) })));
   if (url.pathname === '/api/stream') {
     const id = url.searchParams.get('id') || '';
-    if (!ID_RE.test(id)) return json(res, 400, { error: 'id không hợp lệ' });
+    if (!ID_RE.test(id)) return json(res, 400, { error: t('err.id') });
     const s = (await listSessions()).find((x) => x.id === id);
-    if (!s) return json(res, 404, { error: 'Không thấy phiên' });
+    if (!s) return json(res, 404, { error: t('err.noSession') });
     return stream(req, res, s);
   }
-  json(res, 404, { error: 'không có' });
+  json(res, 404, { error: t('err.notFound') });
 });
 
 function lanAddresses() {
@@ -274,44 +288,30 @@ function lanAddresses() {
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal) out.push(a.address);
   return out;
 }
-const HELP = `
-  Mắt Agent ${VERSION} — xem agent (Claude Code, agy) nghĩ gì, làm gì; cảnh báo dùng AI sai cách
-
-  mat-agent                 chạy trạm, mở http://localhost:${PORT}
-  mat-agent mo              mở cửa sổ Mắt Agent (chưa chạy thì chạy luôn)
-  mat-agent --lan           cho điện thoại cùng WiFi xem (in mã QR)
-  mat-agent cai-dat         cài chạy nền, tự bật khi đăng nhập (install)
-  mat-agent go-cai-dat      gỡ chạy nền (uninstall)
-  mat-agent doi-ma          tạo mã truy cập mới (link cũ hết hiệu lực ngay)
-  mat-agent --thu-thong-bao gửi 1 thông báo thử
-  Tuỳ chọn: --port 4322, --khong-canh-bao, --khong-che (hiện cả chuỗi giống khoá bí mật),
-            --khong-kiem-ban-moi (không hỏi GitHub có bản mới — kết nối ra ngoài duy nhất, 1 lần/ngày),
-            --debug (in lỗi đọc nhật ký ra terminal)
-  Ngưỡng cảnh báo: ${rel(path.join(CONF_DIR, 'canh-bao.json'))}
-`;
+const HELP = () => t('help', { version: VERSION, port: PORT, thresholds: rel(path.join(CONF_DIR, 'canh-bao.json')) });
 const CTX = { isSea: IS_SEA, scriptPath: __filename, confDir: CONF_DIR, port: PORT, token: TOKEN, get icon() { return IS_SEA ? iconPath() : path.join(PUBLIC, 'icon-512.png'); } };
 if (args.includes('--help') || args.includes('-h') || CMD === 'help') {
-  console.log(HELP);
+  console.log(HELP());
 } else if (CMD === 'cai-dat' || CMD === 'install') {
   process.exitCode = caiDat.install(CTX);
 } else if (CMD === 'go-cai-dat' || CMD === 'uninstall') {
   process.exitCode = caiDat.uninstall(CTX);
 } else if (CMD === 'doi-ma') {
-  const t = newToken();
-  console.log(`\n  Đã tạo mã truy cập mới. Link cũ (máy tính, điện thoại) hết hiệu lực.\n  Mở lại: http://localhost:${PORT}/?t=${t}\n`);
+  const tk = newToken();
+  console.log(t('doiMa', `http://localhost:${PORT}/?t=${tk}`));
 } else if (CMD === 'mo' || CMD === 'open') {
   startServer(true);   // đang chạy nền thì mở cửa sổ; chưa chạy thì chạy rồi mở
 } else if (CMD) {
-  console.log(`  Không hiểu lệnh "${CMD}".` + HELP); process.exitCode = 1;
+  console.log(t('unknownCmd', CMD) + HELP()); process.exitCode = 1;
 } else if (args.includes('--thu-thong-bao')) {
-  notify({ title: '⚠ Mắt Agent · thông báo thử', body: '• Context 260k token. Đây chỉ là thử.\n• Bấm "Xem phiên" để mở Mắt Agent.', critical: false,
+  notify({ title: t('test.title'), body: t('test.body'), critical: false,
     icon: iconPath(), openUrl: `http://localhost:${PORT}/?t=${TOKEN}` });
 } else if (process.platform === 'win32' && IS_SEA && !BG && args.length === 0 && process.stdin.isTTY && !samePathWin(process.execPath, caiDat.installedExe())) {
   // Bấm đúp file .exe vừa tải về: hỏi có cài chạy nền không.
   const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout });
-  rl.question('\n  Mắt Agent: cài chạy nền và tự bật khi mở máy? [C/k] ', (a) => {
+  rl.question(t('win.askInstall'), (a) => {
     rl.close();
-    if (!/^k/i.test(a.trim())) { process.exitCode = caiDat.install(CTX); setTimeout(() => {}, 4000); }
+    if (!/^[kn]/i.test(a.trim())) { process.exitCode = caiDat.install(CTX); setTimeout(() => {}, 4000); }
     else startServer();
   });
 } else startServer();
@@ -332,24 +332,28 @@ function startServer(openAfter) {
       r.resume();
       if (r.statusCode !== 200) return busy();
       openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
-      console.log(`  Mắt Agent đang chạy, đã mở cửa sổ. (Link: http://localhost:${PORT})`);
+      console.log(t('running', `http://localhost:${PORT}`));
     }).on('error', busy);
     busy();
   });
   function busy() {
-    console.error(`\n  Cổng ${PORT} đang bận. Có thể Mắt Agent đang chạy nền rồi, mở thử:\n  http://localhost:${PORT}/?t=${TOKEN}\n`);
-    console.error(`  Muốn chạy kiểu khác (vd --lan): ${process.platform === 'win32' ? 'mat-agent go-cai-dat' : 'systemctl --user stop mat-agent'}, hoặc thêm --port 4322\n`);
+    console.error(t('busy1', PORT, `http://localhost:${PORT}/?t=${TOKEN}`));
+    console.error(t('busy2', process.platform === 'win32'));
     process.exit(1);
   }
   server.listen(PORT, HOST, () => {
-    console.log(`\n  Mắt Agent ${VERSION}  ·  đọc nhật ký: ${rel(CLAUDE_PROJECTS)}${agy.available ? " + agy (~/.gemini/antigravity-cli)" : ""}\n`);
-    console.log(`  Trên máy này:  http://localhost:${PORT}/?t=${TOKEN}`);
-    try { fs.writeFileSync(path.join(CONF_DIR, 'pid'), String(process.pid)); } catch (e) { dbg('ghi pid', e); }
+    console.log(t('start', VERSION, rel(CLAUDE_PROJECTS), agy.available));
+    console.log(t('localUrl', `http://localhost:${PORT}/?t=${TOKEN}`));
+    const pidFile = path.join(CONF_DIR, 'pid');
+    try { fs.writeFileSync(pidFile, String(process.pid)); } catch (e) { dbg('ghi pid', e); }
+    // Xoá file pid khi thoát (chỉ khi vẫn là pid của mình), để lần cài sau không tắt nhầm tiến trình khác dùng lại số pid.
+    process.on('exit', () => { try { if (fs.readFileSync(pidFile, 'utf8').trim() === String(process.pid)) fs.unlinkSync(pidFile); } catch {} });
+    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(0));
     if (openAfter) openApp(`http://localhost:${PORT}/?t=${TOKEN}`);
     if (process.platform === 'win32' && !BG) spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/?t=${TOKEN}`], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     if (!NO_UPDATE) {
       const chay = () => banMoi.kiem({ version: VERSION, confDir: CONF_DIR }).then((r) => {
-        if (r && (!BAN_MOI || BAN_MOI.ban !== r.ban)) console.log(`  Có bản mới ${r.ban}: ${r.url}`);
+        if (r && (!BAN_MOI || BAN_MOI.ban !== r.ban)) console.log(t('newVersion', r.ban, r.url));
         BAN_MOI = r;
       }).catch((e) => dbg('kiểm bản mới', e));
       setTimeout(chay, 10000).unref();          // chờ 10 giây: không làm chậm lúc khởi động
@@ -357,17 +361,17 @@ function startServer(openAfter) {
     }
     if (!NO_WATCH) {
       startWatcher({ tracker, listSessions, icon: iconPath(), urlFor: (id) => `http://localhost:${PORT}/?t=${currentToken()}#s=${id}` });
-      console.log(`  Cảnh báo dùng AI sai cách: bật (ngưỡng ở ${rel(tracker.cfgFile)}; tắt: --khong-canh-bao)`);
+      console.log(t('watchOn', rel(tracker.cfgFile)));
     }
-    if (!LAN) { console.log(`\n  Muốn xem trên điện thoại (cùng WiFi): chạy lại với --lan\n`); return; }
+    if (!LAN) { console.log(t('hintLan')); return; }
     const ips = lanAddresses();
-    for (const ip of ips) console.log(`  Điện thoại:    http://${ip}:${PORT}/?t=${TOKEN}`);
+    for (const ip of ips) console.log(t('phoneUrl', `http://${ip}:${PORT}/?t=${TOKEN}`));
     if (ips[0]) {
       const q = spawnSync('qrencode', ['-t', 'ansiutf8', '-m', '1', `http://${ips[0]}:${PORT}/?t=${TOKEN}`], { encoding: 'utf8' });
-      if (q.status === 0) console.log('\n  Quét mã này bằng điện thoại:\n' + q.stdout);
+      if (q.status === 0) console.log(t('scanQr') + q.stdout);
     }
-    console.log('  ⚠ Kết nối là http (không mã hoá): mã truy cập và nhật ký đi qua WiFi dạng chữ thường.');
-    console.log('    Chỉ dùng ở WiFi nhà / mạng tin cậy, không dùng WiFi quán, trường, công ty.');
-    console.log('  Ai có mã truy cập trong link đều xem được nhật ký. Đừng gửi link cho người khác. Lộ mã: mat-agent doi-ma\n');
+    console.log(t('lanWarn1'));
+    console.log(t('lanWarn2'));
+    console.log(t('lanWarn3'));
   });
 }
