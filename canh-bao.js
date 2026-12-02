@@ -6,7 +6,7 @@ const fsp = fs.promises;
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const agy = require('./agy');
-const { che, dbg } = require('./nhat-ky');
+const { che, dbg, rel } = require('./nhat-ky');
 const { t } = require('./i18n');
 
 // Ngưỡng mặc định, chọn theo số liệu 45 phiên thật tháng 11/2026 (lượt đầu phiên nào cũng ~60k sẵn).
@@ -22,6 +22,10 @@ const DEFAULTS = {
   anh: 8,                  // số ảnh chụp màn hình trả về
   subagent: 8,             // số sub-agent đã mở. Sub-agent được khuyên dùng để giữ context gọn, chỉ báo khi quá nhiều
   ketQuaLon: 100000,       // 1 kết quả công cụ dài hơn bấy nhiêu ký tự (~25k token)
+  docLai: 3,               // cùng 1 file bị Read đọc lặp lại bấy nhiêu lần
+  docTo: 30000,            // Read đọc nguyên file (không offset/limit) dài hơn bấy nhiêu ký tự (~7.5k token)
+  xoaLieu: true,           // cảnh báo lệnh nguy hiểm (rm -rf, curl/wget | sh, diff | head ngay trước lệnh xoá)
+  khongGoiYHaModel: false, // true = luật tongToken không gợi ý hạ model (Sonnet/model nhẹ) hay /effort
 };
 const notes = () => ({ _ghi_chu: t('cfgNote') });
 
@@ -40,6 +44,10 @@ function loadConfig(confDir) {
 
 const k = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
 const BROWSER_RE = /claude-in-chrome|Claude_Browser|computer-use|computer_|playwright|puppeteer/i;
+const RM_RF_RE = /(?:^|[;&|\n(]\s*)(?:sudo\s+)?rm\s+(?:-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|-[a-zA-Z]*r\b[^;&|\n]*-[a-zA-Z]*f|-[a-zA-Z]*f\b[^;&|\n]*-[a-zA-Z]*r|--recursive\b[^;&|\n]*--force|--force\b[^;&|\n]*--recursive)\b/;
+const CURL_PIPE_RE = /(?:^|[;&|\n(]\s*)(?:curl|wget)\b[^;&\n]*(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:\/(?:usr\/)?bin\/)?(?:ba)?sh\b/;
+const DIFF_HEAD_RE = /(?:^|[;&|\n(]\s*)diff\b[^;&\n]*\|\s*head\b/;
+const DEL_CMD_RE = /(?:^|[;&|\n(]\s*)(?:sudo\s+)?(?:rm\b|(?:gio\s+)?trash(?:-put)?\b|rmtrash\b)/;
 
 // Luật cảnh báo: mỗi luật 1 lần/phiên. test(s, cfg) trả về chữ cảnh báo hoặc rỗng.
 // Lời khuyên lấy từ tài liệu chính thức, xem docs/dung-ai-dung-cach.md (bảng cuối trang).
@@ -48,18 +56,60 @@ const RULES = [
   { kind: 'ctxVang', level: 'vang', test: (s, c) => s.ctx > c.ctxVang && s.ctx <= c.ctxDo && t('rule.ctxVang', { ctx: k(s.ctx) }) },
   { kind: 'luotDau', level: 'vang', test: (s, c) => s.first > c.luotDau && t('rule.luotDau', { first: k(s.first), agy: s.agy }) },
   { kind: 'luotGoi', level: 'vang', test: (s, c) => s.calls > c.luotGoi && t('rule.luotGoi', { calls: s.calls, agy: s.agy }) },
-  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && t('rule.tongToken', { total: k(s.total), agy: s.agy }) },
+  { kind: 'tongToken', level: 'vang', test: (s, c) => s.total > c.tongToken && t('rule.tongToken', { total: k(s.total), agy: s.agy, giuModel: c.khongGoiYHaModel }) },
   { kind: 'loiLap', level: 'do', test: (s, c) => s.worstErr.n >= c.loiLap && t('rule.loiLap', { n: s.worstErr.n, key: s.worstErr.key }) },
   { kind: 'trinhDuyet', level: 'vang', test: (s, c) => s.browser > c.trinhDuyet && t('rule.trinhDuyet', { n: s.browser }) },
   { kind: 'anh', level: 'vang', test: (s, c) => s.imgs > c.anh && t('rule.anh', { n: s.imgs }) },
   { kind: 'subagent', level: 'vang', test: (s, c) => s.sub >= c.subagent && t('rule.subagent', { n: s.sub, agy: s.agy }) },
   { kind: 'ketQuaLon', level: 'vang', test: (s, c) => s.maxRes > c.ketQuaLon && t('rule.ketQuaLon', { chars: k(s.maxRes), tokens: k(Math.round(s.maxRes / 4)) }) },
+  { kind: 'docLai', level: 'vang', test: (s, c) => s.worstRead.n >= c.docLai && t('rule.docLai', { n: s.worstRead.n, file: shortPath(s.worstRead.file) }) },
+  { kind: 'docTo', level: 'vang', test: (s, c) => s.worstBigRead.len > c.docTo && t('rule.docTo', { file: shortPath(s.worstBigRead.file), chars: k(s.worstBigRead.len), tokens: k(Math.round(s.worstBigRead.len / 4)) }) },
+  { kind: 'xoaLieu', level: 'do', test: (s, c) => c.xoaLieu && s.risky && (
+    s.risky.why === 'diffHead' ? t('rule.xoaLieu.diffHead', { cmd: s.risky.cmd }) :
+    s.risky.why === 'curlPipe' ? t('rule.xoaLieu.curlPipe', { cmd: s.risky.cmd }) :
+    t('rule.xoaLieu.rmRf', { cmd: s.risky.cmd })) },
 ];
 
 function newStats() {
   return { pos: 0, carry: '', seen: new Set(), toolKey: new Map(), errCount: new Map(),
+    readCount: new Map(), readFull: new Map(),
     calls: 0, prompts: 0, first: 0, ctx: 0, peak: 0, total: 0, sub: 0, browser: 0, imgs: 0, maxRes: 0, errors: 0,
-    worstErr: { n: 0, key: '' }, alerts: [], fired: new Set(), ver: 0 };
+    worstErr: { n: 0, key: '' }, worstRead: { n: 0, file: '' }, worstBigRead: { len: 0, file: '' },
+    risky: null, lastDiffHead: false,
+    alerts: [], fired: new Set(), ver: 0 };
+}
+const shortPath = (p) => rel(p).replace(/\s+/g, ' ').trim().slice(0, 80);
+function trackRead(s, id, input, agyArgs) {
+  const fp = String(input?.file_path || '').trim();
+  if (!fp) return;
+  // Claude dùng offset/limit; agy (read_file) dùng StartLine (-> offset), EndLine, ByteOffset.
+  const hasRange = input.offset != null || input.limit != null ||
+    (agyArgs && (agyArgs.EndLine != null || agyArgs.ByteOffset != null));
+  // Đếm theo file + đoạn: đọc lần lượt các đoạn khác nhau của 1 file là cách làm đúng, không tính là đọc lại.
+  const key = [fp, input.offset, input.limit, agyArgs?.EndLine, agyArgs?.ByteOffset].join('|');
+  const n = (s.readCount.get(key) || 0) + 1;
+  s.readCount.set(key, n);
+  if (n > s.worstRead.n) s.worstRead = { n, file: fp };
+  if (!hasRange && id) s.readFull.set(id, fp);
+}
+function finishRead(s, id, len, isErr) {
+  const fp = s.readFull.get(id);
+  if (!fp) return;
+  s.readFull.delete(id);
+  if (!isErr && len > s.worstBigRead.len) s.worstBigRead = { len, file: fp };
+}
+function trackBash(s, input) {
+  const cmd = String(input?.command || '');
+  if (!cmd.trim()) return;
+  const short = cmd.replace(/\s+/g, ' ').trim().slice(0, 80);
+  const mDiff = cmd.match(DIFF_HEAD_RE);
+  const diffThenDel = !!(mDiff && DEL_CMD_RE.test(cmd.slice(mDiff.index + mDiff[0].length)));
+  if (!s.risky) {
+    if ((s.lastDiffHead && DEL_CMD_RE.test(cmd)) || diffThenDel) s.risky = { why: 'diffHead', cmd: short };
+    else if (RM_RF_RE.test(cmd)) s.risky = { why: 'rmRf', cmd: short };
+    else if (CURL_PIPE_RE.test(cmd)) s.risky = { why: 'curlPipe', cmd: short };
+  }
+  s.lastDiffHead = !!mDiff;
 }
 function toolKeyOf(c) {
   const i = c.input || {};
@@ -89,6 +139,8 @@ function eat(s, o) {
       if (c.type !== 'tool_use') continue;
       if (c.name === 'Agent' || c.name === 'Task') s.sub++;
       if (BROWSER_RE.test(c.name)) s.browser++;
+      if (c.name === 'Read') trackRead(s, c.id, c.input);
+      if (c.name === 'Bash') trackBash(s, c.input);
       s.toolKey.set(c.id, toolKeyOf(c));
     }
   } else if (o.type === 'user') {
@@ -97,7 +149,9 @@ function eat(s, o) {
     if (!o.isMeta && content.some((x) => x.type === 'text' && !String(x.text).startsWith('<'))) s.prompts++;
     for (const c of content) {
       if (c.type !== 'tool_result') continue;
-      s.maxRes = Math.max(s.maxRes, textLen(c.content));
+      const len = textLen(c.content);
+      s.maxRes = Math.max(s.maxRes, len);
+      finishRead(s, c.tool_use_id, len, c.is_error);
       if (Array.isArray(c.content)) s.imgs += c.content.filter((x) => x.type === 'image').length;
       const key = s.toolKey.get(c.tool_use_id);
       s.toolKey.delete(c.tool_use_id);
@@ -121,12 +175,16 @@ function eatAgy(s, st) {
       const c = agy.asClaude(call);
       if (c.name === 'Agent') s.sub++;
       if (BROWSER_RE.test(c.name) || /browser/i.test(call.name)) s.browser++;
+      // agy đổi read_file -> Read (file_path = Path, offset = StartLine); thiếu Path thì trackRead bỏ qua.
+      if (c.name === 'Read') trackRead(s, c.id, c.input, call.args);
+      if (c.name === 'Bash') trackBash(s, c.input);
       s.toolKey.set(c.id, toolKeyOf(c));
     }
     return;
   }
   if (st.type === 132) {
     s.maxRes = Math.max(s.maxRes, st.result.length);
+    finishRead(s, st.call.id, st.result.length, st.error);
     const key = s.toolKey.get(st.call.id);
     s.toolKey.delete(st.call.id);
     if (st.error && key && st.result !== t('agy.cancelled')) {

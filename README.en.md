@@ -46,11 +46,11 @@ The web UI, warning messages, `--help` and command output come in Vietnamese and
 ## Warnings about wasteful AI use
 The station watches every Claude/agy session written in the last 30 minutes and pops a desktop notification (Linux: `notify-send`, Windows: system notification) when:
 the context is too big (>150k yellow, >250k red), too many model calls, an overloaded first turn (MCP/skills), the same command/file fails again and again,
-heavy browser or screenshot use, too many sub-agents (they are recommended for keeping context small, so it only warns at 8 or more), tool results that are too long, or the session's total tokens are very high.
+heavy browser or screenshot use, too many sub-agents (they are recommended for keeping context small, so it only warns at 8 or more), tool results that are too long, re-reading the same file repeatedly or loading a large file in full, risky shell commands (`rm -rf`, `curl`/`wget | sh`, `diff | head` right before deleting), or the session's total tokens are very high.
 Each kind is reported once per session. Click **View session** on the notification to open that exact session.
 Every warning comes with the command to run (`/clear`, `/compact`, `/context`, `/mcp`…), taken from the official Anthropic, OpenAI and Google documentation: see [docs/dung-ai-dung-cach.md](docs/dung-ai-dung-cach.md) (Vietnamese).
 
-- Thresholds: `~/.config/mat-agent/canh-bao.json` (created on first run; the station reloads it after you save). `"bat": false` turns the notifications off.
+- Thresholds: `~/.config/mat-agent/canh-bao.json` (created on first run; the station reloads it after you save). `"bat": false` turns the notifications off; `"khongGoiYHaModel": true` omits the lower-model/`/effort` suggestion in `tongToken`.
 - In the UI: a health line under the session picker (context, calls, tokens, number of warnings; click for details).
 - Test a notification: `mat-agent --thu-thong-bao`. Run without warnings: `mat-agent --khong-canh-bao`.
 
