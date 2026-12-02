@@ -82,12 +82,14 @@ const shortPath = (p) => rel(p).replace(/\s+/g, ' ').trim().slice(0, 80);
 function trackRead(s, id, input, agyArgs) {
   const fp = String(input?.file_path || '').trim();
   if (!fp) return;
-  const n = (s.readCount.get(fp) || 0) + 1;
-  s.readCount.set(fp, n);
-  if (n > s.worstRead.n) s.worstRead = { n, file: fp };
   // Claude dùng offset/limit; agy (read_file) dùng StartLine (-> offset), EndLine, ByteOffset.
   const hasRange = input.offset != null || input.limit != null ||
     (agyArgs && (agyArgs.EndLine != null || agyArgs.ByteOffset != null));
+  // Đếm theo file + đoạn: đọc lần lượt các đoạn khác nhau của 1 file là cách làm đúng, không tính là đọc lại.
+  const key = [fp, input.offset, input.limit, agyArgs?.EndLine, agyArgs?.ByteOffset].join('|');
+  const n = (s.readCount.get(key) || 0) + 1;
+  s.readCount.set(key, n);
+  if (n > s.worstRead.n) s.worstRead = { n, file: fp };
   if (!hasRange && id) s.readFull.set(id, fp);
 }
 function finishRead(s, id, len, isErr) {

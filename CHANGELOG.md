@@ -8,7 +8,7 @@ Tiện ích Chrome có số phiên bản riêng (trong `chrome/manifest.json`).
 - Song ngữ Việt/Anh: giao diện web, câu cảnh báo, `--help` và thông báo của lệnh, tiện ích Chrome (`chrome.i18n`, `_locales/vi` + `_locales/en`) gom vào bảng chuỗi `vi`/`en`. Có `README.en.md`.
   Trạm chọn ngôn ngữ theo `--lang vi|en` > `MAT_AGENT_LANG` > `LC_ALL`/`LC_MESSAGES`/`LANG` (bắt đầu bằng `vi` → tiếng Việt, khác → tiếng Anh; không biến nào → tiếng Việt, Windows theo ngôn ngữ hệ thống); web theo trình duyệt. Tên lệnh, cờ, đường dẫn cấu hình, định dạng API không đổi.
   Chú ý: máy đặt `LANG=en_US.UTF-8` sẽ thấy tiếng Anh; muốn giữ tiếng Việt thì đặt `MAT_AGENT_LANG=vi` hoặc chạy `--lang vi`.
-- Luật cảnh báo `docLai` (đọc cùng một file ≥ 3 lần bằng Read) và `docTo` (Read đọc nguyên file lớn không có `offset`/`limit`, ngưỡng chỉnh trong `canh-bao.json`), hỗ trợ cả Claude Code và agy.
+- Luật cảnh báo `docLai` (đọc lại cùng một file, cùng một đoạn ≥ 3 lần bằng Read; đọc lần lượt các đoạn khác nhau không tính) và `docTo` (Read đọc nguyên file lớn không có `offset`/`limit`, ngưỡng chỉnh trong `canh-bao.json`), hỗ trợ cả Claude Code và agy.
 - Luật cảnh báo `xoaLieu`: phát hiện lệnh Bash `rm -rf`, `curl … | sh`/`| bash`, hoặc `diff … | head` ngay trước lệnh xoá (`rm`/`trash`) trong cùng phiên.
 - Tuỳ chọn `khongGoiYHaModel: true` trong `canh-bao.json` để luật `tongToken` bỏ gợi ý hạ model / `/effort` (mặc định `false`, giữ như cũ).
 ### Đổi

@@ -118,11 +118,11 @@ test('docLai và docTo (Claude): đọc lặp 1 file ≥ 3 lần, đọc nguyên
     });
     fs.writeFileSync(file, L.map((x) => JSON.stringify(x)).join('\n') + '\n');
   };
-  // Đọc cùng 1 file 3 lần, trong đó 1 lần đọc nguyên file kết quả > docTo
+  // Đọc nguyên 1 file 3 lần (kết quả > docTo)
   ghi(f1, [
     { input: { file_path: '/tmp/du-an/lon.js' }, out: 'a'.repeat(DEFAULTS.docTo + 500) },
-    { input: { file_path: '/tmp/du-an/lon.js', offset: 1, limit: 50 } },
-    { input: { file_path: '/tmp/du-an/lon.js', offset: 51, limit: 50 } },
+    { input: { file_path: '/tmp/du-an/lon.js' } },
+    { input: { file_path: '/tmp/du-an/lon.js' } },
   ]);
   const t = new Tracker(conf);
   const a1 = await t.update('r1', f1);
@@ -139,6 +139,11 @@ test('docLai và docTo (Claude): đọc lặp 1 file ≥ 3 lần, đọc nguyên
   ]);
   assert.deepEqual(await t.update('r2', f2), []);
 
+  // Đọc 3 đoạn khác nhau của cùng 1 file (grep rồi đọc đoạn cần) → không phải đọc lại
+  const f4 = path.join(TMP, 'doc-tung-doan.jsonl');
+  ghi(f4, [1, 51, 101].map((offset) => ({ input: { file_path: '/tmp/du-an/lon.js', offset, limit: 50 } })));
+  assert.deepEqual(await t.update('r4', f4), []);
+
   // Tuỳ chỉnh ngưỡng docTo trong canh-bao.json
   const conf2 = thuMuc();
   fs.writeFileSync(path.join(conf2, 'canh-bao.json'), JSON.stringify({ docTo: 100 }));
@@ -154,7 +159,8 @@ test('docLai và docTo (agy): đọc lặp và đọc nguyên file lớn từ re
   const calls = [
     { args: { Path: '/tmp/du-an/x.js' }, out: 'z'.repeat(DEFAULTS.docTo + 100) },
     { args: { Path: '/tmp/du-an/x.js', StartLine: 1, EndLine: 50 }, out: 'ngắn' },
-    { args: { Path: '/tmp/du-an/x.js', EndLine: 100 }, out: 'z'.repeat(DEFAULTS.docTo + 100) },
+    { args: { Path: '/tmp/du-an/x.js' }, out: 'ngắn' },
+    { args: { Path: '/tmp/du-an/x.js' }, out: 'ngắn' },
   ];
   calls.forEach((r, i) => {
     steps.push(buoc.model({ calls: [{ id: 'd' + i, name: 'read_file', args: r.args }], usage: [100, 60000, 10] }));
