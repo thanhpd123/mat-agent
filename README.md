@@ -31,7 +31,7 @@ tar -xzf mat-agent-*-linux-x64.tar.gz
 
 **Arch / Omarchy** (gói pacman, chưa có trên AUR):
 ```
-sudo pacman -U https://github.com/thanhpd123/mat-agent/releases/download/v0.4.0/mat-agent-bin-0.4.0-1-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/thanhpd123/mat-agent/releases/download/v0.5.0/mat-agent-bin-0.5.0-1-x86_64.pkg.tar.zst
 mat-agent cai-dat
 ```
 

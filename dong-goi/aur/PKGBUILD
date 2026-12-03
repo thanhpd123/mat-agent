@@ -1,7 +1,7 @@
 # Maintainer: thanhpd123 <https://github.com/thanhpd123>
 pkgname=mat-agent-bin
-_ver=0.4.0
-pkgver=0.4.0
+_ver=0.5.0
+pkgver=0.5.0
 pkgrel=1
 pkgdesc='Local dashboard that streams what your Claude Code / Antigravity CLI agent is doing, with token-waste warnings'
 arch=('x86_64')
@@ -14,7 +14,7 @@ optdepends=('libnotify: thông báo màn hình' 'qrencode: mã QR khi chạy --l
 options=('!strip' '!debug')
 source=("${url}/releases/download/v${_ver}/mat-agent-${_ver}-linux-x64.tar.gz"
         "LICENSE-${_ver}::https://raw.githubusercontent.com/thanhpd123/mat-agent/v${_ver}/LICENSE")
-sha256sums=('c49f94cce824224e0a0425e427827acb4729024fbf6e45498f1ad231f38c8f61'
+sha256sums=('0704cfc992f81a7cd7a92fdb0fdc516102e91f51caeffa063c37c74784db16c5'
             'SKIP')
 
 package() {

@@ -1,6 +1,6 @@
 pkgbase = mat-agent-bin
 	pkgdesc = Local dashboard that streams what your Claude Code / Antigravity CLI agent is doing, with token-waste warnings
-	pkgver = 0.4.0
+	pkgver = 0.5.0
 	pkgrel = 1
 	url = https://github.com/thanhpd123/mat-agent
 	arch = x86_64
@@ -11,9 +11,9 @@ pkgbase = mat-agent-bin
 	conflicts = mat-agent
 	options = !strip
 	options = !debug
-	source = https://github.com/thanhpd123/mat-agent/releases/download/v0.4.0/mat-agent-0.4.0-linux-x64.tar.gz
-	source = LICENSE-0.4.0::https://raw.githubusercontent.com/thanhpd123/mat-agent/v0.4.0/LICENSE
-	sha256sums = c49f94cce824224e0a0425e427827acb4729024fbf6e45498f1ad231f38c8f61
+	source = https://github.com/thanhpd123/mat-agent/releases/download/v0.5.0/mat-agent-0.5.0-linux-x64.tar.gz
+	source = LICENSE-0.5.0::https://raw.githubusercontent.com/thanhpd123/mat-agent/v0.5.0/LICENSE
+	sha256sums = 0704cfc992f81a7cd7a92fdb0fdc516102e91f51caeffa063c37c74784db16c5
 	sha256sums = SKIP
 
 pkgname = mat-agent-bin
